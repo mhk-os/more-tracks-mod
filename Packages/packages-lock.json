@@ -141,8 +141,8 @@
         "com.unity.modules.jsonserialize": "1.0.0"
       }
     },
-    "org.mhkose.mod.example": {
-      "version": "file:org.mhkose.mod.example",
+    "org.mhkose.mod.moretracks": {
+      "version": "file:org.mhkose.mod.moretracks",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea65175193eb84886a17f9afff756e1c, type: 3}
+  m_Name: moretracks_coconut_cove
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.TrackDefinition
+  id: moretracks.coconut_cove
+  displayName: Coconut Cove
+  sourceGame: moretracks
+  icon: {fileID: 2800000, guid: 23b34e7f13da046c994cb348a2c0587b, type: 3}
+  hidden: 0
+  scene:
+    asset: {fileID: 102900000, guid: e6ef7eee8909a479c8e789dc8dde69cb, type: 3}
+    path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_coconut_cove/moretracks_coconut_cove.unity
+  layout: 0
+  defaultLaps: 3
+  music: {fileID: 8300000, guid: 8ae96a770c73a42608691065d1381a88, type: 3}
+  musicVolume: 0.7
+  previewImage: {fileID: 2800000, guid: 23b34e7f13da046c994cb348a2c0587b, type: 3}
+  contentVersion: 1
+  gravity: 0
+  physics:
+    overrideSlopeGravity: 0
+    slopeGravityFactor: 1
+    gravityIntoGround: 0

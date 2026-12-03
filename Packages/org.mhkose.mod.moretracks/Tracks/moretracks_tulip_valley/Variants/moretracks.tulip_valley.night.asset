@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e125eaaa8243c8b3964fc5ee1a61aa, type: 3}
+  m_Name: moretracks.tulip_valley.night
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.TrackOverlayDefinition
+  id: moretracks.tulip_valley.night
+  displayName: 'Tulip Valley: Night'
+  sourceGame: moretracks
+  icon: {fileID: 0}
+  hidden: 0
+  trackId: moretracks.tulip_valley
+  optionId: core.night
+  isDefault: 0
+  noHeadlights: 0
+  scene:
+    asset: {fileID: 102900000, guid: df83a8b250a984f4b9e0255bf9c78de7, type: 3}
+    path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_tulip_valley/moretracks_tulip_valley.night.unity
+  contentVersion: 1

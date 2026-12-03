@@ -1,0 +1,491 @@
+{
+ "windmill": {
+  "before": 2721,
+  "after": 1600,
+  "size": [
+   9.449051856994629,
+   16.000041007995605,
+   9.374646663665771
+  ],
+  "stem": "tv_windmill",
+  "track": "tulip_valley",
+  "hub": [
+   0.051672828197479245,
+   14.29948034286499,
+   -0.02452453935984522
+  ]
+ },
+ "house_a": {
+  "before": 1220,
+  "after": 1220,
+  "size": [
+   5.094772577285767,
+   13.0,
+   4.988208293914795
+  ],
+  "stem": "tv_house_a",
+  "track": "tulip_valley"
+ },
+ "house_b": {
+  "before": 1618,
+  "after": 1618,
+  "size": [
+   4.585290431976318,
+   13.5,
+   6.224397659301758
+  ],
+  "stem": "tv_house_b",
+  "track": "tulip_valley"
+ },
+ "barn": {
+  "before": 2363,
+  "after": 1000,
+  "size": [
+   9.000327587127686,
+   9.000542640686035,
+   8.753702163696289
+  ],
+  "stem": "tv_barn",
+  "track": "tulip_valley"
+ },
+ "cheese": {
+  "before": 876,
+  "after": 260,
+  "size": [
+   1.9953736662864685,
+   2.199903726577759,
+   1.9680957198143005
+  ],
+  "stem": "tv_cheese",
+  "track": "tulip_valley"
+ },
+ "clog": {
+  "before": 1060,
+  "after": 399,
+  "size": [
+   5.577640533447266,
+   2.1999998092651367,
+   2.491057872772217
+  ],
+  "stem": "tv_clog",
+  "track": "tulip_valley"
+ },
+ "haybale": {
+  "before": 192,
+  "after": 192,
+  "size": [
+   1.5261335372924805,
+   1.5,
+   1.501196563243866
+  ],
+  "stem": "tv_haybale",
+  "track": "tulip_valley"
+ },
+ "tree_round": {
+  "before": 1053,
+  "after": 349,
+  "size": [
+   8.148552417755127,
+   9.064865112304688,
+   8.695288181304932
+  ],
+  "stem": "tv_tree_round",
+  "track": "tulip_valley"
+ },
+ "tree_poplar": {
+  "before": 518,
+  "after": 200,
+  "size": [
+   2.0528886318206787,
+   14.064469337463379,
+   2.242030382156372
+  ],
+  "stem": "tv_tree_poplar",
+  "track": "tulip_valley"
+ },
+ "tires": {
+  "before": 666,
+  "after": 400,
+  "size": [
+   1.0206329822540283,
+   1.399999976158142,
+   1.0047091841697693
+  ],
+  "stem": "tv_tires",
+  "track": "tulip_valley"
+ },
+ "cow": {
+  "before": 1270,
+  "after": 449,
+  "size": [
+   0.9962964057922363,
+   1.6980149745941162,
+   2.109000086784363
+  ],
+  "stem": "tv_cow",
+  "track": "tulip_valley"
+ },
+ "tulips": {
+  "before": 1245,
+  "after": 699,
+  "size": [
+   2.2690290212631226,
+   0.8994296789169312,
+   2.990321397781372
+  ],
+  "stem": "tv_tulips",
+  "track": "tulip_valley"
+ },
+ "tractor": {
+  "before": 2130,
+  "after": 700,
+  "size": [
+   3.1373844146728516,
+   2.442511558532715,
+   2.3963747024536133
+  ],
+  "stem": "tv_tractor",
+  "track": "tulip_valley"
+ },
+ "church": {
+  "before": 2200,
+  "after": 1500,
+  "size": [
+   6.449514150619507,
+   16.999738693237305,
+   13.120887279510498
+  ],
+  "stem": "tv_church",
+  "track": "tulip_valley"
+ },
+ "farmhouse": {
+  "before": 748,
+  "after": 748,
+  "size": [
+   8.815488815307617,
+   8.5,
+   7.481194019317627
+  ],
+  "stem": "tv_farmhouse",
+  "track": "tulip_valley"
+ },
+ "canal_boat": {
+  "before": 1458,
+  "after": 799,
+  "size": [
+   5.423720836639404,
+   2.5316903591156006,
+   2.0421043634414673
+  ],
+  "stem": "tv_canal_boat",
+  "track": "tulip_valley"
+ },
+ "grandstand": {
+  "before": 1522,
+  "after": 899,
+  "size": [
+   4.986897230148315,
+   4.199052333831787,
+   4.063624620437622
+  ],
+  "stem": "tv_grandstand",
+  "track": "tulip_valley"
+ },
+ "drawbridge": {
+  "before": 2410,
+  "after": 1200,
+  "size": [
+   8.33479928970337,
+   6.999999523162842,
+   6.662463665008545
+  ],
+  "stem": "tv_drawbridge",
+  "track": "tulip_valley"
+ },
+ "flower_stall": {
+  "before": 1727,
+  "after": 900,
+  "size": [
+   3.050881862640381,
+   2.5999999046325684,
+   1.5220688581466675
+  ],
+  "stem": "tv_flower_stall",
+  "track": "tulip_valley"
+ },
+ "willow": {
+  "before": 572,
+  "after": 400,
+  "size": [
+   7.2968621253967285,
+   7.5,
+   6.852405071258545
+  ],
+  "stem": "tv_willow",
+  "track": "tulip_valley"
+ },
+ "bush": {
+  "before": 284,
+  "after": 200,
+  "size": [
+   2.1957151889801025,
+   1.6200165152549744,
+   2.1957151889801025
+  ],
+  "stem": "tv_bush",
+  "track": "tulip_valley"
+ },
+ "sheep": {
+  "before": 630,
+  "after": 350,
+  "size": [
+   0.7268834114074707,
+   1.0990073680877686,
+   1.2133225202560425
+  ],
+  "stem": "tv_sheep",
+  "track": "tulip_valley"
+ },
+ "street_lamp": {
+  "before": 394,
+  "after": 200,
+  "size": [
+   0.5132448673248291,
+   3.5999999046325684,
+   0.5107601881027222
+  ],
+  "stem": "tv_street_lamp",
+  "track": "tulip_valley"
+ },
+ "bicycle": {
+  "before": 1118,
+  "after": 600,
+  "size": [
+   1.465475082397461,
+   1.1049773693084717,
+   0.6113444268703461
+  ],
+  "stem": "tv_bicycle",
+  "track": "tulip_valley"
+ },
+ "milk_cans": {
+  "before": 317,
+  "after": 317,
+  "size": [
+   1.101367712020874,
+   1.0,
+   1.0638771653175354
+  ],
+  "stem": "tv_milk_cans",
+  "track": "tulip_valley"
+ },
+ "al_chalet": {
+  "before": 1609,
+  "after": 1609,
+  "size": [
+   11.695820808410645,
+   9.0,
+   8.266396522521973
+  ],
+  "stem": "al_chalet",
+  "track": "alpine_pass"
+ },
+ "al_chapel": {
+  "before": 1474,
+  "after": 1474,
+  "size": [
+   8.648953437805176,
+   13.0,
+   6.05162239074707
+  ],
+  "stem": "al_chapel",
+  "track": "alpine_pass"
+ },
+ "al_pine": {
+  "before": 424,
+  "after": 400,
+  "size": [
+   6.108036041259766,
+   11.000449180603027,
+   5.872470855712891
+  ],
+  "stem": "al_pine",
+  "track": "alpine_pass"
+ },
+ "al_boulder": {
+  "before": 297,
+  "after": 297,
+  "size": [
+   2.404965400695801,
+   2.4000000953674316,
+   2.307298183441162
+  ],
+  "stem": "al_boulder",
+  "track": "alpine_pass"
+ },
+ "al_snowman": {
+  "before": 524,
+  "after": 524,
+  "size": [
+   1.5757761001586914,
+   2.0,
+   1.0599600076675415
+  ],
+  "stem": "al_snowman",
+  "track": "alpine_pass"
+ },
+ "al_hut": {
+  "before": 710,
+  "after": 710,
+  "size": [
+   4.199598073959351,
+   4.5,
+   4.1657984256744385
+  ],
+  "stem": "al_hut",
+  "track": "alpine_pass"
+ },
+ "dg_saloon": {
+  "before": 1550,
+  "after": 1550,
+  "size": [
+   8.323061466217041,
+   9.0,
+   10.858826160430908
+  ],
+  "stem": "dg_saloon",
+  "track": "dusty_gulch"
+ },
+ "dg_cactus": {
+  "before": 384,
+  "after": 384,
+  "size": [
+   3.2397751808166504,
+   5.5,
+   1.1256409883499146
+  ],
+  "stem": "dg_cactus",
+  "track": "dusty_gulch"
+ },
+ "dg_watertower": {
+  "before": 1250,
+  "after": 1200,
+  "size": [
+   4.157120704650879,
+   10.0,
+   4.967702627182007
+  ],
+  "stem": "dg_watertower",
+  "track": "dusty_gulch"
+ },
+ "dg_wagon": {
+  "before": 1185,
+  "after": 1185,
+  "size": [
+   4.904786109924316,
+   3.200000286102295,
+   2.4016236066818237
+  ],
+  "stem": "dg_wagon",
+  "track": "dusty_gulch"
+ },
+ "dg_windpump": {
+  "before": 981,
+  "after": 981,
+  "size": [
+   4.274127006530762,
+   11.0,
+   7.447649002075195
+  ],
+  "stem": "dg_windpump",
+  "track": "dusty_gulch"
+ },
+ "dg_barrels": {
+  "before": 376,
+  "after": 376,
+  "size": [
+   1.9445747137069702,
+   1.5999999046325684,
+   1.0943619012832642
+  ],
+  "stem": "dg_barrels",
+  "track": "dusty_gulch"
+ },
+ "dg_locomotive": {
+  "before": 1478458,
+  "after": 5000,
+  "size": [
+   8.229570388793945,
+   4.392100811004639,
+   2.8729881048202515
+  ],
+  "stem": "dg_locomotive",
+  "track": "dusty_gulch"
+ },
+ "cc_palm": {
+  "before": 622,
+  "after": 583,
+  "size": [
+   7.587219476699829,
+   10.0,
+   6.637031316757202
+  ],
+  "stem": "cc_palm",
+  "track": "coconut_cove"
+ },
+ "cc_hut": {
+  "before": 1668,
+  "after": 1668,
+  "size": [
+   4.3052451610565186,
+   5.5,
+   5.756016492843628
+  ],
+  "stem": "cc_hut",
+  "track": "coconut_cove"
+ },
+ "cc_lighthouse": {
+  "before": 1500,
+  "after": 1500,
+  "size": [
+   10.783401489257812,
+   18.0,
+   11.069120407104492
+  ],
+  "stem": "cc_lighthouse",
+  "track": "coconut_cove"
+ },
+ "cc_umbrella": {
+  "before": 496,
+  "after": 496,
+  "size": [
+   2.4923503398895264,
+   2.5999999046325684,
+   2.618487000465393
+  ],
+  "stem": "cc_umbrella",
+  "track": "coconut_cove"
+ },
+ "cc_tikibar": {
+  "before": 1257,
+  "after": 1257,
+  "size": [
+   4.154303073883057,
+   3.999999761581421,
+   4.154303073883057
+  ],
+  "stem": "cc_tikibar",
+  "track": "coconut_cove"
+ },
+ "cc_boat": {
+  "before": 641,
+  "after": 641,
+  "size": [
+   2.6430392265319824,
+   1.2999999523162842,
+   2.6430392265319824
+  ],
+  "stem": "cc_boat",
+  "track": "coconut_cove"
+ }
+}

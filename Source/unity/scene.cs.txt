@@ -1,0 +1,470 @@
+// myoo-ignore-file: semicolon-inbetween-sentences
+string Pack = "Packages/org.mhkose.mod.moretracks";
+string Root = Pack + "/Tracks/moretracks_" + Track;
+string Models = Root + "/Models", Prefabs = Root + "/Prefabs", ScenePath = Root + "/moretracks_" + Track + ".unity";
+string p = P.ToLower();
+var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
+var u = layout["unity"];
+System.Func<Newtonsoft.Json.Linq.JToken, Vector3> V = t => new Vector3((float)t[0], (float)t[1], (float)t[2]);
+System.Func<Newtonsoft.Json.Linq.JToken, Color> C = t => new Color((float)t[0], (float)t[1], (float)t[2]);
+var fogColour = C(u["fog"]);
+var groundPhys = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackGround.physicMaterial");
+var wallPhys = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
+var rng = new System.Random(4242);
+var log = new System.Text.StringBuilder();
+
+var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
+System.Func<GameObject, string, GameObject> child = (parent, name) =>
+{
+    var go = new GameObject(name);
+    if (parent != null) go.transform.SetParent(parent.transform, false);
+    return go;
+};
+System.Func<string, GameObject, string, GameObject> model = (file, parent, name) =>
+{
+    var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "/" + file + ".fbx");
+    if (asset == null) return null;
+    var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent.transform);
+    PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+    go.name = name;
+    return go;
+};
+var shared = child(null, "Shared");
+var track = child(shared, "Track");
+var runtime = track.AddComponent<MHK.Race.TrackRuntime>();
+var visual = child(track, "Visual");
+var collision = child(track, "Collision");
+var environment = child(shared, "Environment");
+
+// Far terrain tiles get less lightmap space than the ones the drivers pass.
+var nodes = new System.Collections.Generic.List<Vector3>();
+foreach (var n in layout["racingLine"]) nodes.Add(V(n["pos"]));
+foreach (var r in layout["routes"]) foreach (var n in r["nodes"]) nodes.Add(V(n["pos"]));
+var ground = model(p + "_ground", visual, "Ground");
+foreach (var r in ground.GetComponentsInChildren<MeshRenderer>())
+{
+    if (!r.name.StartsWith("Terrain_")) continue;
+    var near = float.MaxValue;
+    foreach (var q in nodes) near = Mathf.Min(near, Mathf.Sqrt(r.bounds.SqrDistance(q)));
+    var so = new SerializedObject(r);
+    so.FindProperty("m_ScaleInLightmap").floatValue = near < 30f ? 1f : near < 90f ? 0.45f : 0.15f;
+    so.ApplyModifiedPropertiesWithoutUndo();
+}
+var details = model(p + "_details", visual, "Details");
+foreach (var r in details.GetComponentsInChildren<MeshRenderer>())
+    if (r.name == "RoadDecals") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+model(p + "_barriers", visual, "Barriers");
+model(p + "_mountains", visual, "Mountains");
+var foliage = model(p + "_foliage", visual, "Foliage");
+foreach (var r in foliage.GetComponentsInChildren<MeshRenderer>())
+    if (!r.name.StartsWith("Reeds_") && !r.name.StartsWith("TulipRows_")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+foreach (var file in new[] { p + "_collision", p + "_collision_terrain" })
+{
+    var col = model(file, collision, file.EndsWith("terrain") ? "Terrain" : "Roads");
+    foreach (var mf in col.GetComponentsInChildren<MeshFilter>())
+    {
+        var go = mf.gameObject;
+        go.layer = 9;
+        var mesh = mf.sharedMesh;
+        UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshRenderer>());
+        UnityEngine.Object.DestroyImmediate(mf);
+        var mc = go.AddComponent<MeshCollider>();
+        mc.sharedMesh = mesh;
+        var surface = go.AddComponent<MHK.Race.TrackSurface>();
+        // The layout gives each collision mesh its surface kind, plus friction and the offroad flag for driving surfaces.
+        // A model with a single mesh imports as that mesh, so the terrain's collision object has the model's name.
+        var physics = layout["collision"][go.name == "Terrain" ? "COL_Terrain" : go.name];
+        if (physics == null)
+        {
+            log.AppendLine("no physics for " + go.name);
+            continue;
+        }
+        surface.kind = (MHK.Race.SurfaceKind)System.Enum.Parse(typeof(MHK.Race.SurfaceKind), (string)physics["kind"]);
+        surface.ApplyDefaults();
+        if (physics["lateral"] != null)
+        {
+            surface.lateralFriction = (float)physics["lateral"];
+            surface.rollFriction = (float)physics["roll"];
+            surface.offroad = (bool)physics["offroad"];
+        }
+        // Dust the tyres throw up there, and the loop played while driving on it (the wooden planks).
+        var dust = physics["dust"];
+        surface.dust = dust != null;
+        if (dust != null)
+        {
+            surface.dustColor = new Color((float)dust["colour"][0], (float)dust["colour"][1], (float)dust["colour"][2], (float)dust["colour"][3]);
+            surface.dustBaseRate = (float)dust["base"];
+            surface.dustSpeedRate = (float)dust["speed"];
+        }
+        if (physics["sound"] != null)
+        {
+            surface.surfaceSound = AssetDatabase.LoadAssetAtPath<AudioClip>(Pack + "/" + (string)physics["sound"]);
+            if (surface.surfaceSound == null) log.AppendLine("no sound " + (string)physics["sound"]);
+        }
+        mc.sharedMaterial = surface.kind == MHK.Race.SurfaceKind.Wall ? wallPhys : groundPhys;
+    }
+}
+// The track's models come out at objectScale of their modelled size, the layout's scale times its object size.
+var objectScale = (float)layout["objectScale"];
+foreach (var q in layout["gantryPosts"])
+{
+    var c = child(collision, "Gantry Post");
+    c.layer = 9;
+    c.transform.position = V(q) + Vector3.up * 3.25f * objectScale;
+    c.transform.rotation = Quaternion.LookRotation(V(layout["gantryForward"]));
+    var box = c.AddComponent<BoxCollider>();
+    box.size = new Vector3(0.7f, 6.5f, 0.7f) * objectScale;
+    box.sharedMaterial = wallPhys;
+    c.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
+}
+
+var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var propsRoot = child(visual, "Props");
+var groups = new System.Collections.Generic.Dictionary<string, GameObject>();
+var counts = new System.Collections.Generic.Dictionary<string, int>();
+int placed = 0, propTris = 0;
+foreach (var item in layout["props"])
+{
+    var name = (string)item["prefab"];
+    var entry = report[name];
+    var prefabPath = Pack + "/Tracks/moretracks_" + (string)entry["track"] + "/Prefabs/" + (string)entry["stem"] + ".prefab";
+    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+    if (prefab == null) { log.AppendLine("missing prefab " + prefabPath); continue; }
+    var group = (string)item["group"];
+    if (!groups.ContainsKey(group)) groups[group] = child(propsRoot, group);
+    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, groups[group].transform);
+    int k;
+    counts.TryGetValue(name, out k);
+    counts[name] = k + 1;
+    go.name = name + "_" + (k + 1).ToString("00");
+    go.transform.position = V(item["pos"]);
+    go.transform.rotation = Quaternion.Euler(0f, (float)item["yaw"], 0f);
+    go.transform.localScale = Vector3.one * (float)item["scale"];
+    var sails = go.transform.Find("Sails");
+    if (sails != null)
+    {
+        sails.Rotate(0f, 0f, (float)rng.NextDouble() * 90f, Space.Self);
+        var so = new SerializedObject(sails.GetComponent<MHK.Effects.Spinner>());
+        so.FindProperty("degreesPerSecond").vector3Value = new Vector3(0f, 0f, -26f - (float)rng.NextDouble() * 12f);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    foreach (var mf in go.GetComponentsInChildren<MeshFilter>()) propTris += (int)mf.sharedMesh.triangles.Length / 3;
+    placed++;
+}
+
+var racingNodes = new System.Collections.Generic.List<MHK.Race.TrackPath.Node>();
+foreach (var n in layout["racingLine"])
+    racingNodes.Add(new MHK.Race.TrackPath.Node { position = V(n["pos"]), width = (float)n["width"], flags = (bool)n["finish"] ? MHK.Race.TrackNodeFlags.Finish : MHK.Race.TrackNodeFlags.None });
+var path = child(track, "RacingLine").AddComponent<MHK.Race.TrackPath>();
+path.closed = true;
+path.SetNodes(racingNodes);
+var routesRoot = child(track, "Routes");
+var routes = new System.Collections.Generic.List<MHK.Race.TrackPath>();
+foreach (var r in layout["routes"])
+{
+    var routeNodes = new System.Collections.Generic.List<MHK.Race.TrackPath.Node>();
+    foreach (var n in r["nodes"]) routeNodes.Add(new MHK.Race.TrackPath.Node { position = V(n["pos"]), width = (float)n["width"] });
+    var route = child(routesRoot, (string)r["name"]).AddComponent<MHK.Race.TrackPath>();
+    route.closed = false;
+    route.SetNodes(routeNodes);
+    MHK.Editor.Tracks.TrackPathTools.SnapRouteEnds(path, route);
+    routes.Add(route);
+}
+MHK.Editor.Tracks.TrackPathTools.PlaceKeyCheckpoints(runtime);
+
+var gridRoot = child(track, "Grid");
+var slots = new System.Collections.Generic.List<Transform>();
+for (var i = 0; i < 8; i++)
+{
+    var d = -4f - i * 2.5f;
+    var fwd = path.GetTangent(d);
+    var side = Vector3.Cross(Vector3.up, fwd).normalized;
+    var slot = child(gridRoot, "Slot" + i).transform;
+    slot.position = path.GetPoint(d) + side * (i % 2 == 0 ? -1.5f : 1.5f);
+    slot.rotation = Quaternion.LookRotation(fwd, Vector3.up);
+    slots.Add(slot);
+}
+runtime.startGrid = slots;
+runtime.killHeight = u["killHeight"] != null ? (float)u["killHeight"] : -1f;
+runtime.groundMask = 1 << 9;
+runtime.farClip = 1600f;
+runtime.backgroundColor = fogColour;
+
+// Box roots stand 0.63 m above the road, the height the SDK's default box look expects (ItemBoxLook.trackHeight).
+var boxes = child(track, "ItemBoxes");
+var normalBox = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/ItemBox/ItemBox.prefab");
+var specialBox = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/ItemBox/SpecialItemBox.prefab");
+int boxCount = 0;
+System.Action<GameObject, Vector3, Vector3> addBox = (prefab, q, fwd) =>
+{
+    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, boxes.transform);
+    go.name = prefab.name + "_" + (++boxCount).ToString("00");
+    go.transform.position = q + Vector3.up * 0.63f;
+    go.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
+};
+// Boxes keep 40 m before and 25 m after a jump, so they never sit on a kicker or where the karts land.
+System.Func<float, float> clearOfJumps = d =>
+{
+    var moved = true;
+    while (moved)
+    {
+        moved = false;
+        foreach (var j in layout["jumps"])
+        {
+            float from = (float)j["from"] - 40f, to = (float)j["to"] + 25f;
+            if (d > from && d < to)
+            {
+                d = to;
+                moved = true;
+            }
+        }
+    }
+    return d;
+};
+// A row of boxes about every 450 m, set across the road's own width (narrow on a railroad's bed).
+var rows = Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f));
+for (var row = 0; row < rows; row++)
+{
+    var d = clearOfJumps(path.Length * (row + 0.15f) / rows);
+    var fwd = path.GetTangent(d);
+    var side = Vector3.Cross(Vector3.up, fwd).normalized;
+    var spread = Mathf.Min(1f, (path.GetWidth(d) - 1f) / 10.4f);
+    foreach (var lateral in new[] { -4.2f, -1.4f, 1.4f, 4.2f }) addBox(normalBox, path.GetPoint(d) + side * lateral * spread, fwd);
+}
+foreach (var route in routes) addBox(specialBox, route.GetPoint(route.Length * 0.5f), route.GetTangent(route.Length * 0.5f));
+// One special box on the main road too, about half a lap in and halfway between 2 rows.
+var ds = clearOfJumps(path.Length * (rows / 2 + 0.65f) / rows);
+addBox(specialBox, path.GetPoint(ds) + Vector3.Cross(Vector3.up, path.GetTangent(ds)).normalized * Mathf.Min(3.6f, path.GetWidth(ds) * 0.3f), path.GetTangent(ds));
+
+// The trains' cars run round the railway on one looping clip (a PropAnimator on the race clock), the trains evenly
+// spaced round it. Each car is a kinematic trigger that flattens the karts it touches (TrackHazard). Each engine
+// plays its running loop and whistles where it runs onto a railroad the karts drive on.
+var trainSpec = layout["train"];
+if (trainSpec != null)
+{
+    var railPts = new System.Collections.Generic.List<Vector3>();
+    foreach (var q in trainSpec["path"]) railPts.Add(V(q));
+    var railLength = (float)trainSpec["length"];
+    var cum = new float[railPts.Count + 1];
+    for (var i = 1; i <= railPts.Count; i++) cum[i] = cum[i - 1] + Vector3.Distance(railPts[i - 1], railPts[i % railPts.Count]);
+    System.Func<float, Vector3> railAt = s =>
+    {
+        s = Mathf.Repeat(s, cum[railPts.Count]);
+        var i = System.Array.BinarySearch(cum, s);
+        if (i < 0) i = ~i - 1;
+        i = Mathf.Clamp(i, 0, railPts.Count - 1);
+        var f = (s - cum[i]) / Mathf.Max(cum[i + 1] - cum[i], 1e-4f);
+        return Vector3.Lerp(railPts[i], railPts[(i + 1) % railPts.Count], f);
+    };
+    var speed = (float)trainSpec["speed"];
+    var direction = (bool)trainSpec["reverse"] ? -1f : 1f;
+    var trainRoot = child(track, "Train");
+    trainRoot.AddComponent<Animator>();
+    var trainModel = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "/" + p + "_train.fbx");
+    var bodies = new System.Collections.Generic.List<Rigidbody>();
+    var offsets = new System.Collections.Generic.List<float>();
+    var engineIndex = new System.Collections.Generic.List<int>();
+    var trains = trainSpec["trains"] != null ? (int)trainSpec["trains"] : 1;
+    var carIndex = 0;
+    for (var t = 0; t < trains; t++)
+    {
+        var behind = railLength * t / trains - direction * (trainSpec["start"] != null ? (float)trainSpec["start"] : 0f);
+        foreach (var carName in trainSpec["cars"])
+        {
+            var name = (string)carName;
+            var car = child(trainRoot, "Car" + carIndex);
+            GameObject body;
+            if (name.StartsWith("Car_"))
+            {
+                body = UnityEngine.Object.Instantiate(trainModel.transform.Find(name).gameObject, car.transform);
+                body.name = name;
+                body.transform.localPosition = Vector3.zero;
+                body.transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/" + name + ".prefab");
+                body = (GameObject)PrefabUtility.InstantiatePrefab(prefab, car.transform);
+                PrefabUtility.UnpackPrefabInstance(body, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                UnityEngine.Object.DestroyImmediate(body.transform.Find("Collider").gameObject);
+                // The locomotive model lies along x, so it is turned until its chimney leads towards +z.
+                body.transform.localRotation = Quaternion.Euler(0f, (float)trainSpec["locomotiveYaw"], 0f);
+                body.transform.localScale = Vector3.one * (float)trainSpec["locomotiveScale"];
+                engineIndex.Add(carIndex);
+            }
+            var bounds = new Bounds(car.transform.position, Vector3.zero);
+            foreach (var r in car.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+            var carLength = bounds.size.z;
+            body.transform.localPosition += new Vector3(-bounds.center.x, 0f, -bounds.center.z);
+            var box = car.AddComponent<BoxCollider>();
+            box.size = new Vector3(bounds.size.x * 0.9f, bounds.size.y * 0.9f, carLength * 0.95f);
+            box.center = new Vector3(0f, bounds.size.y * 0.45f, 0f);
+            var rb = car.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            var hazard = car.AddComponent<MHK.Race.TrackHazard>();
+            hazard.kind = MHK.Race.HazardKind.Touch;
+            hazard.aiAvoids = true;
+            bodies.Add(rb);
+            offsets.Add(behind + carLength * 0.5f);
+            behind += carLength + 0.9f * objectScale;
+            carIndex++;
+        }
+    }
+    var clip = new AnimationClip();
+    clip.frameRate = 30f;
+    var period = railLength / speed;
+    var keys = Mathf.CeilToInt(period / 0.25f);
+    var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+    for (var k = 0; k < bodies.Count; k++)
+    {
+        var curves = new AnimationCurve[7];
+        for (var c = 0; c < 7; c++) curves[c] = new AnimationCurve();
+        var last = Quaternion.identity;
+        for (var i = 0; i <= keys; i++)
+        {
+            var time = i * period / keys;
+            var s = direction * (speed * time - offsets[k]);
+            var pos = railAt(s);
+            var forward = (railAt(s + direction * 1.5f) - railAt(s - direction * 1.5f)).normalized;
+            var rot = Quaternion.LookRotation(forward, Vector3.up);
+            if (i > 0 && Quaternion.Dot(rot, last) < 0f) rot = new Quaternion(-rot.x, -rot.y, -rot.z, -rot.w);
+            last = rot;
+            var values = new[] { pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w };
+            for (var c = 0; c < 7; c++) curves[c].AddKey(time, values[c]);
+            if (i == 0)
+            {
+                // The cars stand where the clip starts, so the scene shows the train on its rails.
+                bodies[k].transform.localPosition = pos;
+                bodies[k].transform.localRotation = rot;
+            }
+        }
+        for (var c = 0; c < 7; c++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("Car" + k, typeof(Transform), curveNames[c]), curves[c]);
+    }
+    var clipSettings = AnimationUtility.GetAnimationClipSettings(clip);
+    clipSettings.loopTime = true;
+    AnimationUtility.SetAnimationClipSettings(clip, clipSettings);
+    var clipPath = Root + "/moretracks_" + Track + "_train.anim";
+    AssetDatabase.DeleteAsset(clipPath);
+    AssetDatabase.CreateAsset(clip, clipPath);
+    var trainAnimator = trainRoot.AddComponent<MHK.Race.PropAnimator>();
+    trainAnimator.clip = clip;
+    trainAnimator.randomizeStart = false;
+    trainAnimator.bodies = bodies.ToArray();
+    log.AppendLine("train " + bodies.Count + " cars, lap " + period.ToString("0") + " s");
+    // Each engine plays the running loop, and whistles a little before it runs onto a railroad (TrackEventSound on the
+    // race clock, at the clip time its engine passes each whistle point).
+    var loopClip = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + p + "_train_loop.ogg");
+    var whistle = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + p + "_train_whistle.ogg");
+    if (loopClip == null || whistle == null) log.AppendLine("train sounds missing");
+    foreach (var k in engineIndex)
+    {
+        var engine = bodies[k].gameObject;
+        if (loopClip != null) engine.AddComponent<MHK.Effects.EffectLoopSound>().Configure(loopClip, 0.9f, 6f, 120f);
+        if (whistle == null || trainSpec["whistles"] == null) continue;
+        foreach (var w in trainSpec["whistles"])
+        {
+            var at = Mathf.Min(Mathf.Repeat((offsets[k] + direction * (float)w) / speed, period), period - 0.4f);
+            var call = engine.AddComponent<MHK.Race.TrackEventSound>();
+            call.clip = whistle;
+            call.period = period;
+            call.windowStart = at;
+            call.windowEnd = at + 0.3f;
+            call.volume = 1f;
+            call.range.fullVolumeDistance = 20f;
+            call.range.fadeDistance = 220f;
+        }
+    }
+}
+
+// Campfires with a flame and a light, smoke over them, and their crackling.
+if (layout["campfires"] != null)
+{
+    var flame = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/Lights/Big Flame.prefab");
+    var smoke = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/VFX/VFX_Smoke.prefab");
+    var crackle = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + p + "_campfire.ogg");
+    var fires = child(visual, "Campfires");
+    var n = 0;
+    foreach (var q in layout["campfires"])
+    {
+        var fire = child(fires, "Campfire" + (++n));
+        fire.transform.position = V(q);
+        // Big Flame is a bonfire some 12 m tall at its own scale. 3 of them shrunk to about 2 m and set close together
+        // make the campfire's flames, the first one's light lighting the plaza. Each mesh is centred on its origin, so
+        // it is lifted until its foot rests on the fire.
+        for (var f = 0; flame != null && f < 3; f++)
+        {
+            var fl = (GameObject)PrefabUtility.InstantiatePrefab(flame, fire.transform);
+            var a = f * 2.1f;
+            fl.transform.localPosition = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (f == 0 ? 0f : 0.3f * objectScale);
+            fl.transform.localScale *= (0.22f - 0.05f * f) * objectScale;
+            var foot = fl.GetComponentInChildren<Renderer>().bounds.min.y;
+            fl.transform.position += Vector3.up * (fire.transform.position.y - foot);
+            if (f > 0) foreach (var l in fl.GetComponentsInChildren<Light>()) l.enabled = false;
+        }
+        if (smoke != null) ((GameObject)PrefabUtility.InstantiatePrefab(smoke, fire.transform)).transform.localPosition = Vector3.up * 2.4f * objectScale;
+        if (crackle != null) fire.AddComponent<MHK.Effects.EffectLoopSound>().Configure(crackle, 0.8f, 3f, 40f);
+    }
+    if (flame == null || crackle == null) log.AppendLine("campfire parts missing");
+}
+
+var sky = model(p + "_sky", environment, "Sky");
+sky.transform.position = new Vector3((float)layout["centre"][0], 0f, (float)layout["centre"][1]);
+foreach (var r in sky.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+sky.AddComponent<MHK.Race.WorldSkyDome>();
+var lighting = child(environment, "Lighting");
+var sunGo = child(lighting, "Sun");
+sunGo.transform.rotation = Quaternion.Euler(V(u["sun"]));
+var sun = sunGo.AddComponent<Light>();
+sun.type = LightType.Directional; sun.color = C(u["sunColor"]); sun.intensity = (float)u["sunIntensity"]; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.6f;
+var fillGo = child(lighting, "Fill");
+fillGo.transform.rotation = Quaternion.Euler(V(u["fill"]));
+var fill = fillGo.AddComponent<Light>();
+fill.type = LightType.Directional; fill.color = C(u["fillColor"]); fill.intensity = (float)u["fillIntensity"]; fill.shadows = LightShadows.None;
+RenderSettings.sun = sun;
+RenderSettings.skybox = null;
+RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+RenderSettings.ambientSkyColor = C(u["ambientSky"]);
+RenderSettings.ambientEquatorColor = C(u["ambientEquator"]);
+RenderSettings.ambientGroundColor = C(u["ambientGround"]);
+RenderSettings.fog = true;
+RenderSettings.fogMode = FogMode.ExponentialSquared;
+RenderSettings.fogDensity = (float)u["fogDensity"];
+RenderSettings.fogColor = fogColour;
+UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
+
+// Track definition in the pack, and the track's entry in the pack's lighting profile.
+var defPath = Root + "/moretracks_" + Track + ".asset";
+var def = AssetDatabase.LoadAssetAtPath<MHK.Modding.TrackDefinition>(defPath);
+if (def == null) { def = ScriptableObject.CreateInstance<MHK.Modding.TrackDefinition>(); AssetDatabase.CreateAsset(def, defPath); }
+var dso = new SerializedObject(def);
+dso.FindProperty("id").stringValue = "moretracks." + Track;
+dso.FindProperty("displayName").stringValue = (string)layout["title"];
+dso.FindProperty("sourceGame").stringValue = "moretracks";
+dso.FindProperty("scene.asset").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+dso.FindProperty("scene.path").stringValue = ScenePath;
+// The tracks are a bit under 2 km a lap, so 3 laps make a race of the usual length.
+dso.FindProperty("defaultLaps").intValue = 3;
+dso.FindProperty("musicVolume").floatValue = 0.7f;
+dso.FindProperty("music").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Pack + "/Music/moretracks_" + Track + "_music.ogg");
+dso.ApplyModifiedPropertiesWithoutUndo();
+EditorUtility.SetDirty(def);
+var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
+if (!pack.content.Contains(def)) { pack.content.Add(def); EditorUtility.SetDirty(pack); }
+var profile = AssetDatabase.LoadAssetAtPath<MHK.Editor.Lighting.TrackLightingProfile>(Pack + "/Tracks/Shared/moretracks_lighting.asset");
+var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+MHK.Editor.Lighting.TrackLightingProfile.Track lit = null;
+foreach (var t in profile.tracks) if (t.scene == sceneAsset) lit = t;
+if (lit == null) { lit = new MHK.Editor.Lighting.TrackLightingProfile.Track(); lit.scene = sceneAsset; profile.tracks.Add(lit); }
+lit.bakedIndirect = true;
+lit.indirectIntensity = 1f;
+lit.minimum = 0.12f;
+lit.sunShadowStrength = 0.6f;
+lit.lightmapMaxSize = 512;
+lit.unbakedObjects = "Barriers|Foliage|Mountains|Sea";
+EditorUtility.SetDirty(profile);
+AssetDatabase.SaveAssets();
+foreach (var issue in MHK.Editor.Tracks.TrackPathTools.Validate(runtime)) log.AppendLine("path " + issue.Severity + ": " + issue.Message);
+return Track + ": props " + placed + " (" + propTris + " tris), racing line " + path.Count + " nodes " + path.Length.ToString("0") + " m, routes " + routes.Count + "\n" + log;
