@@ -1,0 +1,38 @@
+{
+  "tulip_valley": {
+    "title": "Tulip Valley",
+    "clip": "6e4e6a5f-3752-436e-b58d-512d4acce31c",
+    "model": "v6",
+    "style": "instrumental, Dutch street organ, draaiorgel, cheerful polka, oompah bass, accordion, glockenspiel, bouncy, playful, upbeat kart racing game music, 140 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word",
+    "duration": 60,
+    "fade_out": 2.0
+  },
+  "alpine_pass": {
+    "title": "Alpine Pass",
+    "clip": "b3fbe307-8cbe-4e47-b320-12012614e656",
+    "model": "v6",
+    "style": "instrumental, Alpine folk, Bavarian Ländler, brass band, accordion, zither, tuba oompah, cowbells, brisk, energetic kart racing game music, 150 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word",
+    "duration": 60,
+    "fade_out": 0.0
+  },
+  "dusty_gulch": {
+    "title": "Dusty Gulch",
+    "clip": "4283a5b4-409b-48a9-862d-0099e1c6b242",
+    "model": "v6",
+    "style": "instrumental, no vocals, Wild West, spaghetti western, acoustic train-beat shuffle, banjo, harmonica, fiddle, twangy guitar, upright bass, brushed snare, galloping rhythm, energetic kart racing game music, 150 bpm",
+    "negative_style": "vocals, singing, shouts, yelps, whoops, yeehaw, voice, choir, humming, spoken word, synth, electronic, EDM",
+    "duration": 60,
+    "fade_out": 2.0
+  },
+  "coconut_cove": {
+    "title": "Coconut Cove",
+    "clip": "a6f28a19-3641-49b7-b101-287dbba1912c",
+    "model": "v6",
+    "style": "instrumental, Caribbean calypso, steel drums, steel pan, marimba, congas, bongos, tropical, sunny, upbeat kart racing game music, 135 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word",
+    "duration": 60,
+    "fade_out": 0.0
+  }
+}

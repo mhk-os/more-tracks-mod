@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dbe57176b5e94ec1b5194f65ca6a278, type: 3}
+  m_Name: MoreTracks
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.ContentPack
+  packId: moretracks
+  title: More Tracks
+  author: MHK:OSE
+  version: 
+  description: 'Four new tracks for Moorhuhn Kart: Open Source Edition, raced together in the Grand Tour Cup: Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove.'
+  loadOrder: 100
+  includes: []
+  logo: {fileID: 0}
+  menuMusic: {fileID: 0}
+  uiClick: {fileID: 0}
+  itemBoxLook:
+    model: {fileID: 0}
+    spinSpeed: 0
+    trackHeight: 0
+    scale: 1
+  preferredDefaults: 0
+  engineLoop: {fileID: 0}
+  skidLoop: {fileID: 0}
+  crashSound: {fileID: 0}
+  respawnSound: {fileID: 0}
+  fallSound: {fileID: 0}
+  squashSound: {fileID: 0}
+  landSound: {fileID: 0}
+  countdownSound: {fileID: 0}
+  goSound: {fileID: 0}
+  itemPickupSound: {fileID: 0}
+  scratchSound: {fileID: 0}
+  offroadLoop: {fileID: 0}
+  finishCheerSound: {fileID: 0}
+  finishBooSound: {fileID: 0}
+  content:
+  - {fileID: 11400000, guid: d33e7040e4148482fba47bb9b2a1a486, type: 2}
+  - {fileID: 11400000, guid: c0d7e69712ef341a0b2007a169ab420b, type: 2}
+  - {fileID: 11400000, guid: 3f76678d6a61f4bb8a358f88608cd6be, type: 2}
+  - {fileID: 11400000, guid: 4762dbee9c5de43559cd21fe99dbe442, type: 2}
+  - {fileID: 11400000, guid: 70595c8dff2684688a94f42ca3aa5f51, type: 2}
+  - {fileID: 11400000, guid: 565307c3f5f39426e9de4fdfa7d3fc55, type: 2}
+  - {fileID: 11400000, guid: c259f8df8524142ca9e5d25b0c4f8ff7, type: 2}
+  - {fileID: 11400000, guid: 6e628f2ceb8fd425baa6da3bdccb0b1c, type: 2}
+  - {fileID: 11400000, guid: 52e225eb3a4984a70b521371fa790eaa, type: 2}
+  - {fileID: 11400000, guid: fc4be855706bd424081f2abd0786d27a, type: 2}
+  - {fileID: 11400000, guid: f90458d13488344f487db424790c992f, type: 2}
+  - {fileID: 11400000, guid: 2881a769b3cca4bc5b20943d8861ed9e, type: 2}
+  - {fileID: 11400000, guid: 29b49f491b25841db81cba28dc907027, type: 2}
+  - {fileID: 11400000, guid: e2a5d268e58b54a41835647649f56ef0, type: 2}
+  - {fileID: 11400000, guid: 8097375fc7a854b179a1ca50110c1bd7, type: 2}
+  - {fileID: 11400000, guid: 0731159d00cc240ee8d326dd55b32bbf, type: 2}
+  - {fileID: 11400000, guid: 14ed8fdf821674b5eae309936cebe04b, type: 2}
+  - {fileID: 11400000, guid: d2945353eaf77464f93ab50d9e099f92, type: 2}
+  - {fileID: 11400000, guid: 8bcb9f83351b14cb895a29326f68e9e6, type: 2}
+  - {fileID: 11400000, guid: ddf0eb4e3aa7b443f8f90f636ec75fde, type: 2}
+  - {fileID: 11400000, guid: 9b74ab69a088f4bd8b162da81400178e, type: 2}
+  - {fileID: 11400000, guid: da1787db770fd406cb8fa08e6a3318bc, type: 2}
+  - {fileID: 11400000, guid: 3a86475ff7e0e4139a2d051b7e61a552, type: 2}
+  - {fileID: 11400000, guid: affb285d9ab7143cfbc8a5a112495f4c, type: 2}
+  - {fileID: 11400000, guid: 8ac3b5f36ae7b408ba76b303c3d54199, type: 2}
+  - {fileID: 11400000, guid: fd30fff0d62f546368ca4b789ed456cf, type: 2}
+  - {fileID: 11400000, guid: b34ff06ce925a4040a5c941f92c6c160, type: 2}
+  - {fileID: 11400000, guid: 8d70f8ba2e4364f399b0eeaee3acdbcc, type: 2}
+  sdkApi: 0
+  sdkVersion: 
+  unityVersion: 
+  buildTarget: 
+  assetIndex: {fileID: 0}

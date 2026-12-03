@@ -1,0 +1,59 @@
+{
+  "moretracks": [
+    {
+      "track": "moretracks.tulip_valley",
+      "scene": "moretracks_tulip_valley",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_tulip_valley",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_tulip_valley/moretracks_tulip_valley.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.alpine_pass",
+      "scene": "moretracks_alpine_pass",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_alpine_pass",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_alpine_pass/moretracks_alpine_pass.asset",
+      "options": [
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.snow", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.dusty_gulch",
+      "scene": "moretracks_dusty_gulch",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_dusty_gulch",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_dusty_gulch/moretracks_dusty_gulch.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true },
+        { "option": "core.sandstorm", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.coconut_cove",
+      "scene": "moretracks_coconut_cove",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_coconut_cove",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_coconut_cove/moretracks_coconut_cove.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    }
+  ]
+}

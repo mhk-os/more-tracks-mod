@@ -50,3 +50,7 @@ mono_crash.*
 # OS and tooling
 .DS_Store
 __pycache__/
+
+# Meshy CLI sidecars hold signed download URLs (task ids stay in Source/meshy/state.json)
+Source/meshy/**/meta.json
+Source/meshy/**/*_meta.json

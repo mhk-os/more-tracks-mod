@@ -1,0 +1,288 @@
+string Pack = "Packages/org.mhkose.mod.moretracks/Tracks";
+string Root = Pack + "/moretracks_" + Track;
+string Textures = Root + "/Textures", Materials = Root + "/Materials", Models = Root + "/Models", Prefabs = Root + "/Prefabs";
+string SharedTex = Pack + "/Shared/Textures";
+string p = P.ToLower();
+var log = new System.Text.StringBuilder();
+System.IO.Directory.CreateDirectory(Materials);
+System.IO.Directory.CreateDirectory(Prefabs);
+
+foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Textures, SharedTex }))
+{
+    var path = AssetDatabase.GUIDToAssetPath(guid);
+    var name = System.IO.Path.GetFileNameWithoutExtension(path);
+    var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+    if (imp == null || name.EndsWith("_preview")) continue;
+    bool fall = name == "mt_waterfall";
+    bool cut = name.Contains("_cut_") || name.Contains("_patch_") || fall;
+    bool fade = name == "mt_road" || name == "mt_cobble" || name == "mt_dirt" || name == "dg_dirt" || name == "dg_trail" ||
+                name == "al_snowroad" || name == "cc_sandtrack" || name == "cc_junglepath" || name.EndsWith("_blend");
+    bool isSky = name.Contains("_sky");
+    bool strip = name.Contains("_cut_tulips") || name.Contains("_cut_treeline") || name.Contains("_cut_pines") || name.Contains("_cut_jungle");
+    imp.textureType = TextureImporterType.Default;
+    imp.mipmapEnabled = true;
+    imp.isReadable = false;
+    imp.filterMode = FilterMode.Trilinear;
+    imp.anisoLevel = fade || name == "mt_gravel" || name.Contains("_sand") || name.Contains("tulipfield") || name.EndsWith("_planks") || name.EndsWith("_railroad") || strip ? 8 : 2;
+    imp.wrapModeU = cut && !strip ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+    imp.wrapModeV = isSky || (cut && !fall) ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+    imp.textureCompression = TextureImporterCompression.Compressed;
+    imp.crunchedCompression = !isSky;
+    imp.compressionQuality = 60;
+    imp.alphaSource = cut || fade ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+    imp.alphaIsTransparency = cut;
+    imp.mipMapsPreserveCoverage = cut;
+    imp.alphaTestReferenceValue = 0.45f;
+    imp.maxTextureSize = 2048;
+    imp.SaveAndReimport();
+}
+
+// Recipes of the materials by name suffix, each a texture ("@" stands for the track prefix in lower case) and flags. A
+// recipe under the full material name ("DG_RockWall") beats the one of its suffix.
+var recipes = new System.Collections.Generic.Dictionary<string, string[]>
+{
+    { "Road", new[] { "mt_road", "" } }, { "Road_Fade", new[] { "mt_road", "cutout tint fade" } },
+    { "Cobble", new[] { "mt_cobble", "tint" } }, { "Cobble_Fade", new[] { "mt_cobble", "cutout tint fade" } },
+    { "Dirt", new[] { "mt_dirt", "tint" } }, { "Dirt_Fade", new[] { "mt_dirt", "cutout tint fade" } },
+    { "Kerb", new[] { "mt_curb", "" } }, { "Gravel", new[] { "mt_gravel", "" } }, { "Gutter", new[] { "mt_brick", "" } },
+    { "Wall", new[] { "mt_brick", "" } }, { "Wood", new[] { "mt_wood", "" } }, { "WoodRail", new[] { "mt_wood", "two" } },
+    { "Hedge", new[] { "mt_hedge", "" } }, { "Rail", new[] { "mt_rail", "two" } }, { "Rope", new[] { "mt_rope", "two" } },
+    { "Banner", new[] { "mt_banner", "" } }, { "Checker", new[] { "mt_checker", "" } }, { "Sky", new[] { "@_sky", "sky" } },
+    { "Rock", new[] { "mt_rock", "tint" } }, { "Snow", new[] { "mt_snow", "tint" } }, { "Meadow", new[] { "mt_meadow", "tint" } },
+    { "Water", new[] { "mt_water", "water" } }, { "Water_Ditch", new[] { "mt_water", "ditch" } }, { "Sea", new[] { "mt_water", "sea" } },
+    { "Tuft", new[] { "mt_cut_tuft", "cutout tint noshadow" } }, { "Reeds", new[] { "mt_cut_reeds", "cutout" } },
+    { "Patch_Dry", new[] { "mt_patch_dry", "cutout tint fade" } }, { "Patch_Clover", new[] { "mt_patch_clover", "cutout tint fade" } },
+    { "Patch_Mud", new[] { "mt_patch_mud", "cutout tint fade" } }, { "Grass", new[] { "@_grass", "tint" } },
+    { "Sand", new[] { "@_sand", "tint" } }, { "Canyon", new[] { "dg_canyon", "tint" } }, { "CanyonTunnel", new[] { "dg_canyon", "tint emit0.3" } }, { "Planks", new[] { "dg_planks", "" } },
+    { "CanyonTop", new[] { "dg_canyon_top", "tint" } }, { "MineFloor", new[] { "dg_dirt", "tint" } },
+    { "Trail", new[] { "dg_trail", "tint" } }, { "Trail_Fade", new[] { "dg_trail", "cutout tint fade" } },
+    { "RockWall", new[] { "mt_rock", "tint" } }, { "DG_RockWall", new[] { "dg_canyon", "tint" } },
+    { "SnowRoad", new[] { "al_snowroad", "tint" } }, { "SnowRoad_Fade", new[] { "al_snowroad", "cutout tint fade" } },
+    { "Ice", new[] { "al_ice", "tint" } }, { "Gallery", new[] { "al_gallery", "tint" } },
+    { "SandTrack", new[] { "cc_sandtrack", "tint" } }, { "SandTrack_Fade", new[] { "cc_sandtrack", "cutout tint fade" } },
+    { "Ford", new[] { "cc_sandtrack", "tint" } },
+    { "JunglePath", new[] { "cc_junglepath", "tint" } }, { "JunglePath_Fade", new[] { "cc_junglepath", "cutout tint fade" } },
+    { "BarnWall", new[] { "tv_barnwall", "" } }, { "Roof", new[] { "tv_roof", "" } },
+    { "Waterfall", new[] { "mt_waterfall", "cutout fall" } }, { "Railbed", new[] { "dg_railbed", "" } },
+    { "TrainIron", new[] { "mt_rail", "dark" } },
+    { "TreeLine", new[] { "tv_cut_treeline", "cutout tint" } }, { "Pines", new[] { "al_cut_pines", "cutout tint" } },
+    { "Jungle", new[] { "cc_cut_jungle", "cutout tint" } }, { "Scrub", new[] { "dg_cut_scrub", "cutout tint" } },
+    { "BeachGrass", new[] { "cc_cut_grass", "cutout tint" } }, { "Sail", new[] { "tv_sail", "two" } },
+    { "Railroad", new[] { "dg_railroad", "tint" } }, { "PineTree", new[] { "al_cut_pine", "cutout tint" } },
+    // The roots match the orange-brown trunks of the giant trees they grow from.
+    { "Bark", new[] { "cc_bark", "tint warm" } },
+    // The cave's ice glows a little and its crystals brightly, lighting the cave in the bake.
+    { "CaveIce", new[] { "al_caveice", "tint emit0.35" } }, { "Crystal", new[] { "al_caveice", "emit0.9" } },
+};
+string[] colours = { "red", "yellow", "pink", "orange", "purple" };
+foreach (var c in colours)
+{
+    recipes["TulipField_" + c] = new[] { "tv_tulipfield_" + c, "tint" };
+    recipes["TulipRow_" + c] = new[] { "tv_cut_tulips_" + c, "cutout" };
+}
+
+var lit = Shader.Find("MHK/Lit");
+System.Func<string, Texture2D> tex = n =>
+{
+    foreach (var guid in AssetDatabase.FindAssets(n + " t:Texture2D", new[] { Pack }))
+    {
+        var path = AssetDatabase.GUIDToAssetPath(guid);
+        if (System.IO.Path.GetFileNameWithoutExtension(path) == n && !path.Contains("/Sky/")) return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+    return null;
+};
+System.Func<string, string, Material> mat = (name, texName) =>
+{
+    var path = Materials + "/" + name + ".mat";
+    var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+    if (m == null) { m = new Material(lit); AssetDatabase.CreateAsset(m, path); }
+    m.shader = lit;
+    var t = tex(texName);
+    if (t == null) log.AppendLine("no texture " + texName + " for " + name);
+    m.SetTexture("_BaseMap", t);
+    m.SetColor("_BaseColor", Color.white);
+    m.enableInstancing = true;
+    EditorUtility.SetDirty(m);
+    return m;
+};
+System.Action<Material, string> flags = (m, f) =>
+{
+    if (f.Contains("tint")) { m.SetFloat("_VertexTint", 1f); m.EnableKeyword("_VERTEX_TINT"); }
+    if (f.Contains("two") || f.Contains("cutout")) m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+    if (f.Contains("cutout"))
+    {
+        m.SetFloat("_AlphaClip", 1f); m.EnableKeyword("_ALPHATEST_ON"); m.SetFloat("_Cutoff", f.Contains("fade") ? 0.5f : 0.45f);
+        m.renderQueue = 2450;
+    }
+    if (f.Contains("fade")) m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
+    if (f.Contains("water") || f.Contains("ditch") || f.Contains("sea")) m.SetFloat("_WetMask", 0f);
+    if (f.Contains("water")) { m.SetVector("_UVScroll", new Vector4(0.012f, 0.004f, 0f, 0f)); m.SetColor("_BaseColor", new Color(0.85f, 0.95f, 1f, 1f)); }
+    if (f.Contains("ditch")) { m.SetVector("_UVScroll", new Vector4(0f, 0.01f, 0f, 0f)); m.SetColor("_BaseColor", new Color(0.62f, 0.78f, 0.72f, 1f)); }
+    if (f.Contains("sea")) { m.SetVector("_UVScroll", new Vector4(0.01f, 0.006f, 0f, 0f)); m.SetColor("_BaseColor", new Color(0.55f, 1.25f, 1.3f, 1f)); }
+    if (f.Contains("dark")) m.SetColor("_BaseColor", new Color(0.3f, 0.3f, 0.32f, 1f));
+    if (f.Contains("warm")) m.SetColor("_BaseColor", new Color(1.65f, 1.25f, 1.05f, 1f));
+    m.SetFloat("_Emission", 0f);
+    foreach (var token in f.Split(' '))
+        if (token.StartsWith("emit")) m.SetFloat("_Emission", float.Parse(token.Substring(4), System.Globalization.CultureInfo.InvariantCulture));
+    if (f.Contains("fall"))
+    {
+        m.SetVector("_UVScroll", new Vector4(0f, -0.55f, 0f, 0f));
+        m.SetFloat("_WetMask", 0f);
+        m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+    }
+    // A layer over the mountains' rock ("AL_Snow_Over"): alpha-blended by its vertex alpha, drawn after the opaque
+    // world without writing depth.
+    if (f.Contains("over"))
+    {
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+    }
+    if (f.Contains("sky"))
+    {
+        m.SetFloat("_Emission", 1f); m.SetFloat("_Fog", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+        m.SetFloat("_ReceiveShadows", 0f); m.EnableKeyword("_RECEIVE_SHADOWS_OFF"); m.SetFloat("_WetMask", 0f); m.renderQueue = 1900;
+    }
+};
+
+var made = new System.Collections.Generic.HashSet<string>();
+// Ground materials of the terrain and the mountains project their texture in world space, the layout's metres per
+// tile each, so steep slopes and cliffs keep its proportions. Their cut-out blends keep the meshes' UVs.
+var worldTextures = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"))["worldTextures"] as Newtonsoft.Json.Linq.JObject;
+foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
+{
+    var path = AssetDatabase.GUIDToAssetPath(guid);
+    var name = System.IO.Path.GetFileNameWithoutExtension(path);
+    var imp = (ModelImporter)AssetImporter.GetAtPath(path);
+    imp.importAnimation = false; imp.importCameras = false; imp.importLights = false; imp.importBlendShapes = false;
+    imp.animationType = ModelImporterAnimationType.None; imp.globalScale = 1f; imp.useFileScale = true;
+    imp.importTangents = ModelImporterTangents.None;
+    bool trackModel = name.StartsWith(p + "_ground") || name.StartsWith(p + "_details") || name.StartsWith(p + "_barriers") ||
+                      name.StartsWith(p + "_foliage") || name.StartsWith(p + "_sky") || name.StartsWith(p + "_sails") ||
+                      name.StartsWith(p + "_collision") || name.StartsWith(p + "_mountains") || name.StartsWith(p + "_train");
+    if (!trackModel)
+    {
+        imp.materialImportMode = ModelImporterMaterialImportMode.None;
+        imp.importNormals = ModelImporterNormals.Calculate;
+        imp.normalSmoothingAngle = 50f;
+        imp.meshCompression = ModelImporterMeshCompression.Low;
+        imp.isReadable = false;
+        imp.generateSecondaryUV = true;
+        imp.SaveAndReimport();
+        continue;
+    }
+    imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+    imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
+    imp.importNormals = ModelImporterNormals.Import;
+    imp.meshCompression = ModelImporterMeshCompression.Off;
+    imp.isReadable = name.StartsWith(p + "_collision");
+    imp.generateSecondaryUV = name == p + "_details" || name == p + "_sails";
+    foreach (var kv in imp.GetExternalObjectMap()) if (kv.Key.type == typeof(Material)) imp.RemoveRemap(kv.Key);
+    imp.SaveAndReimport();
+    var names = new System.Collections.Generic.HashSet<string>();
+    foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path)) if (o is Material) names.Add(o.name);
+    foreach (var n in names)
+    {
+        if (n == "COL") continue;
+        var suffix = n.StartsWith(P + "_") ? n.Substring(P.Length + 1) : n;
+        string[] r;
+        // A ground blend ("DG_Sand_Blend") is the ground's own recipe with the cut-out copy of its texture, a layer over
+        // the mountains' rock ("AL_Snow_Over") the ground's own texture blended by vertex alpha.
+        string[] ground;
+        if (suffix.EndsWith("_Blend") && recipes.TryGetValue(suffix.Substring(0, suffix.Length - 6), out ground))
+            r = new[] { ground[0] + "_blend", "cutout tint fade" };
+        else if (suffix.EndsWith("_Over") && recipes.TryGetValue(suffix.Substring(0, suffix.Length - 5), out ground))
+            r = new[] { ground[0], "tint over" };
+        else if (!recipes.TryGetValue(n, out r) && !recipes.TryGetValue(suffix, out r))
+        {
+            log.AppendLine("no recipe for " + n);
+            continue;
+        }
+        var m = mat(n, r[0].Replace("@", p));
+        flags(m, r[1]);
+        var projected = worldTextures != null ? worldTextures[n.EndsWith("_Over") ? n.Substring(0, n.Length - 5) : n] : null;
+        m.SetFloat("_Triplanar", projected != null ? 1f : 0f);
+        if (projected != null) { m.EnableKeyword("_TRIPLANAR"); m.SetFloat("_TriplanarScale", (float)projected); }
+        else m.DisableKeyword("_TRIPLANAR");
+        made.Add(n);
+        imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), n), m);
+    }
+    imp.SaveAndReimport();
+}
+
+// Each prop prefab holds the model with its material and a wall collider on the track layer.
+var wall = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
+var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var shapes = new System.Collections.Generic.Dictionary<string, string>
+{
+    { "windmill", "trunk" }, { "tree_round", "trunk" }, { "tree_poplar", "trunk" }, { "street_lamp", "trunk" }, { "willow", "trunk" },
+    { "tulips", "low" }, { "canal_boat", "none" }, { "bicycle", "none" }, { "drawbridge", "none" }, { "al_pine", "trunk" },
+    { "dg_cactus", "trunk" }, { "dg_windpump", "trunk" }, { "cc_palm", "trunk" }, { "cc_umbrella", "low" }, { "cc_boat", "low" },
+    { "dg_watertower", "trunk" },
+};
+int prefabs = 0;
+foreach (var prop in report.Properties())
+{
+    if ((string)prop.Value["track"] != Track) continue;
+    var stem = (string)prop.Value["stem"];
+    Mesh model = null;
+    foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Models + "/" + stem + ".fbx")) model = (o as Mesh) ?? model;
+    if (model == null) { log.AppendLine("no model " + stem); continue; }
+    string shape;
+    if (!shapes.TryGetValue(prop.Name, out shape)) shape = "box";
+    var root = new GameObject(stem);
+    var visual = new GameObject("Model");
+    visual.transform.SetParent(root.transform, false);
+    visual.AddComponent<MeshFilter>().sharedMesh = model;
+    visual.AddComponent<MeshRenderer>().sharedMaterial = mat("Prop_" + prop.Name, stem);
+    var b = model.bounds;
+    if (shape != "none")
+    {
+        var go = new GameObject("Collider");
+        go.layer = 9;
+        go.transform.SetParent(root.transform, false);
+        if (shape == "trunk")
+        {
+            var cc = go.AddComponent<CapsuleCollider>();
+            cc.radius = Mathf.Clamp(Mathf.Min(b.size.x, b.size.z) * 0.12f, 0.25f, 2.5f);
+            cc.height = b.size.y;
+            cc.center = new Vector3(b.center.x, b.size.y * 0.5f, b.center.z);
+            cc.sharedMaterial = wall;
+        }
+        else
+        {
+            var bc = go.AddComponent<BoxCollider>();
+            var size = b.size * 0.9f;
+            if (shape == "low") size.y = Mathf.Min(size.y, 0.6f);
+            bc.size = size;
+            bc.center = new Vector3(b.center.x, size.y * 0.5f, b.center.z);
+            bc.sharedMaterial = wall;
+        }
+        go.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
+    }
+    var hubT = prop.Value["hub"];
+    Mesh sailMesh = null;
+    foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Models + "/" + p + "_sails.fbx")) sailMesh = (o as Mesh) ?? sailMesh;
+    if (hubT != null && sailMesh != null)
+    {
+        var hub = new Vector3((float)hubT[0], (float)hubT[1], (float)hubT[2]);
+        var axis = new Vector3(hub.x - b.center.x, 0f, hub.z - b.center.z).normalized;
+        var sails = new GameObject("Sails");
+        sails.transform.SetParent(root.transform, false);
+        sails.transform.localPosition = hub + axis * 0.25f;
+        sails.transform.localRotation = Quaternion.LookRotation(axis, Vector3.up);
+        sails.AddComponent<MeshFilter>().sharedMesh = sailMesh;
+        sails.AddComponent<MeshRenderer>().sharedMaterials = new[] { AssetDatabase.LoadAssetAtPath<Material>(Materials + "/" + P + "_Wood.mat"), AssetDatabase.LoadAssetAtPath<Material>(Materials + "/" + P + "_Sail.mat") };
+        var so = new SerializedObject(sails.AddComponent<MHK.Effects.Spinner>());
+        so.FindProperty("degreesPerSecond").vector3Value = new Vector3(0f, 0f, -32f);
+        so.FindProperty("space").enumValueIndex = (int)Space.Self;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    PrefabUtility.SaveAsPrefabAsset(root, Prefabs + "/" + stem + ".prefab");
+    UnityEngine.Object.DestroyImmediate(root);
+    prefabs++;
+}
+AssetDatabase.SaveAssets();
+return Track + ": " + made.Count + " track materials, " + prefabs + " prefabs\n" + log;

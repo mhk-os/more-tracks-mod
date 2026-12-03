@@ -1,0 +1,66 @@
+{
+  "canyon_cliff": {
+    "subject": "Seamless tileable texture of a weathered red rock canyon wall: stacked sandstone ledges and blocky slabs in horizontal strata of dusty brick red, rust brown, clay orange and a few thin sandy beige bands, vertical fractures splitting the layers into irregular blocks, small overhangs with soft shadow underneath, fine grainy speckles and erosion streaks running down",
+    "style": "stylized hand-painted game texture like early 2000s kart racer, painterly but detailed, natural muted desert palette, medium contrast, not neon"
+  },
+  "canyon_top": {
+    "subject": "Seamless tileable top-down texture of flat desert slickrock: worn red-orange sandstone pavement with shallow cracks and potholes, patches of loose pinkish sand and small pebbles collected in the dips, faint swirling cross-bedding lines",
+    "style": "stylized hand-painted game texture like early 2000s kart racer, painterly, natural muted desert palette, medium contrast"
+  },
+  "dg_trail": {
+    "subject": "Seamless top-down texture of a dusty Wild West dirt road: packed reddish-brown earth evenly worn over the whole surface, small pebbles, dry cracks, a few hoof prints, patches of lighter loose dust. No wheel ruts, no tyre tracks, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "al_snowroad": {
+    "subject": "Seamless top-down texture of a packed snow mountain road: compacted white-grey snow evenly pressed over the whole surface, faint scattered tread imprints, a little grit and small icy glints, soft powder patches. No tyre tracks, no ruts, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "al_ice": {
+    "subject": "Seamless top-down texture of a frozen mountain lake surface: clear blue-white ice with white crack lines, trapped air bubbles, patches of drifted powder snow and frosty scratches",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "cc_sandtrack": {
+    "subject": "Seamless top-down texture of a sandy beach track: pale golden tropical sand evenly packed over the whole surface, a few small shells and pebbles, soft wind ripples. No tyre tracks, no ruts, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "cc_junglepath": {
+    "subject": "Seamless top-down texture of a jungle dirt path: dark reddish-brown damp earth evenly trodden over the whole surface, scattered fallen green leaves, small twigs and pebbles. No tyre tracks, no ruts, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "waterfall": {
+    "subject": "Seamless vertical texture of a mountain waterfall: white foaming streaks and ribbons of falling water over blue-green water, long vertical streaks, bright highlights, a little spray",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "tv_roof": {
+    "subject": "Seamless texture of old red clay roof tiles on a Dutch farm barn, overlapping rows of curved pantiles, some darker weathered and mossy tiles",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "tv_barnwall": {
+    "subject": "Seamless texture of a weathered dark red painted wooden barn wall: vertical wide boards with narrow battens, paint worn off in places showing grey wood, a few nail heads",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "al_gallery": {
+    "subject": "Seamless texture of an old alpine avalanche gallery wall: rough grey concrete with formwork board marks, dark water stains running down, small cracks and patches of lichen",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "alpine_rock": {
+    "subject": "Seamless texture of a grey granite mountain cliff face: big angular rock slabs and ledges, vertical cracks, light and dark grey with a little warm brown, small patches of lichen",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "tex_dirt": {
+    "subject": "Seamless top-down texture of a dry country dirt lane: light ochre-brown packed earth evenly worn over the whole surface, small stones and gravel, fine cracks, a few dry grass bits. No tyre tracks, no ruts, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "tex_dg_dirt": {
+    "subject": "Seamless top-down texture of dusty desert ground in a mine: tan-brown dry dirt evenly trodden, scattered small rocks, dust, faint cracks. No tyre tracks, no ruts, no stripes or lines in any direction",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "tex_dg_planks": {
+    "subject": "Seamless top-down texture of a sturdy wooden bridge deck: exactly 4 wide, thick, warm brown timber planks running horizontally across the whole image, each plank a quarter of the image height, visible wood grain, knots, iron nail heads near the plank ends, small dark gaps between planks, a little wear",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  },
+  "al_caveice": {
+    "subject": "Seamless tileable texture of a glacier ice cave wall seen straight on: translucent deep turquoise and sapphire blue ice with smooth scalloped melt hollows, wavy layered bands of lighter and darker blue, trapped air bubbles and a few white frost streaks, glossy wet highlights",
+    "style": "stylized hand-painted game texture like an early 2000s kart racer, painterly but detailed, natural colours, medium contrast"
+  }
+}

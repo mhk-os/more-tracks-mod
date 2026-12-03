@@ -1,0 +1,28 @@
+string Pack = "Packages/org.mhkose.mod.moretracks";
+System.IO.Directory.CreateDirectory(Pack + "/Cups");
+var path = Pack + "/Cups/moretracks_cup.asset";
+var cup = AssetDatabase.LoadAssetAtPath<MHK.Modding.CupDefinition>(path);
+if (cup == null) { cup = ScriptableObject.CreateInstance<MHK.Modding.CupDefinition>(); AssetDatabase.CreateAsset(cup, path); }
+var so = new SerializedObject(cup);
+so.FindProperty("id").stringValue = "moretracks.cup_grand_tour";
+so.FindProperty("displayName").stringValue = "Grand Tour Cup";
+so.FindProperty("sourceGame").stringValue = "moretracks";
+so.ApplyModifiedPropertiesWithoutUndo();
+cup.tracks.Clear();
+cup.variants.Clear();
+foreach (var t in new[] { "tulip_valley", "alpine_pass", "dusty_gulch", "coconut_cove" })
+{
+    var def = AssetDatabase.LoadAssetAtPath<MHK.Modding.TrackDefinition>(Pack + "/Tracks/moretracks_" + t + "/moretracks_" + t + ".asset");
+    if (def == null) return "missing track " + t;
+    cup.tracks.Add(def);
+    cup.variants.Add("");
+}
+cup.lapsOverride = 3;
+cup.order = 60;
+EditorUtility.SetDirty(cup);
+var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
+if (!pack.content.Contains(cup)) pack.content.Add(cup);
+pack.description = "Four new tracks for Moorhuhn Kart: Open Source Edition, raced together in the Grand Tour Cup: Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove.";
+EditorUtility.SetDirty(pack);
+AssetDatabase.SaveAssets();
+return "cup with " + cup.tracks.Count + " tracks";

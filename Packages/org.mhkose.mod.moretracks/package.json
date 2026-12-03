@@ -1,0 +1,11 @@
+{
+  "name": "org.mhkose.mod.moretracks",
+  "version": "0.1.0",
+  "displayName": "More Tracks",
+  "description": "A mod for Moorhuhn Kart: Open Source Edition.",
+  "unity": "6000.6",
+  "license": "MIT",
+  "author": {
+    "name": "MHK:OSE"
+  }
+}

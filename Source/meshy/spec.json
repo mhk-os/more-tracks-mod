@@ -1,0 +1,395 @@
+{
+ "prop_style": "Single 3D game prop, stylized low-poly cartoon style of an early-2000s PC kart racing game, chunky simple shapes, hand-painted bright saturated colors, clean flat colour regions, whole object fully visible and centered, three-quarter view from slightly above, plain light grey background, soft even studio lighting, no ground shadow, no text. ",
+ "tex_style": "Seamless tileable texture, viewed straight from above, flat orthographic, hand-painted painterly cartoon style of early-2000s game textures, even flat lighting, no shadows, no objects, no perspective, fills the whole frame. ",
+ "items": {
+  "windmill": {
+   "kind": "prop",
+   "prompt": "A traditional Dutch windmill tower WITHOUT sails: tall octagonal tapering body covered in dark green wooden planks, white window frames, a wooden balcony ring with railing halfway up, a rounded reddish-brown wooden cap on top with a short round axle hub sticking out at the front, red brick base with a wooden door.",
+   "polycount": 3000
+  },
+  "house_a": {
+   "kind": "prop",
+   "prompt": "A narrow three-storey Dutch canal house: red brick facade, white stepped gable top, tall white-framed windows, green front door with stone steps, dark grey tiled roof behind the gable.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "house_b": {
+   "kind": "prop",
+   "prompt": "A narrow three-storey Dutch canal house: ochre-brown brick facade, white curved bell-shaped neck gable with a small hoisting beam, white window frames, dark blue front door.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "barn": {
+   "kind": "prop",
+   "prompt": "A Dutch farm barn with a steep hipped golden thatched straw roof, dark green wooden plank walls with white trim, big double wooden barn doors at the front.",
+   "polycount": 2500
+  },
+  "cheese": {
+   "kind": "prop",
+   "prompt": "A neat stack of three big yellow Gouda cheese wheels with glossy red wax rind, the top wheel cut with one wedge missing showing yellow cheese inside.",
+   "polycount": 800
+  },
+  "clog": {
+   "kind": "prop",
+   "prompt": "One giant yellow wooden Dutch clog shoe, painted with a red tulip and green leaves decoration on the toe.",
+   "polycount": 1000
+  },
+  "haybale": {
+   "kind": "prop",
+   "prompt": "A round golden hay bale lying on its side, visible straw texture, slightly fluffy edges.",
+   "polycount": 400
+  },
+  "tree_round": {
+   "kind": "prop",
+   "prompt": "A stylized cartoon deciduous tree: short brown trunk, big round fluffy bright green leafy crown made of a few large soft blobs.",
+   "polycount": 1000
+  },
+  "tree_poplar": {
+   "kind": "prop",
+   "prompt": "A tall slim cartoon poplar tree: thin straight brown trunk, very narrow tall columnar dark green leafy crown.",
+   "polycount": 600
+  },
+  "tires": {
+   "kind": "prop",
+   "prompt": "A stack of four car tyres on top of each other, painted alternating red and white, kart race track barrier.",
+   "polycount": 600
+  },
+  "cow": {
+   "kind": "prop",
+   "prompt": "A cute cartoon black and white Holstein dairy cow standing on all four legs, pink nose and udder, small horns, brass bell on the neck.",
+   "polycount": 1200
+  },
+  "tulips": {
+   "kind": "prop",
+   "prompt": "A rectangular low raised flower bed packed with rows of tulips in red, yellow, pink and orange with green leaves, wooden plank border.",
+   "polycount": 1500
+  },
+  "tractor": {
+   "kind": "prop",
+   "prompt": "A small cartoon farm tractor, bright red body, big black rear tyres with yellow rims, small front wheels, chrome exhaust pipe, open seat with steering wheel.",
+   "polycount": 2000
+  },
+  "tex_grass": {
+   "kind": "texture",
+   "prompt": "Short lush meadow grass, bright saturated green with soft lighter and darker painterly brush strokes and a few tiny yellow flowers."
+  },
+  "tex_asphalt": {
+   "kind": "texture",
+   "prompt": "Grey asphalt road surface with fine light and dark speckles, slightly worn, no road markings."
+  },
+  "tex_dirt": {
+   "kind": "texture",
+   "prompt": "Packed light brown dirt farm track with small pebbles and faint tyre ruts."
+  },
+  "tex_tulipfield": {
+   "kind": "texture",
+   "prompt": "Tulip field: straight parallel horizontal rows of red tulip blossoms separated by thin rows of green leaves, densely packed."
+  },
+  "tex_water": {
+   "kind": "texture",
+   "prompt": "Calm blue-green canal water with soft light ripples and gentle highlights."
+  },
+  "tex_brick": {
+   "kind": "texture",
+   "prompt": "Dutch red clay brick paving (klinkers) laid in a herringbone pattern, warm red and brown tones."
+  },
+  "tex_sky": {
+   "kind": "sky",
+   "aspect": "16:9",
+   "prompt": "Panoramic cartoon sky texture for a kart racing game sky dome, hand-painted painterly style: deep blue at the top fading to pale turquoise near the bottom edge, big soft fluffy white stylised cumulus clouds in a band across the middle, no ground, no sun, no birds, no text, seamless horizontally."
+  },
+  "church": {
+   "kind": "prop",
+   "prompt": "A small Dutch village church with one tall slender pointed spire tower at the front, red brick walls, dark grey slate roof, tall arched windows, golden weathercock on the spire tip.",
+   "polycount": 2500
+  },
+  "canal_boat": {
+   "kind": "prop",
+   "prompt": "A small wooden Dutch canal boat, dark green hull with a red stripe, wooden deck with a small cabin with round windows, a few flower pots on the roof.",
+   "polycount": 1500
+  },
+  "bush": {
+   "kind": "prop",
+   "prompt": "A round leafy green garden shrub, dense foliage made of a few soft lumpy blobs, no pot, sitting on the ground.",
+   "polycount": 300
+  },
+  "sheep": {
+   "kind": "prop",
+   "prompt": "A cute fluffy white cartoon sheep standing on four thin black legs, black face and ears, woolly round body.",
+   "polycount": 600
+  },
+  "street_lamp": {
+   "kind": "prop",
+   "prompt": "A classic Dutch canal street lamp: tall slim dark green cast iron post with an ornate four-sided glass lantern on top.",
+   "polycount": 400
+  },
+  "bicycle": {
+   "kind": "prop",
+   "prompt": "A black old-fashioned Dutch city bicycle standing upright on its kickstand, with a wicker front basket full of red and yellow tulips.",
+   "polycount": 1200
+  },
+  "flower_stall": {
+   "kind": "prop",
+   "prompt": "A wooden market stall with a red and white striped awning, rows of metal buckets full of colourful tulip bunches in front, a small chalkboard sign.",
+   "polycount": 2000
+  },
+  "farmhouse": {
+   "kind": "prop",
+   "prompt": "A Dutch farmhouse with one huge pyramid-shaped golden thatched roof reaching low, red brick walls, white window frames and green and white shutters.",
+   "polycount": 1800
+  },
+  "milk_cans": {
+   "kind": "prop",
+   "prompt": "A group of three old metal milk churns standing together, silver with blue painted bands.",
+   "polycount": 300
+  },
+  "grandstand": {
+   "kind": "prop",
+   "prompt": "A small wooden race track grandstand with four tiers of wooden benches, supporting posts, and a red and white striped sloped roof on top, empty.",
+   "polycount": 1500
+  },
+  "drawbridge": {
+   "kind": "prop",
+   "prompt": "A white wooden Dutch double bascule drawbridge for pedestrians, a narrow white wooden deck with railings, two tall white wooden lifting frames with counterweight beams on top.",
+   "polycount": 2500
+  },
+  "willow": {
+   "kind": "prop",
+   "prompt": "A Dutch pollard willow tree: short thick gnarled brown trunk topped by one solid rounded bushy crown of soft silvery green foliage, chunky stylised clumps like a cartoon tree, no separate thin leaves or sticks.",
+   "polycount": 600
+  },
+  "tex_grass2": {
+   "kind": "texture",
+   "prompt": "Lush meadow grass seen from above, natural slightly muted green with darker clover patches, a few lighter dry blades and tiny white daisies, soft large-scale variation."
+  },
+  "tex_soil": {
+   "kind": "texture",
+   "prompt": "Freshly ploughed dark brown field soil in straight parallel horizontal ridges and furrows, crumbly clods."
+  },
+  "tex_asphalt2": {
+   "kind": "texture",
+   "prompt": "Worn grey asphalt road surface with fine aggregate, a few darker repair patches and thin cracks, no road markings."
+  },
+  "tex_gravel": {
+   "kind": "texture",
+   "prompt": "Light grey-brown gravel and packed sand road shoulder with small pebbles."
+  },
+  "tex_hedge2": {
+   "kind": "texture",
+   "prompt": "Dense trimmed hedge made of many small dark and light green leaves, seen from the side."
+  },
+  "tex_cobble": {
+   "kind": "texture",
+   "prompt": "Grey and beige rounded cobblestone pavement with dark gaps between the stones."
+  },
+  "tex_piling": {
+   "kind": "texture",
+   "prompt": "Canal bank wall of vertical weathered dark brown wooden planks side by side, a darker damp band with green algae along the bottom edge, seen straight from the front."
+  },
+  "cut_tulips": {
+   "kind": "cutout",
+   "prompt": "Side view of a dense straight row of red tulips in a field: red cup-shaped blossoms in a band along the top, green stems and long broad leaves below, filling the whole width of the picture edge to edge. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "16:9"
+  },
+  "cut_tuft": {
+   "kind": "cutout",
+   "prompt": "A clump of wild meadow grass blades with a few small white daisies and yellow buttercups, side view. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "cut_reeds": {
+   "kind": "cutout",
+   "prompt": "A clump of tall green reeds with a few brown cattails, side view. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "3:4"
+  },
+  "cut_treeline": {
+   "kind": "cutout",
+   "prompt": "A long distant row of green deciduous trees and slim poplars seen from the side, one continuous band of foliage filling the whole width edge to edge, trunks visible at the bottom. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "16:9"
+  },
+  "tex_cobble2": {
+   "kind": "texture",
+   "prompt": "Old European cobblestone street of large rounded grey and brown granite setts, each stone about a hand and a half wide, laid in gentle arcs, worn smooth tops with soft highlights, dark sandy joints with a little moss, varied stone colours."
+  },
+  "tex_water2": {
+   "kind": "texture",
+   "prompt": "Calm deep water surface seen from above, dark teal green-blue with soft gentle ripples and subtle lighter streaks, no foam, no caustics, no objects."
+  },
+  "tex_rock": {
+   "kind": "texture",
+   "prompt": "Rugged grey mountain rock face seen straight on, layered cracked granite with darker crevices and lighter weathered edges, a few lichen spots."
+  },
+  "tex_snow": {
+   "kind": "texture",
+   "prompt": "Fresh snow surface seen from above, soft white with very subtle blue-grey shadows of small drifts and faint sparkles."
+  },
+  "cut_patch_dry": {
+   "kind": "cutout",
+   "prompt": "One irregular rounded patch of dry yellow-brown grass and straw seen from directly above, ragged soft broken edges, flat on the ground. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "cut_patch_clover": {
+   "kind": "cutout",
+   "prompt": "One irregular patch of lush dark green clover with tiny white flowers seen from directly above, ragged soft broken edges, flat on the ground. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "cut_patch_mud": {
+   "kind": "cutout",
+   "prompt": "One irregular patch of bare brown earth with small pebbles and a few grass tufts at the rim, seen from directly above, ragged soft broken edges, flat on the ground. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "al_chalet": {
+   "kind": "prop",
+   "prompt": "An Alpine wooden chalet: two storeys, white plastered ground floor, dark wooden upper floor with a carved balcony full of red geraniums, wide low-pitched roof covered with snow, green window shutters.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "al_chapel": {
+   "kind": "prop",
+   "prompt": "A small Alpine mountain chapel: white walls, steep dark shingle roof with snow on it, a slim bell tower with an onion-dome spire, small arched windows, wooden door.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "al_pine": {
+   "kind": "prop",
+   "prompt": "A tall snowy fir tree: dark green conical layered branches dusted with white snow, short brown trunk.",
+   "polycount": 400
+  },
+  "al_boulder": {
+   "kind": "prop",
+   "prompt": "A large grey granite boulder with a cap of snow and a little green moss.",
+   "polycount": 300
+  },
+  "al_snowman": {
+   "kind": "prop",
+   "prompt": "A cheerful snowman: three snowballs, carrot nose, coal eyes and buttons, red woolly scarf, black top hat, stick arms.",
+   "polycount": 500
+  },
+  "al_hut": {
+   "kind": "prop",
+   "prompt": "A small old wooden alpine hay hut on a grey stone base, dark weathered plank walls, small door, snow on the shingle roof.",
+   "polycount": 800
+  },
+  "tex_al_meadow": {
+   "kind": "texture",
+   "prompt": "Short alpine meadow grass seen from above, fresh green with tiny white and blue alpine flowers and a few small grey stones."
+  },
+  "cut_al_pines": {
+   "kind": "cutout",
+   "prompt": "A long distant row of tall dark green fir and spruce trees dusted with snow seen from the side, one continuous band of forest filling the whole width edge to edge, trunks visible at the bottom. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "16:9"
+  },
+  "tex_al_sky": {
+   "kind": "sky",
+   "aspect": "16:9",
+   "prompt": "Panoramic cartoon sky texture for a kart racing game sky dome, hand-painted painterly style: crisp deep winter blue at the top fading to pale icy blue-white near the bottom edge, a few soft wispy white clouds, no ground, no mountains, no sun, no birds, no text, seamless horizontally."
+  },
+  "dg_saloon": {
+   "kind": "prop",
+   "prompt": "A Wild West wooden saloon: two storeys with a tall flat false-front facade, a blank wooden sign board, covered wooden porch with posts and a balcony, swinging doors, weathered red and brown planks.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "dg_cactus": {
+   "kind": "prop",
+   "prompt": "A tall green saguaro cactus with two upturned arms and fine ribs.",
+   "polycount": 400
+  },
+  "dg_watertower": {
+   "kind": "prop",
+   "prompt": "A wooden Wild West railway water tower: round wooden tank with iron bands and a conical roof on a tall timber trestle frame, a spout pipe on the side.",
+   "polycount": 1200
+  },
+  "dg_wagon": {
+   "kind": "prop",
+   "prompt": "A covered pioneer wagon with a white canvas top, brown wooden body and big wooden spoked wheels.",
+   "polycount": 1200
+  },
+  "dg_windpump": {
+   "kind": "prop",
+   "prompt": "An American farm windpump: tall steel lattice tower with a multi-bladed metal wind wheel and a tail vane on top, small wooden water trough at the foot.",
+   "polycount": 1000
+  },
+  "dg_barrels": {
+   "kind": "prop",
+   "prompt": "A stack of three old wooden barrels with iron hoops next to a wooden crate.",
+   "polycount": 400
+  },
+  "tex_dg_sand": {
+   "kind": "texture",
+   "prompt": "Red-orange desert sand seen from above with small wind ripples, scattered pebbles and a few dry cracks."
+  },
+  "tex_dg_canyon": {
+   "kind": "texture",
+   "prompt": "Layered red sandstone canyon rock face seen straight on, horizontal strata in orange, red and cream bands, cracks and erosion."
+  },
+  "tex_dg_dirt": {
+   "kind": "texture",
+   "prompt": "Dusty light-brown dirt road seen from above, compacted earth with small stones and faint wheel ruts."
+  },
+  "tex_dg_planks": {
+   "kind": "texture",
+   "prompt": "Weathered grey-brown wooden boardwalk planks seen from above, running in one direction, nail heads and thin dark gaps between the planks."
+  },
+  "cut_dg_scrub": {
+   "kind": "cutout",
+   "prompt": "A dry desert sagebrush bush with grey-green twiggy foliage and a few dry yellow grass blades, side view. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "tex_dg_sky": {
+   "kind": "sky",
+   "aspect": "16:9",
+   "prompt": "Panoramic cartoon sky texture for a kart racing game sky dome, hand-painted painterly style: hot deep blue at the top fading to warm pale yellow-orange haze near the bottom edge, a few thin high streaky clouds, no ground, no mountains, no sun, no birds, no text, seamless horizontally."
+  },
+  "cc_palm": {
+   "kind": "prop",
+   "prompt": "A tropical coconut palm tree with a gently curved ringed trunk and a lush crown of green fronds with a cluster of coconuts.",
+   "polycount": 600
+  },
+  "cc_hut": {
+   "kind": "prop",
+   "prompt": "A colourful Caribbean beach hut on short wooden stilts: turquoise plank walls, white window trim, palm-thatch roof, small veranda with steps.",
+   "polycount": 1800,
+   "ai_model": "meshy-t2.5"
+  },
+  "cc_lighthouse": {
+   "kind": "prop",
+   "prompt": "A red and white striped lighthouse tower on a rocky base with a black lantern room and a railing gallery at the top.",
+   "polycount": 1500,
+   "ai_model": "meshy-t2.5"
+  },
+  "cc_umbrella": {
+   "kind": "prop",
+   "prompt": "A beach umbrella with red and white stripes over two wooden deck chairs and a towel.",
+   "polycount": 500
+  },
+  "cc_tikibar": {
+   "kind": "prop",
+   "prompt": "A tiki beach bar: bamboo counter with stools, palm-leaf thatched roof on wooden posts, two tiki torches and a few colourful cocktails on the counter.",
+   "polycount": 1500
+  },
+  "cc_boat": {
+   "kind": "prop",
+   "prompt": "A small wooden fishing rowboat painted blue and white with two oars, resting on sand.",
+   "polycount": 700
+  },
+  "tex_cc_sand": {
+   "kind": "texture",
+   "prompt": "Fine pale golden beach sand seen from above, soft small ripples and a few tiny shells."
+  },
+  "cut_cc_jungle": {
+   "kind": "cutout",
+   "prompt": "A long distant band of lush tropical jungle seen from the side: palm trees, banana leaves and dense green foliage, one continuous band filling the whole width edge to edge, trunks visible at the bottom. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "16:9"
+  },
+  "cut_cc_grass": {
+   "kind": "cutout",
+   "prompt": "A clump of tall wispy beach grass with light seed heads, side view. Hand-painted cartoon game texture in the style of an early-2000s PC kart racing game, soft painterly brush strokes, natural colours, flat even lighting, isolated on a plain pure white background, nothing else in the picture. ",
+   "aspect": "1:1"
+  },
+  "tex_cc_sky": {
+   "kind": "sky",
+   "aspect": "16:9",
+   "prompt": "Panoramic cartoon sky texture for a kart racing game sky dome, hand-painted painterly style: saturated deep blue at the top fading to bright turquoise-white near the bottom edge, big puffy white tropical clouds in a band across the middle, no ground, no sea, no sun, no birds, no text, seamless horizontally."
+  }
+ }
+}
