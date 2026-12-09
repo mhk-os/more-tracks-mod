@@ -179,14 +179,18 @@ def cloudiness(day: np.ndarray) -> np.ndarray:
 
 
 def night_sky(day: np.ndarray) -> np.ndarray:
-    """Night version of the day sky: navy gradient, the clouds as dim blue-grey shapes and stars above them."""
-    h, w, _ = day.shape
+    """Night version of the day sky, at twice the day's size so the stars stay fine points on the dome: a navy
+    gradient, the clouds as dim blue-grey shapes and stars above them. Most stars are faint single texels, a few are
+    brighter, none are blurred, so the dome's filtering keeps each to a small soft point."""
+    h, w = day.shape[0] * 2, day.shape[1] * 2
+    day = np.asarray(Image.fromarray(np.clip(day, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), dtype=np.float32)
     v = np.linspace(0, 1, h)[:, None, None]
     base = np.array([10, 14, 34], np.float32) * (1 - v) + np.array([42, 52, 86], np.float32) * v
     c = cloudiness(day)
     a = base * (1 - c) + np.array([58, 66, 98], np.float32) * c
-    stars = (RNG.random((h, w)) > 0.9985) & (np.arange(h)[:, None] < h * 0.45)
-    a[stars & (c[..., 0] < 0.2)] = (235, 238, 255)
+    stars = (RNG.random((h, w)) > 0.9993) & (np.arange(h)[:, None] < h * 0.45) & (c[..., 0] < 0.2)
+    glow = 0.25 + 0.75 * RNG.random(int(stars.sum())) ** 4
+    a[stars] = a[stars] * (1 - glow[:, None]) + np.array([235, 238, 255], np.float32) * glow[:, None]
     return a
 
 
@@ -203,14 +207,13 @@ def rain_sky(day: np.ndarray, light: float) -> np.ndarray:
 
 
 def snow_sky(day: np.ndarray, light: float) -> np.ndarray:
-    """Snowy overcast: the clouds as soft white shapes on a pale blue-grey sky, with a fine haze of falling flakes."""
+    """Snowy overcast: the clouds as soft white shapes on a pale blue-grey sky. The falling snow is the race's snowfall,
+    painted flakes would stand still on the dome as big white dots."""
     h, w, _ = day.shape
     v = np.linspace(0, 1, h)[:, None, None]
     base = np.array([214, 220, 230], np.float32) * (1 - v) + np.array([186, 194, 208], np.float32) * v
     c = cloudiness(day)
-    a = (base * (1 - c) + np.array([232, 234, 240], np.float32) * c) * light
-    flakes = ndimage.gaussian_filter((RNG.random((h, w)) > 0.997).astype(np.float32), 0.8)
-    return a + flakes[..., None] * 900 * light
+    return (base * (1 - c) + np.array([232, 234, 240], np.float32) * c) * light
 
 
 def sandstorm_sky(day: np.ndarray, light: float) -> np.ndarray:

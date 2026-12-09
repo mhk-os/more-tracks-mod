@@ -215,16 +215,16 @@ MonoBehaviour:
     value: {r: 0.55, g: 0.65, b: 1, a: 1}
   sunIntensity:
     mode: 2
-    value: 0.2
+    value: 0.3
   fillColor:
     mode: 0
     value: {r: 0, g: 0, b: 0, a: 0}
   fillIntensity:
     mode: 2
-    value: 0.3
+    value: 0.45
   ambient:
     mode: 2
-    value: {r: 0.28, g: 0.32, b: 0.45, a: 1}
+    value: {r: 0.42, g: 0.47, b: 0.62, a: 1}
   enableFog: 0
   fogStart: 30
   fogEnd: 400
@@ -239,7 +239,7 @@ MonoBehaviour:
     value: {r: 0.12, g: 0.15, b: 0.25, a: 1}
   bakedIndirect:
     mode: 2
-    value: 0.35
+    value: 0.55
   skyTextures:
   - material: {fileID: 2100000, guid: bfedf12e6e30742cd84fb508405f2b36, type: 2}
     texture: {fileID: 2800000, guid: 76b50cbf9173c45d7932b9e5e7d61381, type: 3}
