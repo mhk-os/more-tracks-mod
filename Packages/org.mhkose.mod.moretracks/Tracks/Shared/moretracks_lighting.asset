@@ -69,3 +69,263 @@ MonoBehaviour:
     fillIntensity: -1
     unbakedObjects: Barriers|Foliage|Mountains|Sea
     emitters: []
+  - scene: {fileID: 102900000, guid: 732537f032d924511bfdbafc914c2254, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1
+    minimum: 0.3
+    sunShadowStrength: 0.6
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea
+    emitters:
+    - label: Hall lamp
+      objectPattern: HallLamps*
+      materialPattern: NP_HallLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.78, b: 0.5, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.82, b: 0.6, a: 1}
+      lightIntensity: 4
+      lightRange: 20
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 911d50acf30794a618351684102037ec, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1
+    minimum: 0.14
+    sunShadowStrength: 0.6
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|MoonDome*|PortalFilm*|PortalRing*|GlassTube*|HoloSigns*|Towers*
+    emitters:
+    - label: Neon
+      objectPattern: Arcade*
+      materialPattern: MB_Neon*
+      glow: 1
+      glowColor: {r: 1, g: 0.45, b: 0.9, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.55, b: 0.95, a: 1}
+      lightIntensity: 2
+      lightRange: 12
+      spotAngle: 120
+      facing: 0
+      offset: 0.4
+      mergeDistance: 8
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Lamp
+      objectPattern: StreetLamps*
+      materialPattern: MB_Lamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: d0e05a7d0882b4cb7ad2c18133471099, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1
+    minimum: 0.14
+    sunShadowStrength: 0.6
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea
+    emitters:
+    - label: Lantern
+      objectPattern: Details*
+      materialPattern: AG_Lantern*
+      glow: 1
+      glowColor: {r: 1, g: 0.72, b: 0.4, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.72, b: 0.42, a: 1}
+      lightIntensity: 1.6
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 4
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: c0faf4bae9c694d33a4ce769d6193a46, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1
+    minimum: 0.14
+    sunShadowStrength: 0.65
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Buildings*|Crowd*|ParkedCars*|FanMile*
+    emitters:
+    - label: Floodlight
+      objectPattern: Floodlights*
+      materialPattern: SD_FloodLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 2
+      lightColor: {r: 1, g: 0.97, b: 0.9, a: 1}
+      lightIntensity: 3
+      lightRange: 110
+      spotAngle: 120
+      facing: 0
+      offset: 1
+      mergeDistance: 14
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Tunnel lamp
+      objectPattern: Tunnels*
+      materialPattern: SD_TunnelLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.92, b: 0.78, a: 1}
+      lightIntensity: 1.6
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.4
+      mergeDistance: 5
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Underpass lamp
+      objectPattern: TramViaduct*
+      materialPattern: SD_TunnelLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.92, b: 0.78, a: 1}
+      lightIntensity: 1.6
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.4
+      mergeDistance: 5
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Street lamp
+      objectPattern: StreetLamps*
+      materialPattern: SD_StreetLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.88, b: 0.68, a: 1}
+      lightIntensity: 1.5
+      lightRange: 12
+      spotAngle: 120
+      facing: 0
+      offset: 0.6
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Quay lantern
+      objectPattern: Quay*
+      materialPattern: SD_Lantern*
+      glow: 1
+      glowColor: {r: 1, g: 0.86, b: 0.6, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.84, b: 0.6, a: 1}
+      lightIntensity: 1.2
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Old town lantern
+      objectPattern: OldTown*
+      materialPattern: SD_Lantern*
+      glow: 1
+      glowColor: {r: 1, g: 0.86, b: 0.6, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.84, b: 0.6, a: 1}
+      lightIntensity: 1.2
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Screen
+      objectPattern: Screens*
+      materialPattern: SD_Scoreboard*
+      glow: 1
+      glowColor: {r: 0.8, g: 0.85, b: 1, a: 1}
+      glowBake: 2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: TV tower
+      objectPattern: TVTower*
+      materialPattern: SD_TowerWindow*
+      glow: 1
+      glowColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+      glowBake: 2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1

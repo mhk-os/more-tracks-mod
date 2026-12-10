@@ -487,5 +487,566 @@
   ],
   "stem": "cc_boat",
   "track": "coconut_cove"
+ },
+ "ag_olive": {
+  "before": 421,
+  "after": 300,
+  "size": [
+   5.790898561477661,
+   5.999999523162842,
+   4.400730848312378
+  ],
+  "stem": "ag_olive",
+  "track": "ancient_greece"
+ },
+ "ag_cypress": {
+  "before": 326,
+  "after": 179,
+  "size": [
+   2.561078190803528,
+   11.984017372131348,
+   2.598727822303772
+  ],
+  "stem": "ag_cypress",
+  "track": "ancient_greece"
+ },
+ "ag_statue": {
+  "before": 1642,
+  "after": 1199,
+  "size": [
+   1.723338007926941,
+   5.0,
+   1.4948050379753113
+  ],
+  "stem": "ag_statue",
+  "track": "ancient_greece"
+ },
+ "ag_amphorae": {
+  "before": 483,
+  "after": 399,
+  "size": [
+   1.2955123782157898,
+   1.399999976158142,
+   0.7887558341026306
+  ],
+  "stem": "ag_amphorae",
+  "track": "ancient_greece"
+ },
+ "ag_house": {
+  "before": 1397,
+  "after": 900,
+  "size": [
+   5.9385199546813965,
+   7.999999523162842,
+   5.94062066078186
+  ],
+  "stem": "ag_house",
+  "track": "ancient_greece"
+ },
+ "ag_house_b": {
+  "before": 1420,
+  "after": 899,
+  "size": [
+   7.314226150512695,
+   9.011780738830566,
+   6.936539649963379
+  ],
+  "stem": "ag_house_b",
+  "track": "ancient_greece"
+ },
+ "ag_taverna": {
+  "before": 1162,
+  "after": 900,
+  "size": [
+   5.937442779541016,
+   4.507258653640747,
+   6.3184356689453125
+  ],
+  "stem": "ag_taverna",
+  "track": "ancient_greece"
+ },
+ "ag_brazier": {
+  "before": 404,
+  "after": 349,
+  "size": [
+   1.9307690262794495,
+   2.1999998092651367,
+   1.908336102962494
+  ],
+  "stem": "ag_brazier",
+  "track": "ancient_greece"
+ },
+ "ag_trireme": {
+  "before": 1231,
+  "after": 1231,
+  "size": [
+   19.776199340820312,
+   12.0,
+   10.400204181671143
+  ],
+  "stem": "ag_trireme",
+  "track": "ancient_greece"
+ },
+ "ag_stall": {
+  "before": 790,
+  "after": 790,
+  "size": [
+   3.183098077774048,
+   3.0,
+   1.7530308365821838
+  ],
+  "stem": "ag_stall",
+  "track": "ancient_greece"
+ },
+ "ag_ruins": {
+  "before": 512,
+  "after": 450,
+  "size": [
+   3.5271191596984863,
+   1.5999999046325684,
+   3.1754597425460815
+  ],
+  "stem": "ag_ruins",
+  "track": "ancient_greece"
+ },
+ "ag_chariot": {
+  "before": 771,
+  "after": 699,
+  "size": [
+   3.5815255641937256,
+   1.5999999046325684,
+   2.321251153945923
+  ],
+  "stem": "ag_chariot",
+  "track": "ancient_greece"
+ },
+ "ag_horse": {
+  "before": 936,
+  "after": 800,
+  "size": [
+   1.6727579832077026,
+   5.97721529006958,
+   3.0613110065460205
+  ],
+  "stem": "ag_horse",
+  "track": "ancient_greece"
+ },
+ "sd_player_red": {
+  "before": 950,
+  "after": 894,
+  "size": [
+   0.8504193425178528,
+   1.850000023841858,
+   1.816800832748413
+  ],
+  "stem": "sd_player_red",
+  "track": "stadium"
+ },
+ "sd_player_blue": {
+  "before": 923,
+  "after": 827,
+  "size": [
+   0.8351103663444519,
+   1.850000023841858,
+   1.5371927618980408
+  ],
+  "stem": "sd_player_blue",
+  "track": "stadium"
+ },
+ "sd_goalkeeper": {
+  "before": 924,
+  "after": 877,
+  "size": [
+   1.315205693244934,
+   1.850000023841858,
+   1.157863199710846
+  ],
+  "stem": "sd_goalkeeper",
+  "track": "stadium"
+ },
+ "sd_referee": {
+  "before": 967,
+  "after": 900,
+  "size": [
+   0.963356077671051,
+   1.850000023841858,
+   1.2690519094467163
+  ],
+  "stem": "sd_referee",
+  "track": "stadium"
+ },
+ "sd_foodtruck": {
+  "before": 1198,
+  "after": 1198,
+  "size": [
+   4.224700450897217,
+   3.4000000953674316,
+   2.6420562267303467
+  ],
+  "stem": "sd_foodtruck",
+  "track": "stadium"
+ },
+ "sd_bus": {
+  "before": 1425,
+  "after": 1425,
+  "size": [
+   11.464604377746582,
+   3.799999952316284,
+   3.11282742023468
+  ],
+  "stem": "sd_bus",
+  "track": "stadium"
+ },
+ "sd_tent": {
+  "before": 597,
+  "after": 597,
+  "size": [
+   5.063898086547852,
+   6.0,
+   4.288038015365601
+  ],
+  "stem": "sd_tent",
+  "track": "stadium"
+ },
+ "sd_mascot": {
+  "before": 1318,
+  "after": 1199,
+  "size": [
+   4.81173300743103,
+   9.0,
+   5.203494071960449
+  ],
+  "stem": "sd_mascot",
+  "track": "stadium"
+ },
+ "sd_camera": {
+  "before": 424,
+  "after": 424,
+  "size": [
+   1.9391300678253174,
+   2.0,
+   1.317025899887085
+  ],
+  "stem": "sd_camera",
+  "track": "stadium"
+ },
+ "sd_trophy": {
+  "before": 854,
+  "after": 800,
+  "size": [
+   4.577559947967529,
+   5.00025749206543,
+   2.505289912223816
+  ],
+  "stem": "sd_trophy",
+  "track": "stadium"
+ },
+ "sd_kiosk": {
+  "before": 632,
+  "after": 632,
+  "size": [
+   3.200000047683716,
+   3.200000047683716,
+   2.4332224130630493
+  ],
+  "stem": "sd_kiosk",
+  "track": "stadium"
+ },
+ "sd_scarfstand": {
+  "before": 702,
+  "after": 702,
+  "size": [
+   2.887115001678467,
+   2.5999999046325684,
+   1.576630413532257
+  ],
+  "stem": "sd_scarfstand",
+  "track": "stadium"
+ },
+ "np_elf": {
+  "before": 908,
+  "after": 900,
+  "size": [
+   0.6044648587703705,
+   1.2999999523162842,
+   0.6025421917438507
+  ],
+  "stem": "np_elf",
+  "track": "north_pole"
+ },
+ "np_reindeer": {
+  "before": 1051,
+  "after": 999,
+  "size": [
+   1.1189860701560974,
+   2.200000047683716,
+   1.9145588874816895
+  ],
+  "stem": "np_reindeer",
+  "track": "north_pole"
+ },
+ "np_sleigh": {
+  "before": 1549,
+  "after": 1499,
+  "size": [
+   3.6354594230651855,
+   2.5,
+   1.7701815366744995
+  ],
+  "stem": "np_sleigh",
+  "track": "north_pole"
+ },
+ "np_gingerbread": {
+  "before": 1912,
+  "after": 1800,
+  "size": [
+   6.852324724197388,
+   8.0,
+   8.270042419433594
+  ],
+  "stem": "np_gingerbread",
+  "track": "north_pole"
+ },
+ "np_cottage": {
+  "before": 1746,
+  "after": 1746,
+  "size": [
+   8.107357501983643,
+   9.0,
+   6.552152872085571
+  ],
+  "stem": "np_cottage",
+  "track": "north_pole"
+ },
+ "np_tree": {
+  "before": 598,
+  "after": 598,
+  "size": [
+   5.02616810798645,
+   7.0,
+   5.02017617225647
+  ],
+  "stem": "np_tree",
+  "track": "north_pole"
+ },
+ "np_gifts": {
+  "before": 342,
+  "after": 342,
+  "size": [
+   0.8970027267932892,
+   1.2000000476837158,
+   0.7329431474208832
+  ],
+  "stem": "np_gifts",
+  "track": "north_pole"
+ },
+ "np_nutcracker": {
+  "before": 726,
+  "after": 699,
+  "size": [
+   1.1739392280578613,
+   3.0,
+   0.8650380074977875
+  ],
+  "stem": "np_nutcracker",
+  "track": "north_pole"
+ },
+ "np_teddy": {
+  "before": 494,
+  "after": 494,
+  "size": [
+   0.9443664252758026,
+   1.2000000476837158,
+   0.784732848405838
+  ],
+  "stem": "np_teddy",
+  "track": "north_pole"
+ },
+ "np_horse": {
+  "before": 617,
+  "after": 599,
+  "size": [
+   0.7355264127254486,
+   1.600000023841858,
+   1.6549509763717651
+  ],
+  "stem": "np_horse",
+  "track": "north_pole"
+ },
+ "np_polarbear": {
+  "before": 992,
+  "after": 900,
+  "size": [
+   1.2373560070991516,
+   1.7971394658088684,
+   2.544401526451111
+  ],
+  "stem": "np_polarbear",
+  "track": "north_pole"
+ },
+ "np_igloo": {
+  "before": 412,
+  "after": 387,
+  "size": [
+   4.701170206069946,
+   3.0,
+   5.186166048049927
+  ],
+  "stem": "np_igloo",
+  "track": "north_pole"
+ },
+ "np_mailbox": {
+  "before": 268,
+  "after": 268,
+  "size": [
+   1.313082218170166,
+   2.1999998092651367,
+   1.4144595861434937
+  ],
+  "stem": "np_mailbox",
+  "track": "north_pole"
+ },
+ "np_lamp": {
+  "before": 288,
+  "after": 288,
+  "size": [
+   1.0442835688591003,
+   4.5,
+   1.0425105094909668
+  ],
+  "stem": "np_lamp",
+  "track": "north_pole"
+ },
+ "mb_rover": {
+  "before": 939,
+  "after": 939,
+  "size": [
+   3.2973737716674805,
+   2.4000000953674316,
+   2.5501790046691895
+  ],
+  "stem": "mb_rover",
+  "track": "moon_and_back"
+ },
+ "mb_rocket": {
+  "before": 1152,
+  "after": 1152,
+  "size": [
+   10.887228012084961,
+   22.0,
+   11.053151607513428
+  ],
+  "stem": "mb_rocket",
+  "track": "moon_and_back"
+ },
+ "mb_module": {
+  "before": 1694,
+  "after": 1694,
+  "size": [
+   8.700221061706543,
+   6.0,
+   4.889714002609253
+  ],
+  "stem": "mb_module",
+  "track": "moon_and_back"
+ },
+ "mb_dish": {
+  "before": 606,
+  "after": 600,
+  "size": [
+   6.32920503616333,
+   9.0,
+   5.464368104934692
+  ],
+  "stem": "mb_dish",
+  "track": "moon_and_back"
+ },
+ "mb_astronaut": {
+  "before": 952,
+  "after": 862,
+  "size": [
+   1.5016922354698181,
+   2.0,
+   0.9925061464309692
+  ],
+  "stem": "mb_astronaut",
+  "track": "moon_and_back"
+ },
+ "mb_lander": {
+  "before": 928,
+  "after": 928,
+  "size": [
+   7.043295383453369,
+   7.0,
+   6.26020073890686
+  ],
+  "stem": "mb_lander",
+  "track": "moon_and_back"
+ },
+ "mb_solar": {
+  "before": 203,
+  "after": 203,
+  "size": [
+   3.5607991218566895,
+   2.4000000953674316,
+   1.341007649898529
+  ],
+  "stem": "mb_solar",
+  "track": "moon_and_back"
+ },
+ "mb_hovercar": {
+  "before": 774,
+  "after": 774,
+  "size": [
+   3.4570109844207764,
+   1.7999999523162842,
+   2.4596633911132812
+  ],
+  "stem": "mb_hovercar",
+  "track": "moon_and_back"
+ },
+ "mb_robot": {
+  "before": 714,
+  "after": 700,
+  "size": [
+   1.3116143941879272,
+   1.600000023841858,
+   0.6937775909900665
+  ],
+  "stem": "mb_robot",
+  "track": "moon_and_back"
+ },
+ "mb_kiosk": {
+  "before": 909,
+  "after": 899,
+  "size": [
+   2.6553215980529785,
+   3.200000047683716,
+   3.1391841173171997
+  ],
+  "stem": "mb_kiosk",
+  "track": "moon_and_back"
+ },
+ "mb_tree": {
+  "before": 514,
+  "after": 500,
+  "size": [
+   2.590997576713562,
+   4.497833490371704,
+   2.4541618824005127
+  ],
+  "stem": "mb_tree",
+  "track": "moon_and_back"
+ },
+ "mb_drone": {
+  "before": 340,
+  "after": 340,
+  "size": [
+   1.186061978340149,
+   0.800000011920929,
+   0.9041160643100739
+  ],
+  "stem": "mb_drone",
+  "track": "moon_and_back"
  }
 }

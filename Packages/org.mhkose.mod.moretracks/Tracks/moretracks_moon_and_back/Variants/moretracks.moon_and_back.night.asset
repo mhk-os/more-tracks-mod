@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e125eaaa8243c8b3964fc5ee1a61aa, type: 3}
+  m_Name: moretracks.moon_and_back.night
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.TrackOverlayDefinition
+  id: moretracks.moon_and_back.night
+  displayName: 'To Moon and Back: Night'
+  sourceGame: moretracks
+  icon: {fileID: 0}
+  hidden: 0
+  trackId: moretracks.moon_and_back
+  optionId: core.night
+  isDefault: 0
+  noHeadlights: 0
+  scene:
+    asset: {fileID: 102900000, guid: 4b32e98be6ea0450c96ae8146f98801f, type: 3}
+    path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_moon_and_back/moretracks_moon_and_back.night.unity
+  contentVersion: 1

@@ -54,6 +54,60 @@
         { "option": "core.clear", "default": true },
         { "option": "core.rain", "scene": true }
       ]
+    },
+    {
+      "track": "moretracks.ancient_greece",
+      "scene": "moretracks_ancient_greece",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_ancient_greece",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_ancient_greece/moretracks_ancient_greece.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.stadium",
+      "scene": "moretracks_stadium",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_stadium",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_stadium/moretracks_stadium.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.north_pole",
+      "scene": "moretracks_north_pole",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_north_pole",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_north_pole/moretracks_north_pole.asset",
+      "options": [
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.snow", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.moon_and_back",
+      "scene": "moretracks_moon_and_back",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_moon_and_back",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_moon_and_back/moretracks_moon_and_back.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
     }
   ]
 }

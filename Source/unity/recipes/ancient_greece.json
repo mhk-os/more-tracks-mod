@@ -1,0 +1,52 @@
+{
+  "materials": {
+    "Flagstones": ["ag_flagstones", "tint"],
+    "Flagstones_Fade": ["ag_flagstones", "cutout tint fade"],
+    "MarbleFloor": ["ag_marblefloor", ""],
+    "MarbleFloor_Fade": ["ag_marblefloor", "cutout tint fade"],
+    "Path": ["ag_path", "tint"],
+    "Path_Fade": ["ag_path", "cutout tint fade"],
+    "GrovePath": ["ag_grovepath", "tint"],
+    "GrovePath_Fade": ["ag_grovepath", "cutout tint fade"],
+    "StadiumSand": ["ag_stadiumsand", "tint"],
+    "StadiumSand_Fade": ["ag_stadiumsand", "cutout tint fade"],
+    "Ground": ["ag_ground", "tint"],
+    "Limestone": ["ag_limestone", "tint"],
+    "Plaza": ["ag_plaza", "tint"],
+    "Wall": ["ag_whitewash", ""],
+    "RockWall": ["ag_limestone", "tint"],
+    "MarbleBlock": ["ag_marble", ""],
+    "Column": ["ag_column", ""],
+    "Frieze": ["ag_frieze", ""],
+    "Pediment": ["ag_pediment", ""],
+    "RoofTiles": ["ag_roof", ""],
+    "Ceiling": ["ag_ceiling", ""],
+    "Door": ["mt_wood", "rgb0.72,0.5,0.36"],
+    "Ashlar": ["ag_marble", "rgb0.9,0.82,0.68"],
+    "Plinth": ["ag_marble", "rgb0.82,0.8,0.76"],
+    "OdeonWall": ["ag_odeonwall", ""],
+    "StoaWall": ["ag_stoawall", ""],
+    "Seats": ["ag_seats", ""],
+    "Lantern": ["ag_lantern", "emit0.9"],
+    "Grove": ["ag_cut_grove", "cutout tint"],
+    "Scrub": ["ag_cut_scrub", "cutout tint"],
+    "Vines": ["ag_cut_vines", "cutout"],
+    "Planks": ["mt_wood", "tint"]
+  },
+  "shapes": {
+    "ag_olive": "trunk",
+    "ag_cypress": "trunk",
+    "ag_brazier": "trunk",
+    "ag_statue": "trunk",
+    "ag_horse": "box",
+    "ag_trireme": "none",
+    "ag_ruins": "low",
+    "ag_chariot": "low",
+    "ag_amphorae": "low"
+  },
+  "textures": {
+    "fade": ["ag_flagstones", "ag_marblefloor", "ag_path", "ag_grovepath", "ag_stadiumsand"],
+    "strip": ["ag_cut_vines"],
+    "aniso": ["ag_plaza", "ag_seats", "ag_marble"]
+  }
+}

@@ -1,28 +1,41 @@
+// The mod's cups, each a CupDefinition in Cups/ raced over 3 laps a track, added to the pack.
 string Pack = "Packages/org.mhkose.mod.moretracks";
 System.IO.Directory.CreateDirectory(Pack + "/Cups");
-var path = Pack + "/Cups/moretracks_cup.asset";
-var cup = AssetDatabase.LoadAssetAtPath<MHK.Modding.CupDefinition>(path);
-if (cup == null) { cup = ScriptableObject.CreateInstance<MHK.Modding.CupDefinition>(); AssetDatabase.CreateAsset(cup, path); }
-var so = new SerializedObject(cup);
-so.FindProperty("id").stringValue = "moretracks.cup_grand_tour";
-so.FindProperty("displayName").stringValue = "Grand Tour Cup";
-so.FindProperty("sourceGame").stringValue = "moretracks";
-so.ApplyModifiedPropertiesWithoutUndo();
-cup.tracks.Clear();
-cup.variants.Clear();
-foreach (var t in new[] { "tulip_valley", "alpine_pass", "dusty_gulch", "coconut_cove" })
+var cups = new[]
 {
-    var def = AssetDatabase.LoadAssetAtPath<MHK.Modding.TrackDefinition>(Pack + "/Tracks/moretracks_" + t + "/moretracks_" + t + ".asset");
-    if (def == null) return "missing track " + t;
-    cup.tracks.Add(def);
-    cup.variants.Add("");
-}
-cup.lapsOverride = 3;
-cup.order = 60;
-EditorUtility.SetDirty(cup);
+    new { asset = "moretracks_cup", id = "moretracks.cup_grand_tour", name = "Grand Tour Cup", order = 60,
+          tracks = new[] { "tulip_valley", "alpine_pass", "dusty_gulch", "coconut_cove" } },
+    new { asset = "moretracks_cup_special", id = "moretracks.cup_special", name = "Special Cup", order = 61,
+          tracks = new[] { "ancient_greece", "stadium", "north_pole", "moon_and_back" } },
+};
 var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
-if (!pack.content.Contains(cup)) pack.content.Add(cup);
-pack.description = "Four new tracks for Moorhuhn Kart: Open Source Edition, raced together in the Grand Tour Cup: Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove.";
+var log = new System.Text.StringBuilder();
+foreach (var c in cups)
+{
+    var path = Pack + "/Cups/" + c.asset + ".asset";
+    var cup = AssetDatabase.LoadAssetAtPath<MHK.Modding.CupDefinition>(path);
+    if (cup == null) { cup = ScriptableObject.CreateInstance<MHK.Modding.CupDefinition>(); AssetDatabase.CreateAsset(cup, path); }
+    var so = new SerializedObject(cup);
+    so.FindProperty("id").stringValue = c.id;
+    so.FindProperty("displayName").stringValue = c.name;
+    so.FindProperty("sourceGame").stringValue = "moretracks";
+    so.ApplyModifiedPropertiesWithoutUndo();
+    cup.tracks.Clear();
+    cup.variants.Clear();
+    foreach (var t in c.tracks)
+    {
+        var def = AssetDatabase.LoadAssetAtPath<MHK.Modding.TrackDefinition>(Pack + "/Tracks/moretracks_" + t + "/moretracks_" + t + ".asset");
+        if (def == null) return "missing track " + t;
+        cup.tracks.Add(def);
+        cup.variants.Add("");
+    }
+    cup.lapsOverride = 3;
+    cup.order = c.order;
+    EditorUtility.SetDirty(cup);
+    if (!pack.content.Contains(cup)) pack.content.Add(cup);
+    log.AppendLine(c.name + " with " + cup.tracks.Count + " tracks");
+}
+pack.description = "8 new tracks for Moorhuhn Kart: Open Source Edition in 2 cups. The Grand Tour Cup races Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove, the Special Cup Ancient Greece, Stadium, North Pole and To Moon and Back.";
 EditorUtility.SetDirty(pack);
 AssetDatabase.SaveAssets();
-return "cup with " + cup.tracks.Count + " tracks";
+return log.ToString();

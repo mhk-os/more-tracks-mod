@@ -251,7 +251,8 @@ def _mountain_forest(foliage, track, grid: np.ndarray, forest: tuple, snow: floa
         below = _grid_point(grid, a, step - 6.0)
         slope = (p[1] - below[1]) / 6.0
         line = top * (0.82 + 0.18 * np.sin(5 * a + 1.3) + 0.1 * np.sin(17 * a))
-        if p[1] > min(line, snow - 12) or slope > 1.0 or rng.random() < p[1] / max(line, 1.0) * 0.6:
+        under_sea = track.sea and p[1] < track.sea["level"] + 1.0
+        if under_sea or p[1] > min(line, snow - 12) or slope > 1.0 or rng.random() < p[1] / max(line, 1.0) * 0.6:
             continue
         far = step / RIDGE_REACH
         h = rng.uniform(h_low, h_high) * (1 + 0.6 * far) * track.size
@@ -279,6 +280,8 @@ def _mountain_houses(props, track, grid: np.ndarray, houses: tuple, rng: np.rand
         p = _grid_point(grid, a, step)
         q = _grid_point(grid, a + 0.01, step)
         r = _grid_point(grid, a, step + 8.0)
+        if track.sea and p[1] < track.sea["level"] + 1.0:
+            continue
         if abs(r[1] - p[1]) / 8.0 > 0.22 or abs(q[1] - p[1]) / max(np.linalg.norm(q - p), 1.0) > 0.22:
             continue
         if any(np.hypot(p[0] - x, p[2] - z) < 60 for x, z in spots):

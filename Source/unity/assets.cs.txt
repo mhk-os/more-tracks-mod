@@ -6,6 +6,18 @@ string p = P.ToLower();
 var log = new System.Text.StringBuilder();
 System.IO.Directory.CreateDirectory(Materials);
 System.IO.Directory.CreateDirectory(Prefabs);
+// A newer track keeps its own material recipes, prop collider shapes and texture import hints in
+// Source/unity/recipes/<track>.json ({"materials": {name: [texture, flags]}, "shapes": {prop: shape},
+// "textures": {"cut" | "fade" | "strip" | "sky" | "aniso": [texture names]}).
+var extraPath = "Source/unity/recipes/" + Track + ".json";
+var extra = System.IO.File.Exists(extraPath) ? Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(extraPath)) : new Newtonsoft.Json.Linq.JObject();
+System.Func<string, string, bool> listed = (key, n) =>
+{
+    var names = extra["textures"] != null ? extra["textures"][key] as Newtonsoft.Json.Linq.JArray : null;
+    if (names == null) return false;
+    foreach (var x in names) if ((string)x == n) return true;
+    return false;
+};
 
 foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Textures, SharedTex }))
 {
@@ -14,16 +26,18 @@ foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Textures, S
     var imp = AssetImporter.GetAtPath(path) as TextureImporter;
     if (imp == null || name.EndsWith("_preview")) continue;
     bool fall = name == "mt_waterfall";
-    bool cut = name.Contains("_cut_") || name.Contains("_patch_") || fall;
+    bool cut = name.Contains("_cut_") || name.Contains("_patch_") || fall || listed("cut", name);
     bool fade = name == "mt_road" || name == "mt_cobble" || name == "mt_dirt" || name == "dg_dirt" || name == "dg_trail" ||
-                name == "al_snowroad" || name == "cc_sandtrack" || name == "cc_junglepath" || name.EndsWith("_blend");
-    bool isSky = name.Contains("_sky");
-    bool strip = name.Contains("_cut_tulips") || name.Contains("_cut_treeline") || name.Contains("_cut_pines") || name.Contains("_cut_jungle");
+                name == "al_snowroad" || name == "cc_sandtrack" || name == "cc_junglepath" || name.EndsWith("_blend") || listed("fade", name);
+    bool isSky = name.Contains("_sky") || listed("sky", name);
+    bool strip = name.Contains("_cut_tulips") || name.Contains("_cut_treeline") || name.Contains("_cut_pines") || name.Contains("_cut_jungle") ||
+                 listed("strip", name);
     imp.textureType = TextureImporterType.Default;
     imp.mipmapEnabled = true;
     imp.isReadable = false;
     imp.filterMode = FilterMode.Trilinear;
-    imp.anisoLevel = fade || name == "mt_gravel" || name.Contains("_sand") || name.Contains("tulipfield") || name.EndsWith("_planks") || name.EndsWith("_railroad") || strip ? 8 : 2;
+    imp.anisoLevel = fade || name == "mt_gravel" || name.Contains("_sand") || name.Contains("tulipfield") || name.EndsWith("_planks") || name.EndsWith("_railroad") || strip ||
+                     listed("aniso", name) ? 8 : 2;
     imp.wrapModeU = cut && !strip ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
     imp.wrapModeV = isSky || (cut && !fall) ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
     imp.textureCompression = TextureImporterCompression.Compressed;
@@ -80,6 +94,9 @@ foreach (var c in colours)
     recipes["TulipField_" + c] = new[] { "tv_tulipfield_" + c, "tint" };
     recipes["TulipRow_" + c] = new[] { "tv_cut_tulips_" + c, "cutout" };
 }
+if (extra["materials"] != null)
+    foreach (var kv in (Newtonsoft.Json.Linq.JObject)extra["materials"])
+        recipes[kv.Key] = new[] { (string)kv.Value[0], (string)kv.Value[1] };
 
 var lit = Shader.Find("MHK/Lit");
 System.Func<string, Texture2D> tex = n =>
@@ -145,12 +162,52 @@ System.Action<Material, string> flags = (m, f) =>
         m.SetFloat("_Emission", 1f); m.SetFloat("_Fog", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
         m.SetFloat("_ReceiveShadows", 0f); m.EnableKeyword("_RECEIVE_SHADOWS_OFF"); m.SetFloat("_WetMask", 0f); m.renderQueue = 1900;
     }
+    // Newer tracks' looks. "nofog" keeps the haze off (the Moon's ground under its own sky), "add" draws a glowing film
+    // (a portal), "alpha0.4" blends at that opacity (glass), "scroll0,-0.5" moves the texture in UVs a second (conveyor
+    // belts) and "rgb1,0.8,0.6" tints the base colour.
+    foreach (var token in f.Split(' '))
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (token == "nofog") m.SetFloat("_Fog", 0f);
+        if (token == "noreceive") { m.SetFloat("_ReceiveShadows", 0f); m.EnableKeyword("_RECEIVE_SHADOWS_OFF"); }
+        if (token == "add" || token.StartsWith("alpha"))
+        {
+            var additive = token == "add";
+            m.SetFloat("_SrcBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.SrcAlpha));
+            m.SetFloat("_DstBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            m.SetFloat("_WetMask", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            if (!additive)
+            {
+                var c = m.GetColor("_BaseColor");
+                c.a = float.Parse(token.Substring(5), inv);
+                m.SetColor("_BaseColor", c);
+            }
+        }
+        if (token.StartsWith("scroll"))
+        {
+            var uv = token.Substring(6).Split(',');
+            m.SetVector("_UVScroll", new Vector4(float.Parse(uv[0], inv), float.Parse(uv[1], inv), 0f, 0f));
+        }
+        if (token.StartsWith("rgb"))
+        {
+            var rgb = token.Substring(3).Split(',');
+            m.SetColor("_BaseColor", new Color(float.Parse(rgb[0], inv), float.Parse(rgb[1], inv), float.Parse(rgb[2], inv), m.GetColor("_BaseColor").a));
+        }
+    }
 };
 
 var made = new System.Collections.Generic.HashSet<string>();
 // Ground materials of the terrain and the mountains project their texture in world space, the layout's metres per
 // tile each, so steep slopes and cliffs keep its proportions. Their cut-out blends keep the meshes' UVs.
 var worldTextures = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"))["worldTextures"] as Newtonsoft.Json.Linq.JObject;
+// Prop models (the stems in report.json) import without materials, every other model of the track with its recipes.
+var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var propStems = new System.Collections.Generic.HashSet<string>();
+foreach (var prop in report.Properties()) propStems.Add((string)prop.Value["stem"]);
 foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
 {
     var path = AssetDatabase.GUIDToAssetPath(guid);
@@ -159,9 +216,7 @@ foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
     imp.importAnimation = false; imp.importCameras = false; imp.importLights = false; imp.importBlendShapes = false;
     imp.animationType = ModelImporterAnimationType.None; imp.globalScale = 1f; imp.useFileScale = true;
     imp.importTangents = ModelImporterTangents.None;
-    bool trackModel = name.StartsWith(p + "_ground") || name.StartsWith(p + "_details") || name.StartsWith(p + "_barriers") ||
-                      name.StartsWith(p + "_foliage") || name.StartsWith(p + "_sky") || name.StartsWith(p + "_sails") ||
-                      name.StartsWith(p + "_collision") || name.StartsWith(p + "_mountains") || name.StartsWith(p + "_train");
+    bool trackModel = !propStems.Contains(name);
     if (!trackModel)
     {
         imp.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -189,12 +244,16 @@ foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
         var suffix = n.StartsWith(P + "_") ? n.Substring(P.Length + 1) : n;
         string[] r;
         // A ground blend ("DG_Sand_Blend") is the ground's own recipe with the cut-out copy of its texture, a layer over
-        // the mountains' rock ("AL_Snow_Over") the ground's own texture blended by vertex alpha.
+        // the mountains' rock ("AL_Snow_Over") the ground's own texture blended by vertex alpha. The ground's recipe is
+        // found by its full name (a track's recipes file) or without the prefix (the built-in recipes).
         string[] ground;
-        if (suffix.EndsWith("_Blend") && recipes.TryGetValue(suffix.Substring(0, suffix.Length - 6), out ground))
-            r = new[] { ground[0] + "_blend", "cutout tint fade" };
-        else if (suffix.EndsWith("_Over") && recipes.TryGetValue(suffix.Substring(0, suffix.Length - 5), out ground))
-            r = new[] { ground[0], "tint over" };
+        var layer = n.EndsWith("_Blend") ? "_Blend" : n.EndsWith("_Over") ? "_Over" : null;
+        var baseName = layer == null ? null : n.Substring(0, n.Length - layer.Length);
+        if (layer != null && (recipes.TryGetValue(baseName, out ground)
+            || recipes.TryGetValue(suffix.Substring(0, suffix.Length - layer.Length), out ground)))
+            r = layer == "_Blend"
+                ? new[] { ground[0] + "_blend", "cutout tint fade" + (ground[1].Contains("nofog") ? " nofog" : "") }
+                : new[] { ground[0], "tint over" };
         else if (!recipes.TryGetValue(n, out r) && !recipes.TryGetValue(suffix, out r))
         {
             log.AppendLine("no recipe for " + n);
@@ -214,7 +273,7 @@ foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
 
 // Each prop prefab holds the model with its material and a wall collider on the track layer.
 var wall = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
-var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+// Prop collider shapes, "box" where none is named.
 var shapes = new System.Collections.Generic.Dictionary<string, string>
 {
     { "windmill", "trunk" }, { "tree_round", "trunk" }, { "tree_poplar", "trunk" }, { "street_lamp", "trunk" }, { "willow", "trunk" },
@@ -222,6 +281,8 @@ var shapes = new System.Collections.Generic.Dictionary<string, string>
     { "dg_cactus", "trunk" }, { "dg_windpump", "trunk" }, { "cc_palm", "trunk" }, { "cc_umbrella", "low" }, { "cc_boat", "low" },
     { "dg_watertower", "trunk" },
 };
+if (extra["shapes"] != null)
+    foreach (var kv in (Newtonsoft.Json.Linq.JObject)extra["shapes"]) shapes[kv.Key] = (string)kv.Value;
 int prefabs = 0;
 foreach (var prop in report.Properties())
 {
@@ -236,7 +297,11 @@ foreach (var prop in report.Properties())
     var visual = new GameObject("Model");
     visual.transform.SetParent(root.transform, false);
     visual.AddComponent<MeshFilter>().sharedMesh = model;
-    visual.AddComponent<MeshRenderer>().sharedMaterial = mat("Prop_" + prop.Name, stem);
+    // A prop's material takes the flags of a recipe named Prop_<prop> (the Moon's props without the city haze).
+    var propMat = mat("Prop_" + prop.Name, stem);
+    string[] propRecipe;
+    if (recipes.TryGetValue("Prop_" + prop.Name, out propRecipe)) flags(propMat, propRecipe[1]);
+    visual.AddComponent<MeshRenderer>().sharedMaterial = propMat;
     var b = model.bounds;
     if (shape != "none")
     {

@@ -16,7 +16,7 @@ MonoBehaviour:
   title: More Tracks
   author: MHK:OSE
   version: 
-  description: 'Four new tracks for Moorhuhn Kart: Open Source Edition, raced together in the Grand Tour Cup: Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove.'
+  description: '8 new tracks for Moorhuhn Kart: Open Source Edition in 2 cups. The Grand Tour Cup races Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove, the Special Cup Ancient Greece, Stadium, North Pole and To Moon and Back.'
   loadOrder: 100
   includes: []
   logo: {fileID: 0}
@@ -71,6 +71,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fd30fff0d62f546368ca4b789ed456cf, type: 2}
   - {fileID: 11400000, guid: b34ff06ce925a4040a5c941f92c6c160, type: 2}
   - {fileID: 11400000, guid: 8d70f8ba2e4364f399b0eeaee3acdbcc, type: 2}
+  - {fileID: 11400000, guid: b30005b721dbb47afb6fe2a90c9187b8, type: 2}
+  - {fileID: 11400000, guid: 8a3217451d1b54e7ca0af96208404a15, type: 2}
+  - {fileID: 11400000, guid: 9f220a9390824440db8d5fcc5f516f31, type: 2}
+  - {fileID: 11400000, guid: f598062fb91704a229df6c8b82ecefff, type: 2}
+  - {fileID: 11400000, guid: efe39cd8aa75747c0a8a14e6cc3747ba, type: 2}
+  - {fileID: 11400000, guid: b42ce6cedb2ac4391b04a88c26fc1ed0, type: 2}
+  - {fileID: 11400000, guid: ca9a8a5416d954e62b091eaa4fc57f14, type: 2}
+  - {fileID: 11400000, guid: 902b926e348634b428b96d9ebe3fe1bf, type: 2}
+  - {fileID: 11400000, guid: 13a2ae2bb03da44b59de8d9ef837520c, type: 2}
+  - {fileID: 11400000, guid: 086cc61a5fecd47c583f727772b1c455, type: 2}
+  - {fileID: 11400000, guid: 7de08389a00e44a228224aedb64667c8, type: 2}
+  - {fileID: 11400000, guid: 23bd3e60e14904e3eb4ef794e37fb72c, type: 2}
+  - {fileID: 11400000, guid: f9aa36eaeb7094f9da9bc00bdc53fb21, type: 2}
+  - {fileID: 11400000, guid: 271f6e818f48f40848a9b191390d546e, type: 2}
+  - {fileID: 11400000, guid: d3c6529d6cca84ea989a98d77c450452, type: 2}
+  - {fileID: 11400000, guid: b025378e8ccb2449dbddcd3f10fb5c7e, type: 2}
+  - {fileID: 11400000, guid: a1f799944a8ed479ea1ad475af1b50b3, type: 2}
+  - {fileID: 11400000, guid: c11e43df16bcc42b2a814e36522cfb73, type: 2}
+  - {fileID: 11400000, guid: cb4e0e1c7557c489990adcca50a6dd7a, type: 2}
+  - {fileID: 11400000, guid: c915b084822954a97aef0ab90c7696c2, type: 2}
+  - {fileID: 11400000, guid: 89e8e024cae0a4be19c1211d0a257d16, type: 2}
+  - {fileID: 11400000, guid: 94baec754f98d46ddbe852b052b5a759, type: 2}
+  - {fileID: 11400000, guid: be86c16e855dc4b4bb797c1cc60e30aa, type: 2}
+  - {fileID: 11400000, guid: 9ae6ca79704a74ee78002a14d95b1cb7, type: 2}
+  - {fileID: 11400000, guid: f96b0221e02804d60ae8af44a7c609de, type: 2}
+  - {fileID: 11400000, guid: 2b4462ec726b742b492ab3a2ad9df3c3, type: 2}
+  - {fileID: 11400000, guid: cf4cadd9ed0cd44459fb4461f3ebc4a2, type: 2}
+  - {fileID: 11400000, guid: b13ca9bc420ed4e70864be1a4f99d1f5, type: 2}
   sdkApi: 0
   sdkVersion: 
   unityVersion: 

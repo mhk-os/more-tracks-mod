@@ -34,5 +34,41 @@
     "negative_style": "vocals, singing, choir, humming, spoken word",
     "duration": 60,
     "fade_out": 0.0
+  },
+  "ancient_greece": {
+    "title": "Ancient Greece",
+    "clip": "018927b6-9233-4afe-8c6b-4977eab41111",
+    "model": "v6",
+    "style": "instrumental, traditional Greek folk, acoustic bouzouki lead, lyre, sirtaki dance accelerating, hand drums, darbuka, acoustic, heroic, playful, energetic kart racing game music, 140 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word, synth, synthesizer, electronic, EDM, chiptune, synthwave, accordion",
+    "duration": 60,
+    "fade_out": 2.0
+  },
+  "stadium": {
+    "title": "Stadium",
+    "clip": "aba1a214-5208-4ee3-bba2-91c50a88dcf5",
+    "model": "v6",
+    "style": "instrumental, stadium rock anthem, live band, stomping drums, handclaps, brass section stabs, distorted electric guitar riffs, sports hype, energetic kart racing game music, 150 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word, synth, synthesizer, electronic, EDM, chiptune, synthwave, chanting, shouts, crowd voices",
+    "duration": 60,
+    "fade_out": 2.0
+  },
+  "north_pole": {
+    "title": "North Pole",
+    "clip": "fbe2a197-f223-4461-87e1-bbb1163dea19",
+    "model": "v6",
+    "style": "instrumental, festive Christmas orchestral pop, live orchestra, sleigh bells, glockenspiel, celesta, pizzicato strings, brass, bouncy, energetic kart racing game music, 150 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word, synth, synthesizer, electronic, EDM, chiptune, synthwave",
+    "duration": 60,
+    "fade_out": 1.0
+  },
+  "moon_and_back": {
+    "title": "To Moon and Back",
+    "clip": "203e75d7-8807-4e91-a4c9-86d2fb3fa45a",
+    "model": "v6",
+    "style": "instrumental, retro-futuristic synthwave, space disco, arpeggiated synths, driving bass, energetic kart racing game music, 140 bpm",
+    "negative_style": "vocals, singing, choir, humming, spoken word",
+    "duration": 60,
+    "fade_out": 2.0
   }
 }
