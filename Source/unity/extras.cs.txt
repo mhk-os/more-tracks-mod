@@ -1,0 +1,298 @@
+// Adds what a newer track's decorate() puts into the layout besides the props to the scene the scene snippet built:
+// moving objects ("movers"), trigger zones ("zones") with the status effects they apply ("effects"), sound loops
+// ("sounds"), the SDK's effect prefabs ("fx"), renderers that cast no shadow ("noShadow") and the track's entry in
+// the lighting profile ("lighting"). Run it after the scene snippet and before the bake.
+string Pack = "Packages/org.mhkose.mod.moretracks";
+string Root = Pack + "/Tracks/moretracks_" + Track;
+string Models = Root + "/Models", Prefabs = Root + "/Prefabs", ScenePath = Root + "/moretracks_" + Track + ".unity";
+var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
+System.Func<Newtonsoft.Json.Linq.JToken, Vector3> V = t => new Vector3((float)t[0], (float)t[1], (float)t[2]);
+System.Func<Newtonsoft.Json.Linq.JToken, float, float> F = (t, d) => t != null ? (float)t : d;
+var log = new System.Text.StringBuilder();
+if (UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path != ScenePath)
+    UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+var scene = UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene();
+var track = GameObject.Find("Shared/Track");
+var environment = GameObject.Find("Shared/Environment");
+var visual = GameObject.Find("Shared/Track/Visual");
+if (track == null || environment == null || visual == null) return "run the scene snippet first";
+System.Func<GameObject, string, GameObject> child = (parent, name) =>
+{
+    var old = parent.transform.Find(name);
+    if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+    var go = new GameObject(name);
+    go.transform.SetParent(parent.transform, false);
+    return go;
+};
+var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
+
+// Status effects of the zones, each a pack definition with the id moretracks.<name> (the Moon's low gravity).
+var effects = layout["effects"] as Newtonsoft.Json.Linq.JObject;
+if (effects != null)
+{
+    System.IO.Directory.CreateDirectory(Pack + "/Effects");
+    foreach (var kv in effects)
+    {
+        var path = Pack + "/Effects/moretracks_" + kv.Key + ".asset";
+        var def = AssetDatabase.LoadAssetAtPath<MHK.Modding.StatusEffectDefinition>(path);
+        if (def == null) { def = ScriptableObject.CreateInstance<MHK.Modding.StatusEffectDefinition>(); AssetDatabase.CreateAsset(def, path); }
+        var so = new SerializedObject(def);
+        so.FindProperty("id").stringValue = "moretracks." + kv.Key;
+        so.FindProperty("displayName").stringValue = kv.Value["name"] != null ? (string)kv.Value["name"] : kv.Key;
+        so.FindProperty("sourceGame").stringValue = "moretracks";
+        so.FindProperty("hostile").boolValue = false;
+        so.FindProperty("refreshOnReapply").boolValue = true;
+        // A zone's effect changes how karts drive there and plays no character animation. The default animation is a
+        // knock-out pose, which holds the kart in place for as long as the effect lasts.
+        so.FindProperty("useCharacterAnimation").boolValue = false;
+        foreach (var field in new[] { "duration", "gravityMultiplier", "gripMultiplier", "steeringMultiplier", "accelerationMultiplier", "maxSpeedMultiplier" })
+            if (kv.Value[field] != null) so.FindProperty(field).floatValue = (float)kv.Value[field];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(def);
+        if (!pack.content.Contains(def)) { pack.content.Add(def); EditorUtility.SetDirty(pack); }
+    }
+}
+
+// Trigger boxes: conveyor belts (Push), effect areas (Effect), speed pads (Boost) and kill zones (Kill).
+var zones = layout["zones"] as Newtonsoft.Json.Linq.JArray;
+var zoneRoot = child(track, "Zones");
+var zoneCount = 0;
+if (zones != null)
+    foreach (var z in zones)
+    {
+        var go = new GameObject("Zone_" + (string)z["kind"] + "_" + (++zoneCount).ToString("00"));
+        go.transform.SetParent(zoneRoot.transform, false);
+        go.layer = 2;
+        go.transform.position = V(z["centre"]);
+        go.transform.rotation = Quaternion.Euler(0f, F(z["yaw"], 0f), 0f);
+        var box = go.AddComponent<BoxCollider>();
+        box.size = V(z["size"]);
+        box.isTrigger = true;
+        var zone = go.AddComponent<MHK.Race.TrackZone>();
+        zone.kind = (MHK.Race.TrackZoneKind)System.Enum.Parse(typeof(MHK.Race.TrackZoneKind), (string)z["kind"]);
+        zone.value = F(z["value"], zone.value);
+        if (z["effect"] != null) zone.effectId = "moretracks." + (string)z["effect"];
+    }
+
+// Moving objects play one looping clip on the race clock. The ones karts hit are kinematic bodies (TrackHazard for
+// "Touch" and "Stomp", a plain solid body for "Solid"), cosmetic ones such as hover cars have no physics.
+var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
+var moverRoot = child(track, "Movers");
+var cosmeticRoot = child(visual, "MoversCosmetic");
+if (movers != null && movers.Count > 0)
+{
+    var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+    var clips = new System.Collections.Generic.Dictionary<GameObject, AnimationClip>();
+    var bodies = new System.Collections.Generic.List<Rigidbody>();
+    var index = 0;
+    foreach (var m in movers)
+    {
+        var physical = m["hazard"] != null && m["hazard"].Type != Newtonsoft.Json.Linq.JTokenType.Null;
+        var root = physical ? moverRoot : cosmeticRoot;
+        var name = "Mover" + index++ + "_" + (string)m["name"];
+        var go = new GameObject(name);
+        go.transform.SetParent(root.transform, false);
+        GameObject body = null;
+        if (m["prefab"] != null)
+        {
+            var entry = report[(string)m["prefab"]];
+            var prefab = entry != null ? AssetDatabase.LoadAssetAtPath<GameObject>(Pack + "/Tracks/moretracks_" + (string)entry["track"] + "/Prefabs/" + (string)entry["stem"] + ".prefab") : null;
+            if (prefab == null) { log.AppendLine("no prefab for mover " + name); continue; }
+            body = (GameObject)PrefabUtility.InstantiatePrefab(prefab, go.transform);
+            PrefabUtility.UnpackPrefabInstance(body, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var col = body.transform.Find("Collider");
+            if (col != null) UnityEngine.Object.DestroyImmediate(col.gameObject);
+            body.transform.localScale = Vector3.one * F(m["scale"], 1f);
+        }
+        else
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "/" + (string)m["model"] + ".fbx");
+            var part = model != null ? model.transform.Find((string)m["object"]) : null;
+            if (part == null) { log.AppendLine("no model part for mover " + name); continue; }
+            body = UnityEngine.Object.Instantiate(part.gameObject, go.transform);
+            body.name = (string)m["object"];
+            body.transform.localPosition = Vector3.zero;
+            body.transform.localRotation = Quaternion.identity;
+        }
+        if (m["yaw"] != null) body.transform.localRotation = Quaternion.Euler(0f, (float)m["yaw"], 0f) * body.transform.localRotation;
+        if (physical)
+        {
+            var bounds = new Bounds(go.transform.position, Vector3.zero);
+            var first = true;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                if (first) { bounds = r.bounds; first = false; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            var box = go.AddComponent<BoxCollider>();
+            box.center = bounds.center - go.transform.position;
+            box.size = m["collider"] != null ? V(m["collider"]) : bounds.size * 0.9f;
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            var kind = (string)m["hazard"];
+            if (kind != "Solid")
+            {
+                var hazard = go.AddComponent<MHK.Race.TrackHazard>();
+                hazard.kind = (MHK.Race.HazardKind)System.Enum.Parse(typeof(MHK.Race.HazardKind), kind);
+                hazard.aiAvoids = m["aiAvoids"] != null && (bool)m["aiAvoids"];
+            }
+            else
+            {
+                go.layer = 9;
+                box.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
+                go.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
+            }
+            bodies.Add(rb);
+        }
+        else
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        if (m["sound"] != null)
+        {
+            var clipAudio = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + (string)m["sound"]);
+            if (clipAudio == null) log.AppendLine("no sound " + (string)m["sound"]);
+            else go.AddComponent<MHK.Effects.EffectLoopSound>().Configure(clipAudio, F(m["soundVolume"], 0.8f), m["soundRange"] != null ? (float)m["soundRange"][0] : 10f, m["soundRange"] != null ? (float)m["soundRange"][1] : 120f);
+        }
+        // The keys as (time, position, rotation), the rotation facing along the motion where a key gives none. The clip
+        // ends with the first key again at the period, so the loop has no jump.
+        var keys = m["keys"] as Newtonsoft.Json.Linq.JArray;
+        var period = (float)m["period"];
+        var times = new System.Collections.Generic.List<float>();
+        var positions = new System.Collections.Generic.List<Vector3>();
+        var rotations = new System.Collections.Generic.List<Quaternion?>();
+        foreach (var k in keys)
+        {
+            times.Add((float)k[0]);
+            positions.Add(new Vector3((float)k[1], (float)k[2], (float)k[3]));
+            rotations.Add(((Newtonsoft.Json.Linq.JArray)k).Count >= 8 ? (Quaternion?)new Quaternion((float)k[4], (float)k[5], (float)k[6], (float)k[7]) : null);
+        }
+        if (times[times.Count - 1] < period - 1e-3f) { times.Add(period); positions.Add(positions[0]); rotations.Add(rotations[0]); }
+        var curves = new AnimationCurve[7];
+        for (var c = 0; c < 7; c++) curves[c] = new AnimationCurve();
+        var last = Quaternion.identity;
+        for (var i = 0; i < times.Count; i++)
+        {
+            Quaternion rot;
+            if (rotations[i].HasValue) rot = rotations[i].Value;
+            else
+            {
+                var a = positions[Mathf.Max(0, i - 1)];
+                var b = positions[Mathf.Min(times.Count - 1, i + 1)];
+                var dir = new Vector3(b.x - a.x, 0f, b.z - a.z);
+                rot = dir.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(dir.normalized, Vector3.up) : last;
+            }
+            if (i > 0 && Quaternion.Dot(rot, last) < 0f) rot = new Quaternion(-rot.x, -rot.y, -rot.z, -rot.w);
+            last = rot;
+            var values = new[] { positions[i].x, positions[i].y, positions[i].z, rot.x, rot.y, rot.z, rot.w };
+            for (var c = 0; c < 7; c++) curves[c].AddKey(new Keyframe(times[i], values[c]));
+            if (i == 0) { go.transform.localPosition = positions[i]; go.transform.localRotation = rot; }
+        }
+        // Straight lines between the keys, so a stomper falls and a ball rolls at the speed the keys give.
+        for (var c = 0; c < 7; c++)
+            for (var i = 0; i < curves[c].length; i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curves[c], i, AnimationUtility.TangentMode.Linear);
+                AnimationUtility.SetKeyRightTangentMode(curves[c], i, AnimationUtility.TangentMode.Linear);
+            }
+        AnimationClip clip;
+        if (!clips.TryGetValue(root, out clip)) { clip = new AnimationClip(); clip.frameRate = 30f; clips[root] = clip; }
+        for (var c = 0; c < 7; c++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(name, typeof(Transform), curveNames[c]), curves[c]);
+    }
+    foreach (var kv in clips)
+    {
+        var clip = kv.Value;
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = true;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+        var clipPath = Root + "/moretracks_" + Track + "_" + kv.Key.name.ToLowerInvariant() + ".anim";
+        AssetDatabase.DeleteAsset(clipPath);
+        AssetDatabase.CreateAsset(clip, clipPath);
+        kv.Key.AddComponent<Animator>();
+        var animator = kv.Key.AddComponent<MHK.Race.PropAnimator>();
+        animator.clip = clip;
+        animator.randomizeStart = false;
+        if (kv.Key == moverRoot) animator.bodies = bodies.ToArray();
+    }
+    log.AppendLine("movers " + movers.Count + ", " + bodies.Count + " with bodies");
+}
+
+// Loops played at fixed spots (a stadium's crowd, a factory's machines).
+var sounds = layout["sounds"] as Newtonsoft.Json.Linq.JArray;
+var soundRoot = child(environment, "Sounds");
+if (sounds != null)
+    foreach (var s in sounds)
+    {
+        var clipAudio = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + (string)s["clip"]);
+        if (clipAudio == null) { log.AppendLine("no sound " + (string)s["clip"]); continue; }
+        var go = new GameObject("Sound_" + System.IO.Path.GetFileNameWithoutExtension((string)s["clip"]));
+        go.transform.SetParent(soundRoot.transform, false);
+        go.transform.position = V(s["pos"]);
+        go.AddComponent<MHK.Effects.EffectLoopSound>().Configure(clipAudio, F(s["volume"], 0.8f), F(s["full"], 20f), F(s["fade"], 150f));
+    }
+
+// The SDK's effect prefabs (sparkles, smoke) at fixed spots.
+var fx = layout["fx"] as Newtonsoft.Json.Linq.JArray;
+var fxRoot = child(visual, "Effects");
+if (fx != null)
+    foreach (var e in fx)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/VFX/" + (string)e["prefab"] + ".prefab");
+        if (prefab == null) { log.AppendLine("no effect prefab " + (string)e["prefab"]); continue; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, fxRoot.transform);
+        go.transform.position = V(e["pos"]);
+        go.transform.localScale *= F(e["scale"], 1f);
+    }
+
+// Renderers that cast no shadow, by the start of their object's name (a dome's shell that would darken what it holds).
+var noShadow = layout["noShadow"] as Newtonsoft.Json.Linq.JArray;
+if (noShadow != null)
+    foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+        foreach (var prefix in noShadow)
+            if (r.name.StartsWith((string)prefix)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+// The track's entry in the lighting profile: its light floor and sun shadows, objects kept out of the bake and the
+// lamps and windows that light it.
+var lighting = layout["lighting"];
+if (lighting != null)
+{
+    var profile = AssetDatabase.LoadAssetAtPath<MHK.Editor.Lighting.TrackLightingProfile>(Pack + "/Tracks/Shared/moretracks_lighting.asset");
+    var sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+    MHK.Editor.Lighting.TrackLightingProfile.Track lit = null;
+    foreach (var t in profile.tracks) if (t.scene == sceneAsset) lit = t;
+    if (lit == null) return "no lighting entry, run the scene snippet first";
+    lit.minimum = F(lighting["minimum"], lit.minimum);
+    lit.sunShadowStrength = F(lighting["sunShadowStrength"], lit.sunShadowStrength);
+    lit.indirectIntensity = F(lighting["indirectIntensity"], lit.indirectIntensity);
+    if (lighting["unbaked"] != null) lit.unbakedObjects = "Barriers|Foliage|Mountains|Sea|" + (string)lighting["unbaked"];
+    if (lighting["emitters"] != null)
+    {
+        lit.emitters.Clear();
+        foreach (var e in lighting["emitters"])
+        {
+            var em = new MHK.Editor.Lighting.TrackLightingProfile.Emitter();
+            em.label = e["label"] != null ? (string)e["label"] : "Lamp";
+            em.objectPattern = e["objectPattern"] != null ? (string)e["objectPattern"] : "";
+            em.materialPattern = e["materialPattern"] != null ? (string)e["materialPattern"] : "";
+            if (e["glowColor"] != null) em.glowColor = new Color((float)e["glowColor"][0], (float)e["glowColor"][1], (float)e["glowColor"][2]);
+            em.glowBake = F(e["glowBake"], em.glowBake);
+            if (e["lights"] != null) em.lights = (MHK.Editor.Lighting.TrackLightingProfile.LightShape)System.Enum.Parse(typeof(MHK.Editor.Lighting.TrackLightingProfile.LightShape), (string)e["lights"]);
+            if (e["lightColor"] != null) em.lightColor = new Color((float)e["lightColor"][0], (float)e["lightColor"][1], (float)e["lightColor"][2]);
+            em.lightIntensity = F(e["lightIntensity"], em.lightIntensity);
+            em.lightRange = F(e["lightRange"], em.lightRange);
+            em.spotAngle = F(e["spotAngle"], em.spotAngle);
+            em.offset = F(e["offset"], em.offset);
+            em.mergeDistance = F(e["mergeDistance"], em.mergeDistance);
+            if (e["facing"] != null) em.facing = (MHK.Editor.Lighting.TrackLightingProfile.LightFacing)System.Enum.Parse(typeof(MHK.Editor.Lighting.TrackLightingProfile.LightFacing), (string)e["facing"]);
+            lit.emitters.Add(em);
+        }
+    }
+    EditorUtility.SetDirty(profile);
+}
+UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
+AssetDatabase.SaveAssets();
+return Track + ": zones " + zoneCount + "\n" + log;

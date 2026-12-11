@@ -1,0 +1,42 @@
+{
+  "materials": {
+    "Snow": ["np_snow", "tint"],
+    "RoofSnow": ["np_snow", "tint"],
+    "SeaIce": ["np_seaice", "tint"],
+    "Glacier": ["np_glacier", "tint"],
+    "Iceberg": ["np_iceberg", ""],
+    "HallFloor": ["np_hallfloor", "tint"],
+    "Floor": ["np_floor", "tint"],
+    "Floor_Fade": ["np_floor", "cutout tint fade"],
+    "Ceiling": ["np_ceiling", ""],
+    "Runway": ["np_runway", "tint"],
+    "Runway_Fade": ["np_runway", "cutout tint fade"],
+    "Belt": ["np_belt", "scroll0,-1.25"],
+    "Brick": ["np_brick", "rgb0.9,0.78,0.74"],
+    "Window": ["np_window", "emit0.35"],
+    "Candy": ["np_candy", ""],
+    "Rail": ["np_candy", "two"],
+    "Iron": ["np_iron", ""],
+    "LampShade": ["np_iron", "two"],
+    "HallLamp": ["np_lampglow", "emit1"],
+    "RunwayLamp": ["np_lampglow", "emit1 rgb1,0.45,0.35"],
+    "Wrap": ["np_wrap", ""],
+    "Brass": ["np_brass", ""],
+    "StringWire": ["np_iron", "dark"],
+    "StringLamp": ["np_bulbs", "cutout emit0.9"],
+    "LitPines": ["np_cut_litpines", "cutout tint"],
+    "Water": ["mt_water", "water"],
+    "Trim": ["np_trim", ""],
+    "Stone": ["mt_rock", "rgb0.72,0.72,0.78"],
+    "Sign": ["np_sign", "emit0.25"],
+    "Wreath": ["np_wreath", "cutout"]
+  },
+  "shapes": {"np_tree": "trunk", "np_lamp": "trunk", "np_nutcracker": "trunk", "np_elf": "trunk", "np_gifts": "low"},
+  "textures": {
+    "cut": ["np_bulbs", "np_wreath"],
+    "fade": ["np_floor", "np_runway"],
+    "strip": ["np_cut_litpines"],
+    "sky": [],
+    "aniso": ["np_belt", "np_seaice", "np_floor", "np_runway", "np_candy", "np_hallfloor", "np_ceiling"]
+  }
+}

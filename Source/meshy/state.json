@@ -532,5 +532,583 @@
   "image_task": "01a2287f-60e0-771c-96ab-fcfa169ef8e2",
   "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_cc_sky/image_0.png",
   "image_credits": 9
+ },
+ "ag_olive": {
+  "image_task": "01a25b76-deac-7470-b062-6b15168c9f36",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_olive/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b78-cfb2-71b8-a5e6-dd65dc822bbf",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_olive.glb",
+  "model_credits": 15
+ },
+ "ag_cypress": {
+  "image_task": "01a25b76-e1ab-707f-af0f-2e82c57cb9cb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_cypress/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-dd13-72a8-a2be-a8ea0cf9ba0d",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_cypress.glb",
+  "model_credits": 15
+ },
+ "ag_statue": {
+  "image_task": "01a25b76-e681-70d1-b9bf-35427603456c",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_statue/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-e3e8-72ba-9512-5ccc42b4418e",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_statue.glb",
+  "model_credits": 15
+ },
+ "ag_amphorae": {
+  "image_task": "01a25b76-e990-769b-97f4-b48813d8d679",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_amphorae/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-e99f-73dc-87a2-757dfdacf07b",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_amphorae.glb",
+  "model_credits": 15
+ },
+ "ag_house": {
+  "image_task": "01a25b76-ec8b-7098-82dc-39f3327de587",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_house/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-ef8b-75b9-a3c1-7b19ed68865e",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_house.glb",
+  "model_credits": 15
+ },
+ "ag_house_b": {
+  "image_task": "01a25b76-f13c-764d-81ab-44d5aaa3d0bb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_house_b/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-f49b-744b-ab86-b7a3500800f3",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_house_b.glb",
+  "model_credits": 15
+ },
+ "ag_taverna": {
+  "image_task": "01a25b76-f558-7416-8074-65d54293a3fc",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_taverna/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-f9f4-7381-a5ea-fcd01acfac5a",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_taverna.glb",
+  "model_credits": 15
+ },
+ "ag_brazier": {
+  "image_task": "01a25b76-f87e-73dc-a2ba-e1cc28457fca",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_brazier/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b77-ff0d-73af-bd1e-8d95ea463948",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_brazier.glb",
+  "model_credits": 15
+ },
+ "ag_trireme": {
+  "image_task": "01a25b76-fb90-745e-8b7a-72039e80e840",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_trireme/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b78-0454-7160-be39-7055725c2023",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_trireme.glb",
+  "model_credits": 15
+ },
+ "ag_stall": {
+  "image_task": "01a25b76-fe9d-701d-a434-60eebbf80611",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_stall/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b78-0925-74bb-a113-4114a3af86bd",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_stall.glb",
+  "model_credits": 15
+ },
+ "ag_ruins": {
+  "image_task": "01a25b77-7956-738b-a8df-b3d544f9c1a7",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_ruins/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b79-6087-73a1-86b4-2efc715385c9",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_ruins.glb",
+  "model_credits": 15
+ },
+ "ag_chariot": {
+  "image_task": "01a25b77-7c11-7525-a24c-94ff220ec74b",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_chariot/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b79-669f-7781-a307-3184f4ea0eea",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_chariot.glb",
+  "model_credits": 15
+ },
+ "ag_horse": {
+  "image_task": "01a25b77-7f48-7284-9c41-3b2e4c8eaed7",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/ag_horse/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b79-6b2b-759e-aaa1-854311c728d3",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/ag_horse.glb",
+  "model_credits": 15
+ },
+ "tex_ag_marble": {
+  "image_task": "01a25b77-83f2-73a9-9632-e2cb0fa29c8f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_marble/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ag_limestone": {
+  "image_task": "01a25b77-86f9-7160-9b86-a2c03cbddc0a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_limestone/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ag_flagstones": {
+  "image_task": "01a25b77-8a15-75cf-a94d-f029098be534",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_flagstones/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ag_ground": {
+  "image_task": "01a25b77-8ccf-73be-95b2-1745fea21167",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_ground/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ag_roof": {
+  "image_task": "01a25b77-9016-77fc-9eb7-d96c193ece31",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_roof/image_0.png",
+  "image_credits": 9
+ },
+ "cut_ag_scrub": {
+  "image_task": "01a25b77-9339-718d-bba4-00f1fc11d63c",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_ag_scrub/image_0.png",
+  "image_credits": 9
+ },
+ "cut_ag_grove": {
+  "image_task": "01a25b77-961d-718b-b67c-8aa81a9d7f5a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_ag_grove/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ag_sky": {
+  "image_task": "01a25b78-6002-75a2-9790-f138753dca30",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ag_sky/image_0.png",
+  "image_credits": 9
+ },
+ "sd_player_red": {
+  "image_task": "01a25b78-631e-71f7-96d0-9b8078bc238d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_player_red/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-48da-73c8-94c8-c81821f14a23",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_player_red.glb",
+  "model_credits": 15
+ },
+ "sd_player_blue": {
+  "image_task": "01a25b78-66b5-7342-a044-a5d3933feded",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_player_blue/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-52a4-71aa-b304-e2effb60a1a1",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_player_blue.glb",
+  "model_credits": 15
+ },
+ "sd_goalkeeper": {
+  "image_task": "01a25b78-7156-7497-b2bf-adcd46300e6a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_goalkeeper/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-592a-7186-bb1d-dbe47d31b375",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_goalkeeper.glb",
+  "model_credits": 15
+ },
+ "sd_referee": {
+  "image_task": "01a25b78-835e-76f1-8549-4545ec9206e6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_referee/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-5f76-7127-8098-42c89e2e5ec0",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_referee.glb",
+  "model_credits": 15
+ },
+ "sd_foodtruck": {
+  "image_task": "01a25b78-8669-744d-8742-bff6eacea8b7",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_foodtruck/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-6568-74ed-adcb-17201c40340b",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_foodtruck.glb",
+  "model_credits": 15
+ },
+ "sd_bus": {
+  "image_task": "01a25b78-8984-750a-85ec-e6bfa7064da4",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_bus/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-6c40-74e9-9d9c-141bf0ed2690",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_bus.glb",
+  "model_credits": 15
+ },
+ "sd_tent": {
+  "image_task": "01a25b78-8dc3-7679-912b-38fca9978501",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_tent/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7a-723c-70c0-ae4c-716de91ed0e1",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_tent.glb",
+  "model_credits": 15
+ },
+ "sd_mascot": {
+  "image_task": "01a25b79-a940-7020-ac90-8797cdee7851",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_mascot/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7b-7f83-7371-a285-da1b8d68cbf2",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_mascot.glb",
+  "model_credits": 15
+ },
+ "sd_camera": {
+  "image_task": "01a25b79-ac6d-779a-a5b6-5f402109529a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_camera/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7b-8407-76a3-831d-c855344f03f8",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_camera.glb",
+  "model_credits": 15
+ },
+ "sd_trophy": {
+  "image_task": "01a25b79-af82-767e-bfb4-d662b60cf29f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_trophy/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7b-8931-7449-817c-c078ecbea89f",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_trophy.glb",
+  "model_credits": 15
+ },
+ "sd_kiosk": {
+  "image_task": "01a25b79-b3d4-75ed-993d-f4cf0732f7f9",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_kiosk/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7b-8dc5-75d5-b2d3-40e86341e783",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_kiosk.glb",
+  "model_credits": 15
+ },
+ "sd_scarfstand": {
+  "image_task": "01a25b79-b8fd-76a7-87f4-7884a8a3ee8b",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/sd_scarfstand/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7b-9301-7027-b9b0-093d1b0d4345",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/sd_scarfstand.glb",
+  "model_credits": 15
+ },
+ "tex_sd_concrete": {
+  "image_task": "01a25b79-bbc8-7350-ba80-1cc7ba2e3274",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sd_concrete/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sd_track": {
+  "image_task": "01a25b79-be67-75b5-9ac1-2d0a0e22fe3d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sd_track/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sd_asphalt": {
+  "image_task": "01a25b79-c14c-72a2-9557-6cfc77f75b95",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sd_asphalt/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sd_tiles": {
+  "image_task": "01a25b79-c41b-7086-a836-e032c40f8eec",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sd_tiles/image_0.png",
+  "image_credits": 9
+ },
+ "cut_sd_crowd_red": {
+  "image_task": "01a25b79-c716-7777-9790-14b2e5a02640",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_sd_crowd_red/image_0.png",
+  "image_credits": 9
+ },
+ "cut_sd_crowd_blue": {
+  "image_task": "01a25b7a-c312-72e0-9134-56f983cb10fb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_sd_crowd_blue/image_0.png",
+  "image_credits": 9
+ },
+ "cut_sd_skyline": {
+  "image_task": "01a25b7a-c5e2-7460-af7e-bbfc8fbfb988",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_sd_skyline/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sd_sky": {
+  "image_task": "01a25b7a-c8ed-7285-b74b-7d2ec37efbf4",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sd_sky/image_0.png",
+  "image_credits": 9
+ },
+ "np_elf": {
+  "image_task": "01a25b7a-cd8d-7222-8ca3-139df9c63e2d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_elf/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7c-7ada-7527-beff-b44762c1107c",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_elf.glb",
+  "model_credits": 15
+ },
+ "np_reindeer": {
+  "image_task": "01a25b7a-d08b-7200-9ba5-98a746c2edf6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_reindeer/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7c-816b-7699-b723-074f8e9f7a7d",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_reindeer.glb",
+  "model_credits": 15
+ },
+ "np_sleigh": {
+  "image_task": "01a25b7a-d397-732e-9fdc-ecbdf77d3d33",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_sleigh/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7c-870f-7378-bff2-b1f91fbdd0e1",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_sleigh.glb",
+  "model_credits": 15
+ },
+ "np_gingerbread": {
+  "image_task": "01a25b7a-d7c5-7732-9532-256d2853a5f6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_gingerbread/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7c-8ba7-76fe-943a-9a094fb77e14",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_gingerbread.glb",
+  "model_credits": 15
+ },
+ "np_cottage": {
+  "image_task": "01a25b7a-db85-726b-8d12-e338b5c4e256",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_cottage/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7c-9101-749a-8f6b-a0ced6c7d917",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_cottage.glb",
+  "model_credits": 15
+ },
+ "np_tree": {
+  "image_task": "01a25b7b-d2ce-726b-ae7a-af8901cdab56",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_tree/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-772a-7528-a684-6fc110af14ad",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_tree.glb",
+  "model_credits": 15
+ },
+ "np_gifts": {
+  "image_task": "01a25b7b-d65c-751f-8c13-8f76a436b27e",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_gifts/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-7cd5-72b6-8d54-43449f9f8745",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_gifts.glb",
+  "model_credits": 15
+ },
+ "np_nutcracker": {
+  "image_task": "01a25b7b-d94d-759c-baf4-f38bc025295a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_nutcracker/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-81a4-742f-afd4-580f12261ca2",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_nutcracker.glb",
+  "model_credits": 15
+ },
+ "np_teddy": {
+  "image_task": "01a25b7b-dc2c-74e0-b72f-bb3963622534",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_teddy/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-86ad-71fa-a933-3211eff6afaa",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_teddy.glb",
+  "model_credits": 15
+ },
+ "np_horse": {
+  "image_task": "01a25b7b-dee4-7487-804d-2f727696c029",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_horse/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-8b07-7310-b137-95a8d72886d1",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_horse.glb",
+  "model_credits": 15
+ },
+ "np_polarbear": {
+  "image_task": "01a25b7b-e1d5-73ab-91a5-b33cd038ba1a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_polarbear/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-9070-7547-bcc0-4011bc5048df",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_polarbear.glb",
+  "model_credits": 15
+ },
+ "np_igloo": {
+  "image_task": "01a25b7b-e63e-728d-8db5-4bf352cc099d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_igloo/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-96ba-7033-a49e-dd648eaec53d",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_igloo.glb",
+  "model_credits": 15
+ },
+ "np_mailbox": {
+  "image_task": "01a25b7b-e96b-74c5-899d-1e6f820d20b4",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_mailbox/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-9cbb-7206-89b5-d509aa5af7e7",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_mailbox.glb",
+  "model_credits": 15
+ },
+ "np_lamp": {
+  "image_task": "01a25b7b-ec7e-711d-9b53-9869a57ca213",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/np_lamp/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7d-a131-7085-91ee-5e214f99d9d6",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/np_lamp.glb",
+  "model_credits": 15
+ },
+ "tex_np_snow": {
+  "image_task": "01a25b7b-ef41-7457-adb5-a09d36e080fc",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_snow/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_ice": {
+  "image_task": "01a25b7c-da53-70d1-bd33-ff386537d9c2",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_ice/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_brick": {
+  "image_task": "01a25b7c-dcf9-738c-b5f5-b6da441ef208",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_brick/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_floor": {
+  "image_task": "01a25b7c-e04d-77bf-ab43-07ee6cd16fcb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_floor/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_belt": {
+  "image_task": "01a25b7c-e356-71d1-9a73-710412304cac",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_belt/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_wrap": {
+  "image_task": "01a25b7c-e6b3-7610-bc77-09d301cba681",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_wrap/image_0.png",
+  "image_credits": 9
+ },
+ "cut_np_pines": {
+  "image_task": "01a25b7c-e98b-70ad-ab3b-2ffa908090be",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_np_pines/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_sky": {
+  "image_task": "01a25b7c-ec6b-744f-a174-cfc0799814ef",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_np_sky_night": {
+  "image_task": "01a25b7c-f17b-7057-9d4a-a0739305587a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_np_sky_night/image_0.png",
+  "image_credits": 9
+ },
+ "mb_rover": {
+  "image_task": "01a25b7d-db63-7582-b5cb-fbda9585da40",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_rover/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-6638-7085-a369-a0d66ffd5f11",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_rover.glb",
+  "model_credits": 15
+ },
+ "mb_rocket": {
+  "image_task": "01a25b7d-def2-73fc-a490-46f7d145ce4b",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_rocket/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-6b0b-725d-a413-1164ae573ac3",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_rocket.glb",
+  "model_credits": 15
+ },
+ "mb_module": {
+  "image_task": "01a25b7d-e29c-7584-877c-2f90a762d993",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_module/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-7086-7365-87fb-3ac43c4f2c68",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_module.glb",
+  "model_credits": 15
+ },
+ "mb_dish": {
+  "image_task": "01a25b7d-e5ba-72e5-a463-68dfb65742b1",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_dish/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-7540-75b1-955a-eb3d0119b0ed",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_dish.glb",
+  "model_credits": 15
+ },
+ "mb_astronaut": {
+  "image_task": "01a25b7d-e8b7-7206-a3e0-24c21e35c273",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_astronaut/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-79f7-7074-9d08-34acade52079",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_astronaut.glb",
+  "model_credits": 15
+ },
+ "mb_lander": {
+  "image_task": "01a25b7d-ebfe-71c8-8b3b-e711c90cf09b",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_lander/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-80ff-7757-9362-4d374c35b9d8",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_lander.glb",
+  "model_credits": 15
+ },
+ "mb_solar": {
+  "image_task": "01a25b7d-ef0d-7345-bae2-cae0c1c5fa7d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_solar/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-861f-7538-94a6-47d2fac42377",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_solar.glb",
+  "model_credits": 15
+ },
+ "mb_hovercar": {
+  "image_task": "01a25b7d-f207-7266-bca2-d3e8d0c558a9",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_hovercar/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-8a9a-7113-9ec2-f039915d3b31",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_hovercar.glb",
+  "model_credits": 15
+ },
+ "mb_robot": {
+  "image_task": "01a25b7d-f528-76cf-8fe5-e26f7575369a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_robot/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-94a4-76dc-ae0e-0c50dc7afa6f",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_robot.glb",
+  "model_credits": 15
+ },
+ "mb_kiosk": {
+  "image_task": "01a25b7d-f84e-7390-b341-b1a2e2177d43",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_kiosk/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b7f-9a94-7313-933e-d6684fe2e507",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_kiosk.glb",
+  "model_credits": 15
+ },
+ "mb_tree": {
+  "image_task": "01a25b7f-035f-7470-8cdc-c75ff361d844",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_tree/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b80-ff3b-75aa-9702-707a70aa78f6",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_tree.glb",
+  "model_credits": 15
+ },
+ "mb_drone": {
+  "image_task": "01a25b7f-0797-7381-86ea-a5d5f58e7da6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/mb_drone/image_0.png",
+  "image_credits": 9,
+  "model_task": "01a25b81-04a6-7227-a6ab-504b821efc7f",
+  "model_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/models/mb_drone.glb",
+  "model_credits": 15
+ },
+ "tex_mb_regolith": {
+  "image_task": "01a25b7f-0a67-76c7-807a-6cb17b57fb79",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_regolith/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_moonrock": {
+  "image_task": "01a25b7f-0d9b-75f9-bfba-9409c71df6c0",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_moonrock/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_panels": {
+  "image_task": "01a25b7f-10a3-7617-a855-a9313e094bd3",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_panels/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_facade": {
+  "image_task": "01a25b7f-1405-73dc-bb7d-3352285bc2d6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_facade/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_road": {
+  "image_task": "01a25b7f-171a-7264-a9d8-c5b91581cb6a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_road/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_plaza": {
+  "image_task": "01a25b7f-1a8a-75a6-afec-e2c0a37ba05e",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_plaza/image_0.png",
+  "image_credits": 9
+ },
+ "cut_mb_skyline": {
+  "image_task": "01a25b7f-1db4-71d6-87f9-b0ee01a1dae7",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/cut_mb_skyline/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_sky": {
+  "image_task": "01a25b7f-20ba-7357-a40b-64062f1069bf",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_mb_space": {
+  "image_task": "01a25b7f-e625-72c2-b3da-980586b18a57",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_space/image_0.png",
+  "image_credits": 9
  }
 }

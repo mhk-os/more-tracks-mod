@@ -1,0 +1,205 @@
+# myoo-ignore: comments-in-file-header
+"""The Moon inside the dome of To Moon and Back: the moon base on its landing pad, the rockets on their launch pads,
+landers, rovers, astronauts, solar farms and radar dishes, rovers driving round the crater floor and boulders
+everywhere. Offsets beside the roads are times Track.size like the props."""
+import numpy as np
+
+from ..meshdata import MeshData
+from ..track import rock_uv
+
+SHADE = {"mb_module": 0.4, "mb_rocket": 0.42, "mb_lander": 0.36, "mb_dish": 0.3, "mb_rover": 0.22, "mb_solar": 0.2,
+         "mb_astronaut": 0.12}
+WALL_KEEP = 34.0  # nothing stands closer to the dome's wall than this
+
+
+def build(ctx) -> None:
+    ctx.shade.update(SHADE)
+    launch_pads(ctx)
+    base(ctx)
+    crater_scenery(ctx)
+    scatter(ctx)
+    boulders(ctx)
+    rovers(ctx)
+
+
+def _local(t, x: float, z: float) -> tuple[float, float]:
+    return t.DOME[0] + x, t.DOME[1] + z
+
+
+def on_moon(ctx, x: float, z: float, keep: float = WALL_KEEP) -> bool:
+    t = ctx.world.track
+    return float(np.hypot(x - t.DOME[0], z - t.DOME[1])) < t.DOME_R - keep
+
+
+def launch_pads(ctx) -> None:
+    """A round concrete pad with a hazard-striped rim and blast deflector under each rocket."""
+    t, p = ctx.world.track, ctx.props
+    g = t.size
+    mesh = MeshData("LaunchPads", [t.mat("LaunchPad"), t.mat("PadStripe")])
+    up = np.array([0.0, 1.0, 0.0])
+    for k, (lx, lz, radius) in enumerate(t.LAUNCH_PADS):
+        x, z = _local(t, lx, lz)
+        y = float(ctx.terrain.surface(np.array([[x, z]]))[0])
+        top = y + 0.5
+        segs = 24
+        rim = [np.array([x + np.cos(a) * radius, 0.0, z + np.sin(a) * radius]) for a in np.linspace(0, 2 * np.pi, segs + 1)]
+        centre = mesh.vertex((x, top, z), up, (0.0, 0.0))
+        for a, b in zip(rim[:-1], rim[1:]):
+            ia = mesh.vertex((a[0], top, a[2]), up, ((a[0] - x) / 12.0, (a[2] - z) / 12.0))
+            ib = mesh.vertex((b[0], top, b[2]), up, ((b[0] - x) / 12.0, (b[2] - z) / 12.0))
+            mesh.tri(0, centre, ib, ia)
+            mesh.beam(1, np.array([a[0], y - 1.0, a[2]]), np.array([b[0], y - 1.0, b[2]]), 1.2, 0.0, 1.62, 4.0, ends=False)
+        p.place("mb_rocket", "Rockets", x, z, p.r(0, 360), 1.35 if k == 0 else 1.15, 0.0, force=True, y=top)
+        p.occupied.append((x, z, radius + 4.0))
+        for a in np.linspace(0, 2 * np.pi, 4, endpoint=False) + p.r(0, 1):
+            q = (x + np.cos(a) * (radius + 9.0 * g), z + np.sin(a) * (radius + 9.0 * g))
+            p.place("mb_dish" if a < 2 else "mb_solar", "Launch Site", q[0], q[1], p.face_road(*q), p.r(0.9, 1.1), 0.5)
+    ctx.details.append(mesh)
+
+
+def _road_span(road, zone: str) -> tuple[float, float]:
+    a, b, _ = next(zn for zn in road.zones if zn[2] == zone)
+    return a, b
+
+
+def base(ctx) -> None:
+    """Habitat modules in clusters along both sides of the road through the base, with their rovers, astronauts,
+    landers on the pad, a solar farm and radar dishes behind."""
+    world, p = ctx.world, ctx.props
+    g = world.track.size
+    road = world.main
+    s = road.spline
+    a, b = _road_span(road, "base")
+    side = 1.0
+    for d in np.arange(a + 14.0 * g, b - 8.0 * g, 22.0 * g):
+        side = -side
+        edge = float(road.barrier_at(d))
+        for extra, prop, scale in ((6.0, "mb_module", (1.0, 1.2)), (16.0, "mb_module", (0.9, 1.1)), (3.0, "mb_rover", (1.0, 1.1)),
+                                   (9.0, "mb_astronaut", (0.9, 1.1)), (24.0, "mb_lander", (1.0, 1.25))):
+            q = s.point(d + p.r(-4, 4) * g) + s.right(d) * side * (edge + extra * g)
+            if prop == "mb_module" and extra > 10.0:
+                q = q + s.tangent(d) * 9.0 * g
+            p.place(prop, "Moon Base", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-20, 20), p.r(*scale), 1.0)
+    for d in np.arange(a + 6.0 * g, b, 13.0 * g):
+        for side in (-1.0, 1.0):
+            q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + p.r(26.0, 34.0) * g)
+            prop = ("mb_solar", "mb_solar", "mb_dish", "mb_astronaut")[int(p.rng.integers(4))]
+            p.place(prop, "Base Outskirts", q[0], q[2], p.face_road(q[0], q[2]), p.r(0.9, 1.15), 1.0)
+
+
+def crater_scenery(ctx) -> None:
+    """A lander and a few astronauts on the big crater's floor, rovers and dishes along the rim road."""
+    t, p = ctx.world.track, ctx.props
+    cx, cz, cr = t.CRATER
+    x, z = _local(t, cx, cz)
+    p.place("mb_lander", "Crater Floor", x + 26.0, z - 30.0, p.r(0, 360), 1.3, 1.0)
+    for k in range(6):
+        a = p.r(0, 2 * np.pi)
+        r = p.r(30.0, cr * 0.65)
+        q = (x + np.cos(a) * r, z + np.sin(a) * r)
+        p.place(("mb_astronaut", "mb_rover", "mb_solar")[k % 3], "Crater Floor", q[0], q[1], p.r(0, 360), p.r(0.9, 1.1), 1.0)
+    road = ctx.world.main
+    s = road.spline
+    for d in np.arange(0.0, s.length, 30.0 * t.size):
+        if road.zone(d).item() != "moon":
+            continue
+        for side in (-1.0, 1.0):
+            if p.rng.random() < 0.55:
+                continue
+            q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + p.r(3.0, 10.0) * t.size)
+            if not on_moon(ctx, q[0], q[2]):
+                continue
+            prop = ("mb_rover", "mb_astronaut", "mb_dish", "mb_solar", "mb_module")[int(p.rng.integers(5))]
+            p.place(prop, "Rim Road", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-30, 30), p.r(0.9, 1.15), 1.0)
+
+
+def scatter(ctx) -> None:
+    """Landers, dishes and solar panels on the open plain away from the roads."""
+    t, p = ctx.world.track, ctx.props
+    x0, z0 = t.DOME[0] - t.DOME_R, t.DOME[1] - t.DOME_R
+    area = (x0, z0, x0 + 2 * t.DOME_R, z0 + 2 * t.DOME_R)
+    flat = ctx.terrain
+
+    def ok(x: float, z: float) -> bool:
+        q = np.array([[x, z]])
+        return on_moon(ctx, x, z, WALL_KEEP + 30.0) and flat.normal_at(q)[0, 1] > 0.94
+
+    p.scatter("mb_lander", "Moon Plain", 5, area, (1.0, 1.3), 6.0, ok)
+    p.scatter("mb_dish", "Moon Plain", 8, area, (0.9, 1.2), 4.0, ok)
+    p.scatter("mb_solar", "Moon Plain", 14, area, (0.9, 1.1), 2.0, ok)
+    p.scatter("mb_module", "Moon Plain", 6, area, (0.9, 1.1), 4.0, ok)
+
+
+def boulders(ctx, count: int = 200) -> int:
+    """Moon rocks, lone or in small heaps, on the plain, the crater rims and at the foot of the hills."""
+    world, rng, terrain, p = ctx.world, ctx.rng, ctx.terrain, ctx.props
+    t = world.track
+    mesh = MeshData("MoonBoulders", [t.mat("Boulder")])
+    ang = rng.uniform(0, 2 * np.pi, count * 12)
+    rad = t.DOME_R * np.sqrt(rng.uniform(0, 1, count * 12))
+    pts = np.stack([t.DOME[0] + np.cos(ang) * rad, t.DOME[1] + np.sin(ang) * rad], 1)
+    clear = world.clearance(pts)
+    keep = (clear > 2.5) & (rad < t.DOME_R - 20.0) & (world.water_distance(pts) > 3.0)
+    placed = 0
+    for x, z in pts[keep]:
+        if placed >= count:
+            break
+        size = float(rng.choice((0.5, 0.9, 1.5, 2.6), p=(0.35, 0.35, 0.2, 0.1))) * rng.uniform(0.8, 1.2) * t.size
+        if not p.free(x, z, size):
+            continue
+        heap = int(rng.integers(1, 4)) if size < 1.2 * t.size else 1
+        for _ in range(heap):
+            bx, bz = x + rng.normal(0, size), z + rng.normal(0, size)
+            r = size * rng.uniform(0.6, 1.0)
+            y = float(terrain.surface(np.array([[bx, bz]]))[0]) - r * 0.35
+            _boulder(mesh, np.array([bx, y, bz]), r, rng)
+        p.occupied.append((float(x), float(z), size * 1.4))
+        placed += 1
+    ctx.details.append(mesh)
+    return placed
+
+
+def _boulder(mesh: MeshData, centre: np.ndarray, radius: float, rng) -> None:
+    """A lumpy, flat-shaded rock, squashed a little so it sits rather than balances."""
+    rows, cols = 3, 6
+    squash = np.array([rng.uniform(0.9, 1.3), rng.uniform(0.55, 0.8), rng.uniform(0.9, 1.3)])
+    turn = rng.uniform(0, 2 * np.pi)
+    grid = []
+    for i in range(rows + 1):
+        lat = -np.pi / 2 + np.pi * i / rows
+        ring = []
+        for j in range(cols):
+            lon = turn + 2 * np.pi * j / cols
+            bump = rng.uniform(0.8, 1.15) if 0 < i < rows else 1.0
+            v = np.array([np.cos(lat) * np.cos(lon), np.sin(lat), np.cos(lat) * np.sin(lon)]) * squash * bump
+            ring.append(centre + v * radius)
+        grid.append(ring)
+    for i in range(rows):
+        for j in range(cols):
+            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][(j + 1) % cols], grid[i][(j + 1) % cols]
+            n = np.cross(b - a, c - a)
+            if np.linalg.norm(n) < 1e-6:
+                n = np.cross(c - a, d - a)
+            n = n / max(np.linalg.norm(n), 1e-9)
+            mesh.flat_quad(0, (a, b, c, d), tuple(rock_uv(q, n, 4.0) for q in (a, b, c, d)))
+
+
+def rovers(ctx) -> None:
+    """Rovers trundling round the big crater's floor, cosmetic movers the karts pass through. Each key sits on the
+    ground."""
+    t, terrain = ctx.world.track, ctx.terrain
+    cx, cz, _ = t.CRATER
+    loops = (((cx - 4.0, cz - 10.0), (46.0, 34.0), 1.0, 0.0), ((cx - 4.0, cz - 10.0), (46.0, 34.0), 1.0, 0.5),
+             ((cx + 10.0, cz - 20.0), (62.0, 42.0), -1.0, 0.2))
+    movers = ctx.layout.setdefault("movers", [])
+    speed = 8.0  # layout metres a second
+    for k, ((lx, lz), (rx, rz), turn, phase) in enumerate(loops):
+        x0, z0 = _local(t, lx, lz)
+        a = turn * 2 * np.pi * (np.linspace(0.0, 1.0, 33) + phase)
+        pts = np.stack([x0 + np.cos(a) * rx, z0 + np.sin(a) * rz], 1)
+        ys = terrain.surface(pts)
+        seg = np.hypot(*np.diff(pts, axis=0).T)
+        times = np.concatenate([[0.0], np.cumsum(seg)]) / speed
+        keys = [[float(tm), float(q[0]), float(y), float(q[1])] for tm, q, y in zip(times[:-1], pts[:-1], ys[:-1])]
+        movers.append({"name": f"Rover{k}", "prefab": "mb_rover", "scale": t.size, "period": float(times[-1]), "keys": keys,
+                       "hazard": None})

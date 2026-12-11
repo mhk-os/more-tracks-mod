@@ -1,0 +1,276 @@
+fileFormatVersion: 2
+guid: 92e644eeafc6e43c6b4e222ad7742bd5
+ModelImporter:
+  serializedVersion: 24600
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Banner
+    second: {fileID: 2100000, guid: 51667dd5a85c04ec3818678dad1845a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Belt
+    second: {fileID: 2100000, guid: 2ea0f81f0e75f4f48b14926dc2d763af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Brick
+    second: {fileID: 2100000, guid: d9297d291ba7d44ec934021e9aa9f758, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Candy
+    second: {fileID: 2100000, guid: 9590589c55af84a91a94631a451498df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_CaveIce
+    second: {fileID: 2100000, guid: 9bf207860c41a4b0fa1c2a9a2db5601b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Ceiling
+    second: {fileID: 2100000, guid: 56dc8032d1d42480e9eb6c7eaaeb4837, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Checker
+    second: {fileID: 2100000, guid: fdfe9f3bff36841c195dec0b9787c6a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Crystal
+    second: {fileID: 2100000, guid: 4b10cee6095b3401a888eabccf10bda7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Glacier
+    second: {fileID: 2100000, guid: c7c1b633abb9d47f2b778f4fb71c3049, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_HallLamp
+    second: {fileID: 2100000, guid: 91564f5e493a948eca6c531fc88705a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Iceberg
+    second: {fileID: 2100000, guid: 7d712082bd677461e8f685ffaf885b4e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Iron
+    second: {fileID: 2100000, guid: 72dce188b488e4534b1dcd62939c94a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_LampShade
+    second: {fileID: 2100000, guid: 2119ca3d13a63442587a115ff8fe72d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Planks
+    second: {fileID: 2100000, guid: c46689e103b034eeca35fb9bb470c606, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Rail
+    second: {fileID: 2100000, guid: b284787b6066b4152ab9ce535aa18dff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Rock
+    second: {fileID: 2100000, guid: 4f7582bbdb8be4c1ea63e935b3fc4ea9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_RoofSnow
+    second: {fileID: 2100000, guid: 8e9d9ac89667042ee9bea151a0bd4bef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_RunwayLamp
+    second: {fileID: 2100000, guid: 178e033aae3914ab290dd8b2a427362f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_SeaIce
+    second: {fileID: 2100000, guid: 1b287adb6e6f6406d9d16cd5691be85f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Sign
+    second: {fileID: 2100000, guid: b130d269dc2fd4a0cacf9e4932c630a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Snow
+    second: {fileID: 2100000, guid: fce1eeafb3dda47f8a327425a8a6250c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_SnowRoad_Fade
+    second: {fileID: 2100000, guid: 5d16c6abb795942fa91497f34f0c2e2b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Stone
+    second: {fileID: 2100000, guid: 1f602d8e88eb14ae2925e72b6b54bf26, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_StringLamp
+    second: {fileID: 2100000, guid: 541584e8bdc3042928b30d8db1072bef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_StringWire
+    second: {fileID: 2100000, guid: b136c4cef046c4512a7cd3796dc27c2f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Trim
+    second: {fileID: 2100000, guid: 469a941b415a24a87ab5b7926addb7e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Water
+    second: {fileID: 2100000, guid: 5ff1c52fab035446bbcc1bb0b6d5343d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Window
+    second: {fileID: 2100000, guid: ebe760430513a407795701f368b25a11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Wood
+    second: {fileID: 2100000, guid: 4298d79b1e37a45969ce0cb6840309e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_WoodRail
+    second: {fileID: 2100000, guid: 41e51112356894f8185532f1c7be23ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Wrap
+    second: {fileID: 2100000, guid: a015fa55587e244f4ad9f107e15663f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Wreath
+    second: {fileID: 2100000, guid: 8f9a8d3e67ed54df395dd14f68bb8670, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    preBakeConvexCollisionMesh: 0
+    preBakeTriangleCollisionMesh: 0
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 1
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 2
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

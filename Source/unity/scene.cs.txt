@@ -379,11 +379,13 @@ if (trainSpec != null)
     }
 }
 
-// Campfires with a flame and a light, smoke over them, and their crackling.
+// Campfires with a flame and a light, smoke over them (unless the layout's campfireSmoke is false, like Ancient
+// Greece's braziers), and their crackling.
 if (layout["campfires"] != null)
 {
     var flame = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/Lights/Big Flame.prefab");
-    var smoke = AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/VFX/VFX_Smoke.prefab");
+    var smoke = layout["campfireSmoke"] == null || (bool)layout["campfireSmoke"]
+        ? AssetDatabase.LoadAssetAtPath<GameObject>("Packages/org.mhkose.sdk/Prefabs/VFX/VFX_Smoke.prefab") : null;
     var crackle = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + p + "_campfire.ogg");
     var fires = child(visual, "Campfires");
     var n = 0;

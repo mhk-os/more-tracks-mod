@@ -1,0 +1,219 @@
+{
+  "materials": {
+    "MB_Boulevard": [
+      "mb_road",
+      ""
+    ],
+    "MB_Boulevard_Fade": [
+      "mb_road",
+      "cutout tint fade"
+    ],
+    "MB_SkyRoad": [
+      "mb_deckroad",
+      ""
+    ],
+    "MB_ArcadeFloor": [
+      "mb_arcadefloor",
+      ""
+    ],
+    "MB_ArcadeFloor_Fade": [
+      "mb_arcadefloor",
+      "cutout tint fade"
+    ],
+    "MB_ParkPath": [
+      "mb_parkpath",
+      "tint"
+    ],
+    "MB_ParkPath_Fade": [
+      "mb_parkpath",
+      "cutout tint fade"
+    ],
+    "MB_MoonRoad": [
+      "mb_moonroad",
+      "tint nofog"
+    ],
+    "MB_MoonRoad_Fade": [
+      "mb_moonroad",
+      "cutout tint fade nofog"
+    ],
+    "MB_PadRoad": [
+      "mb_pad",
+      "nofog"
+    ],
+    "MB_Plaza": [
+      "mb_plaza",
+      "tint"
+    ],
+    "MB_Sidewalk": [
+      "mb_plaza",
+      "tint"
+    ],
+    "MB_Park": [
+      "mt_meadow",
+      "tint"
+    ],
+    "MB_Regolith": [
+      "mb_regolith",
+      "tint nofog"
+    ],
+    "MB_MoonRock": [
+      "mb_moonrock",
+      "tint nofog"
+    ],
+    "MB_Pad": [
+      "mb_pad",
+      "tint nofog"
+    ],
+    "MB_Kerb": [
+      "mb_kerb",
+      ""
+    ],
+    "MB_Wall": [
+      "mb_panels",
+      ""
+    ],
+    "MB_Rail": [
+      "mb_rail",
+      "two emit0.25"
+    ],
+    "MB_RockWall": [
+      "mb_moonrock",
+      "tint nofog"
+    ],
+    "MB_Steel": [
+      "mb_steel",
+      ""
+    ],
+    "MB_Roof": [
+      "mb_panels",
+      "rgb0.42,0.45,0.52"
+    ],
+    "MB_TowerWindows": [
+      "mb_facade",
+      "tint"
+    ],
+    "MB_Neon_Cyan": [
+      "mb_neon",
+      "emit1 rgb0.35,1,1.1"
+    ],
+    "MB_Neon_Pink": [
+      "mb_neon",
+      "emit1 rgb1.1,0.35,0.9"
+    ],
+    "MB_Lamp": [
+      "mb_neon",
+      "emit1 rgb1,0.95,0.8"
+    ],
+    "MB_HoloNeon": [
+      "mb_holo",
+      "add"
+    ],
+    "MB_ShopWindow": [
+      "mb_shop",
+      "emit0.35"
+    ],
+    "MB_ArcadeRoof": [
+      "mb_panels",
+      "rgb0.5,0.48,0.6"
+    ],
+    "MB_Glass": [
+      "mb_glass",
+      "alpha0.35"
+    ],
+    "MB_Space": [
+      "mb_space",
+      "emit1 nofog noreceive"
+    ],
+    "MB_DomeWindows": [
+      "mb_hull",
+      ""
+    ],
+    "MB_PortalFrame": [
+      "mb_hull",
+      "rgb0.8,0.85,1"
+    ],
+    "MB_PortalNeon": [
+      "mb_neon",
+      "emit1 rgb0.4,0.95,1.2"
+    ],
+    "MB_PortalLamp": [
+      "mb_neon",
+      "emit1 rgb1,0.8,0.4"
+    ],
+    "MB_PortalFilm": [
+      "mb_portal",
+      "add scroll0.08,0"
+    ],
+    "MB_LaunchPad": [
+      "mb_pad",
+      "nofog"
+    ],
+    "MB_PadStripe": [
+      "mb_stripe",
+      "nofog"
+    ],
+    "MB_Boulder": [
+      "mb_moonrock",
+      "tint nofog"
+    ],
+    "MB_Skyline": [
+      "mb_cut_skyline",
+      "cutout"
+    ],
+    "Prop_mb_rover": [
+      "mb_rover",
+      "nofog"
+    ],
+    "Prop_mb_rocket": [
+      "mb_rocket",
+      "nofog"
+    ],
+    "Prop_mb_module": [
+      "mb_module",
+      "nofog"
+    ],
+    "Prop_mb_dish": [
+      "mb_dish",
+      "nofog"
+    ],
+    "Prop_mb_astronaut": [
+      "mb_astronaut",
+      "nofog"
+    ],
+    "Prop_mb_lander": [
+      "mb_lander",
+      "nofog"
+    ],
+    "Prop_mb_solar": [
+      "mb_solar",
+      "nofog"
+    ]
+  },
+  "shapes": {
+    "mb_tree": "trunk",
+    "mb_dish": "trunk",
+    "mb_drone": "none",
+    "mb_hovercar": "none",
+    "mb_solar": "low"
+  },
+  "textures": {
+    "strip": [
+      "mb_cut_skyline"
+    ],
+    "fade": [
+      "mb_road",
+      "mb_moonroad",
+      "mb_arcadefloor",
+      "mb_parkpath"
+    ],
+    "sky": [
+      "mb_space"
+    ],
+    "aniso": [
+      "mb_deckroad",
+      "mb_pad",
+      "mb_plaza",
+      "mb_regolith"
+    ]
+  }
+}
