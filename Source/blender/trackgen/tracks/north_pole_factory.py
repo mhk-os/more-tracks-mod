@@ -19,6 +19,9 @@ DOOR_H = 12.0      # clear height of the doors
 TRUSS_STEP = 30.0  # spacing of the roof trusses along the hall
 STOMPERS = (130.0, 190.0, 250.0, 310.0)  # x of the stompers over the belt, halfway between the roof trusses
 PERIOD = 3.2       # one stomp cycle (s)
+# Unity puts the presses and post sleighs in one physical clip. Repeat the presses through a whole flight.
+STAMPS_PER_FLIGHT = 5
+FLIGHT_PERIOD = STAMPS_PER_FLIGHT * PERIOD
 WAVE = 0.9         # each stomper's cycle runs this much later than the one before (s), a fast kart's travel time
 UP_AT, DOWN_AT = 7.0, 0.25  # height of the press head's bottom over the belt when raised and when down
 # Press head across the belt, high, along it. Each covers two fifths of the belt from its own side, so the swerve from
@@ -425,12 +428,13 @@ def _stompers(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float, belt_z:
         head.box(1, UP * (head_y + rod / 2), np.array([0.7 * g, 0, 0]), UP * rod / 2, np.array([0, 0, 0.7 * g]), uv_scale=2.0 * g)
         movers.append(head)
         phase = k * WAVE
-        times = sorted({0.0, PERIOD, *((b + phase) % PERIOD for b in (0.0, 1.4, 1.65, 2.3))})
+        times = sorted({0.0, FLIGHT_PERIOD, *(round((t + phase + i * PERIOD) % FLIGHT_PERIOD, 6)
+                                               for i in range(STAMPS_PER_FLIGHT) for t in (0.0, 1.4, 1.65, 2.3))})
         # Turned so the head's local x runs across the belt (the computer drivers' dodge reads its width there).
         rot = [0.0, 0.70710678, 0.0, 0.70710678]
         keys = [[t, x, y0 + stomp_height(t, phase) * g, zc, *rot] for t in times]
         ctx.layout.setdefault("movers", []).append(
-            {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name, "period": PERIOD, "keys": keys,
+            {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name, "period": FLIGHT_PERIOD, "keys": keys,
              "hazard": "Stomp", "aiAvoids": True, "collider": [head_x + 0.4 * g, head_y + rod, head_z + 0.4 * g],
              "sound": "np_stomp.ogg", "soundVolume": 0.85, "soundRange": [5.0, 40.0]})
         ctx.props.occupied.append((x, zc, 2.0 * g))

@@ -1,6 +1,6 @@
 # myoo-ignore: comments-in-file-header
 """Textures of To Moon and Back: the city's glossy roads with neon edge lines, the paving, towers and walls, the Moon's
-regolith, rock and road, the dome's two faces (the space sky inside and the arcology outside), the portal's swirling
+regolith, rock and road, the sky above the lunar plain, the portal frame and its swirling
 film, neon, hologram signs, shop fronts, glass and steel, the skyline cut-out and the city sky.
 
     python3 Source/textures/process_textures.py <mod project root> moon_and_back
@@ -27,7 +27,7 @@ def make(img, bands, out: Path) -> None:
     city_road(img, out)
     moon(img, out)
     city(img, out)
-    dome(img, out)
+    space(img, out)
     glow(out)
     tx.skies(img("tex_mb_sky"), out, "mb_sky", ("rain",))
 
@@ -145,11 +145,10 @@ def _shops(w: int = 1024, h: int = 256) -> np.ndarray:
     return a
 
 
-def dome(img, out: Path) -> None:
-    """The space sky of the dome's inner shell, a panorama from the horizon (bottom) to the zenith (top), and the outer
-    shell's dark metal plates with rows of lit windows.
+def space(img, out: Path) -> None:
+    """The lunar sky from horizon to zenith, and the portal frames' riveted plates.
 
-    The Earth moves to three quarters of the width, south in the dome, ahead of the karts coming down its east side.
+    Earth stands due south, ahead of karts descending the solar ridge.
     The seam is cross-faded with a copy shifted by half the width, which shows the Earth's side of it only in the
     middle of the texture, where the copy is not used."""
     with Image.open(img("tex_mb_space")) as im:

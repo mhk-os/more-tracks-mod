@@ -42,8 +42,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Planks
+    second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Road_Fade
+    second: {fileID: 2100000, guid: 59f4341b501334c218484ed8b53caa1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Rock
     second: {fileID: 2100000, guid: 3000ba1958a5d43fa902e011035443f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Rope
+    second: {fileID: 2100000, guid: 15a14122719bf458fbf92014a5e24782, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

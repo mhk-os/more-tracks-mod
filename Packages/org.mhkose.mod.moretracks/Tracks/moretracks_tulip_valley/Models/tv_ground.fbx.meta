@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TV_LockDeck
+    second: {fileID: 2100000, guid: eaa92576e516a4574806dbb8c600feb7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TV_Meadow
     second: {fileID: 2100000, guid: 35b45f360fb0d4fb28ef7d149ce76de3, type: 2}
   - first:

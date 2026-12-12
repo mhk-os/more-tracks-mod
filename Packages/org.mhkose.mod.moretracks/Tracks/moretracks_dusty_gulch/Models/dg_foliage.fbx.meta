@@ -12,11 +12,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: DG_Patch_Mud
-    second: {fileID: 2100000, guid: 66b4a6bb569604d82ac66caabf2dc080, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: DG_Reeds
     second: {fileID: 2100000, guid: a0b9ef882479743e49758ef5d043bcb6, type: 2}
   - first:

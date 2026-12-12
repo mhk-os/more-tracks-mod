@@ -1,0 +1,12 @@
+{
+  "cullBelow": {
+    "cow": 0.023, "sheep": 0.018, "bush": 0.028, "tulips": 0.022,
+    "tree_round": 0.042, "tree_poplar": 0.048, "willow": 0.04, "street_lamp": 0.028
+  },
+  "materials": {
+    "Enamel": ["tv_enamel", ""],
+    "LockLamp": ["tv_enamel", "emit0.5"],
+    "LockDeck": ["tv_lockdeck", ""]
+  },
+  "textures": {"aniso": ["tv_lockdeck", "tv_enamel"]}
+}

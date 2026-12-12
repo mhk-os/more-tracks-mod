@@ -1,4 +1,8 @@
 {
+  "cullBelow": {
+    "np_elf": 0.023, "np_nutcracker": 0.029, "np_gifts": 0.021, "np_lamp": 0.029,
+    "al_pine": 0.045, "np_tree": 0.045, "np_gingerbread": 0.031, "np_cottage": 0.03
+  },
   "materials": {
     "Snow": ["np_snow", "tint"],
     "RoofSnow": ["np_snow", "tint"],
@@ -11,6 +15,13 @@
     "Ceiling": ["np_ceiling", ""],
     "Runway": ["np_runway", "tint"],
     "Runway_Fade": ["np_runway", "cutout tint fade"],
+    "PostRoad": ["np_postroad", "tint"],
+    "PostRoad_Fade": ["np_postroad", "cutout tint fade"],
+    "PostSign": ["np_post", "emit0.35"],
+    "ChannelArrow": ["np_channel", "cutout emit0.35"],
+    "BlueLamp": ["np_trim", "emit0.9 rgb0.025,0.65,1"],
+    "GoldLamp": ["np_lampglow", "emit0.9 rgb1,0.55,0.055"],
+    "SignalRed": ["np_trim", "emit0.25 rgb0.94,0.04,0.05"],
     "Belt": ["np_belt", "scroll0,-1.25"],
     "Brick": ["np_brick", "rgb0.9,0.78,0.74"],
     "Window": ["np_window", "emit0.35"],
@@ -33,8 +44,8 @@
   },
   "shapes": {"np_tree": "trunk", "np_lamp": "trunk", "np_nutcracker": "trunk", "np_elf": "trunk", "np_gifts": "low"},
   "textures": {
-    "cut": ["np_bulbs", "np_wreath"],
-    "fade": ["np_floor", "np_runway"],
+    "cut": ["np_bulbs", "np_wreath", "np_channel"],
+    "fade": ["np_floor", "np_runway", "np_postroad"],
     "strip": ["np_cut_litpines"],
     "sky": [],
     "aniso": ["np_belt", "np_seaice", "np_floor", "np_runway", "np_candy", "np_hallfloor", "np_ceiling"]

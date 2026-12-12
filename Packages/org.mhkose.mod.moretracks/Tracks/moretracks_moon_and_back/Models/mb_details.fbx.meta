@@ -32,11 +32,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_DomeWindows
-    second: {fileID: 2100000, guid: b773e84d86140467ab9d43c2d085fd78, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Glass
     second: {fileID: 2100000, guid: cf26b892662ff4f5987d3f13eb509515, type: 2}
   - first:
@@ -77,6 +72,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MB_PortalAmber
+    second: {fileID: 2100000, guid: 58fbd9afb79d445d896cc3a77887984e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MB_PortalFilm
     second: {fileID: 2100000, guid: c9f64694b90674e458bddd28bce53341, type: 2}
   - first:
@@ -107,8 +107,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Space
-    second: {fileID: 2100000, guid: bbde3533733da42d8aa1032196f68cc6, type: 2}
+      name: MB_SkyRoad
+    second: {fileID: 2100000, guid: e55087b77204748cf9ef724c204f851e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -129,6 +129,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: MB_Water
     second: {fileID: 2100000, guid: 4565b3c76dc8d46ff8437f32da50036f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowA
+    second: {fileID: 2100000, guid: a3227278cf5de4b708e252055d9a5bec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowB
+    second: {fileID: 2100000, guid: 46dbcbb41399147229c4f7196a757893, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowC
+    second: {fileID: 2100000, guid: 4356ef0805aa547168cb8f3b56309a35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowD
+    second: {fileID: 2100000, guid: 03182d73fb5594578b2266fe99295bd5, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

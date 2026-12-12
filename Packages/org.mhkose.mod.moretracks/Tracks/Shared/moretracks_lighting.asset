@@ -112,7 +112,7 @@ MonoBehaviour:
     sunRotation: {x: 0, y: 0, z: 0}
     sunIntensity: -1
     fillIntensity: -1
-    unbakedObjects: Barriers|Foliage|Mountains|Sea|MoonDome*|PortalFilm*|PortalRing*|GlassTube*|HoloSigns*|Towers*
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Portal*|GlassTube*|HoloSigns*|Towers*|SpaceSky*
     emitters:
     - label: Neon
       objectPattern: Arcade*

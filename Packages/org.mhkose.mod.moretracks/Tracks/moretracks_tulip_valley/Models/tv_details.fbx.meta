@@ -32,8 +32,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TV_Enamel
+    second: {fileID: 2100000, guid: ade4d3990b8e84fb5878445087cb19fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TV_Kerb
     second: {fileID: 2100000, guid: ee44d32246dfa46cd831c23b73ca2875, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TV_LockLamp
+    second: {fileID: 2100000, guid: bc9493b50f14c4b04b25be99a9c1a5ef, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

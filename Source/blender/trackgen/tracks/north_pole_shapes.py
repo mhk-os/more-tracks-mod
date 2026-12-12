@@ -141,7 +141,8 @@ def iceberg(mesh: MeshData, slot: int, base: np.ndarray, radius: float, height: 
     """A chunky iceberg standing on base: a jagged ring of near-vertical cliffs, a sloping shoulder and a flat top,
     faceted. Returns its outline at the waterline (for wall collision)."""
     sides = int(rng.integers(7, 11))
-    angles = np.sort(rng.uniform(0, 2 * np.pi, sides))
+    # One corner per sector keeps the walls in order and the cap over its base even on the smallest floes.
+    angles = (np.arange(sides) + rng.uniform(-0.2, 0.2, sides)) * (2 * np.pi / sides)
     jag = rng.uniform(0.7, 1.15, sides)
     turn = rng.uniform(0, 2 * np.pi)
     levels = ((-1.0, 1.05), (0.0, 1.0), (0.55, rng.uniform(0.85, 0.95)), (0.85, rng.uniform(0.55, 0.7)), (1.0, rng.uniform(0.3, 0.45)))

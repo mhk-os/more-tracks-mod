@@ -4,13 +4,13 @@
 The main loop runs counter-clockwise seen from above, the rock in the south of the map and the town north of it. The
 grid stands on the flagstones of the Agora heading west, open to the market square on both sides, and the road runs
 under the double colonnade of the Stoa of Attalos past the Temple of Hephaestus on its knoll. It turns south into the
-narrow lanes of the Plaka between whitewashed houses and tavernas, and at the south-west foot of the rock drives in
+lanes of the Plaka, dodges kiln carts in the potters' yard and at the south-west foot of the rock drives in
 through the arched facade of the Odeon of Herodes Atticus, across its orchestra (open ground) and out through a
 passage cut through the marble seating. A ladder of hairpins climbs the west face of the Acropolis between limestone
 cliffs to the Propylaea, the gateway onto the summit. The road crosses the plateau between the Erechtheion with its
 Caryatid porch and the Parthenon, past the bronze Athena Promachos, and goes down the north-east slope, jumping the
 excavation trench where the city wall lies broken. It runs through the vineyards on a dirt road (the olive grove route
-takes the lane between the old trees instead), loops round inside the marble horseshoe of the Panathenaic Stadium, and
+takes the lane between the old trees instead), chases boost pads around the Panathenaic Stadium's marble horseshoe and
 comes back west between the giant Corinthian columns of the Temple of Olympian Zeus and under Hadrian's Arch to the
 Agora. The sea with its triremes lies to the south, Lycabettus and Hymettus rise to the north-east and east.
 """
@@ -46,13 +46,15 @@ LAYOUT = (
     # The lanes of the Plaka, south down the west of the town.
     (-485, 305, 3.1, 6.0),
     (-525, 262, 3.2, 6.0),
-    (-545, 205, 3.3, 6.0),
-    (-522, 150, 3.3, 6.0),
-    (-548, 95, 3.3, 6.0),
-    (-575, 40, 3.3, 6.0),
-    (-552, -15, 3.2, 6.0),
-    (-580, -70, 3.2, 6.0),
-    (-600, -130, 3.1, 6.0),
+    (-555, 216, 3.3, 6.0),
+    (-565, 166, 3.3, 7.0),
+    # Level cobbled yard between the workshops. Carts cross from alternate sides.
+    (-565, 120, 3.3, 9.0),
+    (-565, 60, 3.3, 9.0),
+    (-565, 0, 3.3, 9.0),
+    (-565, -60, 3.3, 9.0),
+    (-565, -110, 3.3, 8.0),
+    (-587, -150, 3.1, 6.2),
     (-605, -195, 3.0, 6.2),
     (-598, -250, 3.0, 6.5),
     # Into the Odeon through its facade, across the orchestra and out through the seating.
@@ -235,6 +237,7 @@ class AncientGreece(Track):
         ("Main", STADIUM_ZONE[1], ARCH[0], "zeus"),
         ("Main", ARCH[0], ARCH[1], "arch"),
     )
+    line_widths = {"plaka": 7.0}
     # The excavators' plank ramps over the trench, on timber trestles.
     jumps = (JumpSpec("Main", JUMP_AT, gap=7.5, lip=1.3, ramp=12.0, drop=1.2),)
     deck_zones = ("bridge", "ramp")

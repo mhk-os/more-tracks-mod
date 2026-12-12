@@ -10,15 +10,15 @@ ground. Through the players' tunnel under the south-east stand it comes out onto
 in the middle of the match, and runs round the south straight and the west bend. The pitch route cuts across the grass
 between the players instead, where the giant ball rolls across now and then. Out through the tunnel under the west
 stand, the road passes the giant trophy on its island in the trophy plaza and runs on a green tartan path through the
-training ground between its pitches, round the clubhouse and past the club museum. It follows the boulevard with the
-tram rails in its tree-lined median, crosses the river on the red arch bridge between the quays with the TV tower
-over them, dives under the tram station, winds through the old town's cobbled streets behind its gate and comes back
-to the fan mile along the fan street, under bunting between fan fences and crowds.
+training ground through a pair of goals defended by sliding keepers, round the clubhouse and past the club museum.
+A shuttle shares the boulevard's fast lane. The road crosses the river on the red arch bridge by the TV tower,
+dives under the tram station, dodges a stray ball on the old town's cobbles and comes back
+to the fan mile through alternating team boost gates between fan fences and crowds.
 """
 import numpy as np
 
 from ..track import JumpSpec, RoadSpec, Track, WaterSpec
-from . import stadium_bowl, stadium_city, stadium_movers
+from . import stadium_bowl, stadium_city, stadium_drills, stadium_movers
 from .stadium_plan import (A, CONCOURSE, DECK, FLOOR, GROUND, HARBOUR, R0, RIVER, RIVER_HALF, TRAM_X, WATER_LEVEL, in_club,
                            offset, oval, park)
 
@@ -177,6 +177,7 @@ class Stadium(Track):
         stadium_movers.build(ctx)
         stadium_bowl.build(ctx)
         stadium_city.build(ctx)
+        stadium_drills.build(ctx)
         # The floodlights light the bowl and the lamps light the tunnels and streets. Big meshes of many small parts
         # stay out of the bake, where they would take the roads' lightmap resolution.
         ctx.layout["lighting"] = {

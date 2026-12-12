@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CC_Heartwood
+    second: {fileID: 2100000, guid: ef169634a66f149e4903033559c93206, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CC_JunglePath
     second: {fileID: 2100000, guid: 08924805249944208bc45645e6dc4641, type: 2}
   - first:

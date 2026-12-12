@@ -1,6 +1,6 @@
 # myoo-ignore: comments-in-file-header
 """What moves on the Stadium track: the players and the referee running their loops on the pitch, the goalkeepers in
-their goal mouths, the giant ball rolling across the pitch now and then, the tram on its viaduct and the swaying
+their goal mouths, the giant ball rolling across the pitch now and then, the trams and the swaying
 inflatable mascot on the fan mile. Positions are in the layout's metres, times in seconds on the race clock."""
 import numpy as np
 
@@ -65,7 +65,7 @@ def loop_keys(corners, y: float, speed: float) -> tuple[list, float]:
 def build(ctx) -> None:
     movers = ctx.layout.setdefault("movers", [])
     players(ctx, movers)
-    ball(ctx, movers)
+    ball(ctx)
     tram(ctx, movers)
     mascot(ctx, movers)
 
@@ -102,12 +102,18 @@ def _sphere(name: str, material: str, radius: float, segs: int = 16, rings: int 
     return mesh
 
 
-def ball(ctx, movers: list) -> None:
+def ball(ctx) -> None:
     """The giant ball, rolling across the pitch route from the north touchline to the south-west and back, waiting at
     each end. It flattens a kart it touches, and the computer drivers steer round it."""
-    ctx.models.setdefault("sd_movers", []).append(_sphere("Ball", ctx.world.track.mat("Ball"), BALL_RADIUS))
     a, b = (np.array([x, sd.GROUND + BALL_RADIUS, z]) for x, z in BALL_PATH)
-    wait0, roll0, wait1, roll1 = BALL_TIMES
+    crossing_ball(ctx, "Ball", BALL_RADIUS, a, b, BALL_TIMES)
+
+
+def crossing_ball(ctx, name: str, radius: float, a: np.ndarray, b: np.ndarray, times: tuple, loft: float = 0.0) -> None:
+    """Roll on the pitch or lob over the street. Pause at each end."""
+    ctx.models.setdefault("sd_movers", []).append(_sphere(name, ctx.world.track.mat("Ball"), radius))
+    movers = ctx.layout["movers"]
+    wait0, roll0, wait1, roll1 = times
     keys = []
     spin = np.array([0.0, 0.0, 0.0, 1.0])
     t = 0.0
@@ -123,27 +129,29 @@ def ball(ctx, movers: list) -> None:
         base = spin
         for k in range(1, steps + 1):
             s = k / steps
-            # Easing in and out, the ball turning with the distance it rolls.
-            e = s * s * (3 - 2 * s)
-            q = quat_mul(axis_quat(axis, length * e / BALL_RADIUS), base)
-            keys.append([t + roll * s, *(start + f * e), *q])
+            e = s if loft else s * s * (3 - 2 * s)
+            centre = start + f * e
+            centre[1] += 4 * loft * s * (1 - s)
+            q = quat_mul(axis_quat(axis, length * e / radius), base)
+            keys.append([t + roll * s, *centre, *q])
         spin = keys[-1][4:]
         t += roll
         if start is a:
             t += wait1
     keys = [[round(float(v), 4) for v in k] for k in keys]
-    movers.append({"name": "Ball", "model": "sd_movers", "object": "Ball", "period": t, "keys": keys, "hazard": "Touch",
-                   "aiAvoids": True, "collider": [2 * BALL_RADIUS] * 3})
+    movers.append({"name": name, "model": "sd_movers", "object": name, "period": t, "keys": keys, "hazard": "Touch",
+                   "aiAvoids": True, "collider": [2 * radius] * 3})
 
 
-def _tram_mesh(material: str, roof: str) -> MeshData:
+def _tram_mesh(material: str, roof: str, lamp: str) -> MeshData:
     """A tram of 2 cars along z, standing on the origin, its sides and ends painted from the livery texture."""
-    mesh = MeshData("Tram", [material, roof])
+    mesh = MeshData("Tram", [material, roof, lamp])
     half_w, height, length = 1.6, 3.9, 30.0
     up = np.array([0.0, 1.0, 0.0])
     for z0, z1 in ((-length / 2, -0.4), (0.4, length / 2)):
         c = np.array([0.0, 0.35 + height / 2, (z0 + z1) / 2])
         hz = (z1 - z0) / 2
+        mesh.box(1, (0, 0.18, c[2]), (1.2, 0, 0), up * 0.18, (0, 0, hz - 0.6), uv_scale=2.0)
         for side in (-1.0, 1.0):
             base = c + np.array([side * half_w, 0.0, 0.0])
             corners = (base + np.array([0, -height / 2, -hz]), base + np.array([0, height / 2, -hz]),
@@ -155,6 +163,9 @@ def _tram_mesh(material: str, roof: str) -> MeshData:
             mesh.flat_quad(0, corners, uvs)
         for end in (-1.0, 1.0):
             z = c[2] + end * hz
+            if abs(z) == length / 2:
+                for side in (-1, 1):
+                    mesh.box(2, (side * 1.03, 1.26, z), (0.32, 0, 0), up * 0.21, (0, 0, 0.08))
             corners = (np.array([-half_w, c[1] - height / 2, z]), np.array([-half_w, c[1] + height / 2, z]),
                        np.array([half_w, c[1] + height / 2, z]), np.array([half_w, c[1] - height / 2, z]))
             uvs = ((0, 0.75), (0, 1), (0.25, 1), (0.25, 0.75))
@@ -173,7 +184,7 @@ def tram(ctx, movers: list) -> None:
     """The tram shuttling on the viaduct from the terminus in the north over the station to the south end and back,
     stopping at each, just for the look."""
     m = ctx.world.track.mat
-    ctx.models.setdefault("sd_movers", []).append(_tram_mesh(m("Tram"), m("Steel")))
+    ctx.models.setdefault("sd_movers", []).append(_tram_mesh(m("Tram"), m("Steel"), m("StreetLamp")))
     x = sd.TRAM_X + 2.4
     y = sd.TRAM_DECK + 0.25
     stops = (sd.TRAM_NORTH - 18.0, -399.0, sd.TRAM_SOUTH + 30.0)

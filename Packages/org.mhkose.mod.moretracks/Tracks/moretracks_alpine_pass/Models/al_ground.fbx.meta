@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Planks
+    second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Road
     second: {fileID: 2100000, guid: a2ea3c767e0664593ab5db5a4181e8a7, type: 2}
   - first:
@@ -54,6 +59,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AL_Snow_Blend
     second: {fileID: 2100000, guid: af93a2e26dd194b8b9a9d5452a2912cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Wall
+    second: {fileID: 2100000, guid: bc70003f0f083414d9d245601d1e9b2f, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

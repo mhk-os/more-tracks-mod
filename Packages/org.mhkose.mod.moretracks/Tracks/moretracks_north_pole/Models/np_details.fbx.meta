@@ -17,6 +17,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: NP_BlueLamp
+    second: {fileID: 2100000, guid: 9d8f1aa5b9ffe42a694520269556f224, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_Brass
+    second: {fileID: 2100000, guid: 427cd3898633045d2aeea9da52fd33a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: NP_Brick
     second: {fileID: 2100000, guid: d9297d291ba7d44ec934021e9aa9f758, type: 2}
   - first:
@@ -37,6 +47,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: NP_ChannelArrow
+    second: {fileID: 2100000, guid: cc5cdf544afa6493aabf1afe39c9d5c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: NP_Checker
     second: {fileID: 2100000, guid: fdfe9f3bff36841c195dec0b9787c6a7, type: 2}
   - first:
@@ -49,6 +64,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: NP_Glacier
     second: {fileID: 2100000, guid: c7c1b633abb9d47f2b778f4fb71c3049, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_GoldLamp
+    second: {fileID: 2100000, guid: 985fd8c1d12ae4b7686611dcf5245a7e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -74,6 +94,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: NP_Planks
     second: {fileID: 2100000, guid: c46689e103b034eeca35fb9bb470c606, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_PostRoad_Fade
+    second: {fileID: 2100000, guid: dd3ee453f4a2f4c5a847e7463bde2ec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_PostSign
+    second: {fileID: 2100000, guid: 5006ef32142d6410bae07388fc5f5939, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -104,6 +134,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: NP_Sign
     second: {fileID: 2100000, guid: b130d269dc2fd4a0cacf9e4932c630a3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: NP_SignalRed
+    second: {fileID: 2100000, guid: 6006abbcea7f34cfca9128a57964ea8b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

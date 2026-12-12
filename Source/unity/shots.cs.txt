@@ -6,6 +6,7 @@ var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Sour
 var nodes = new System.Collections.Generic.List<Vector3>();
 foreach (var n in layout["racingLine"]) nodes.Add(new Vector3((float)n["pos"][0], (float)n["pos"][1], (float)n["pos"][2]));
 string Folder = "/tmp/tvshots/" + Track;
+var sky = GameObject.Find("Shared/Environment/Sky").GetComponent<MHK.Race.WorldSkyDome>();
 System.IO.Directory.CreateDirectory(Folder);
 System.Action<Vector3, Vector3, string, float, int, int> shot = (eye, target, file, fov, w, h) =>
 {
@@ -22,7 +23,9 @@ System.Action<Vector3, Vector3, string, float, int, int> shot = (eye, target, fi
     var rt = new RenderTexture(w, h, 24);
     rt.antiAliasing = 4;
     cam.targetTexture = rt;
+    sky.SetView(eye);
     cam.Render();
+    sky.SetView(Vector3.positiveInfinity);
     var previous = RenderTexture.active;
     RenderTexture.active = rt;
     var tex = new Texture2D(w, h, TextureFormat.RGB24, false);

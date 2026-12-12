@@ -15,6 +15,7 @@ def place_all(ctx, mill_axis_yaw: float, ditch_lines: list) -> None:
     start_area(ctx)
     village(ctx)
     canal(ctx)
+    _flower_stalls(ctx)
     barn_farm(ctx)
     valley(ctx)
     corners(ctx)
@@ -69,7 +70,7 @@ def village(ctx) -> None:
             prop = ("house_a", "house_b")[n % 2]
             n += 1
             scale = p.r(0.9, 1.05)
-            depth = p.sizes[prop][2] * scale
+            depth = p.sizes[prop][2] * scale * p.g
             q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + 2.4 + depth / 2)
             if p.rng.random() < 0.14:
                 p.place("bush", "Village", q[0], q[2], p.r(0, 360), p.r(1.2, 1.6), 0.3)
@@ -102,9 +103,9 @@ def canal(ctx) -> None:
     """Houses along the canal's south bank, boats on it, a drawbridge further west and lamps on the quay."""
     p, water = ctx.props, ctx.world.waters[0]
     c, w = water.spline, water.spec
-    for x in np.arange(-40.0, 120.0, 11.5):
+    for x in np.arange(-350.0, -215.0, 11.5):
         prop = ("house_a", "house_b")[int(p.rng.integers(2))]
-        depth = p.sizes[prop][2]
+        depth = p.sizes[prop][2] * p.g
         d = c.nearest(np.array([[x, -320.0]]))[0][0]
         q = c.point(d) + c.right(d) * (w.half + w.bank + 1.5 + depth / 2)
         t = c.point(d) - q
@@ -120,10 +121,25 @@ def canal(ctx) -> None:
     item = p.place("drawbridge", "Canal", q[0], q[2], along_x(c.right(d)), 2.3, force=True)
     if item:
         item["pos"][1] = w.level - 0.3
-    for x in np.arange(-36.0, 120.0, 23.0):
+    for x in np.arange(-346.0, -215.0, 23.0):
         d = c.nearest(np.array([[x, -320.0]]))[0][0]
         q = c.point(d) + c.right(d) * (w.half + 1.6)
         p.place("street_lamp", "Canal", q[0], q[2], 0.0, 1.0, 0.2, water_ok=True)
+
+
+def _flower_stalls(ctx) -> None:
+    """Striped awnings set back from the pennant poles, with the wooden clogs at the ends of the market."""
+    p, road = ctx.props, ctx.world.main
+    s = road.spline
+    for x, z in ((246, 24), (-108, 30)):
+        d = s.nearest(np.array([x, z]))[0][0]
+        for side in (-1, 1):
+            for delta in (-24, -15, -7, 7, 15, 24):
+                name = "clog" if abs(delta) == 24 else "flower_stall"
+                k = d + delta
+                offset = 6.5 if name == "clog" else 4
+                q = s.point(k) + s.right(k) * side * (float(road.barrier_at(k)) + offset)
+                p.place(name, "Bulb Market", q[0], q[2], p.face_road(q[0], q[2]), 1.15, 0.1)
 
 
 def barn_farm(ctx) -> None:
@@ -133,10 +149,10 @@ def barn_farm(ctx) -> None:
     s = sc.spline
     mid = s.length * 0.5
     c, r = s.point(mid), s.right(mid)
-    q = c - r * (float(sc.barrier_at(mid)) + 14.0)
+    q = c + r * (float(sc.barrier_at(mid)) + 15.0)
     p.place("farmhouse", "Farm", q[0], q[2], p.face_road(q[0], q[2]), 1.1, 1.0)
     for k in range(3):
-        q = c + r * (float(sc.barrier_at(mid)) + 3.0) + s.tangent(mid) * (k * 1.6 - 1.6)
+        q = c + r * (float(sc.barrier_at(mid)) + 5.2) + s.tangent(mid) * (k * 2.4 - 24)
         p.place("milk_cans", "Farm", q[0], q[2], p.r(0, 360), 1.0, 0.2)
     p.along_road(sc, "haybale", "Farm", 9.0, 1.6, (0.9, 1.1), 0.3, start=6.0, end=s.length * 0.3, face=False)
     d = s.length * 0.75
@@ -173,7 +189,10 @@ def valley(ctx) -> None:
     def roadside(x: float, z: float) -> bool:
         return pasture(x, z) and world.clearance(np.array([[x, z]]))[0] < 30.0
 
-    p.scatter("cow", "Cows", 70, VALLEY, (0.95, 1.1), 1.5, roadside)
+    dairy = world.road("Dairy")
+    p.along_road(dairy, "milk_cans", "Dairy", 44, 1.5, (1.0, 1.2), .2, start=80, end=dairy.spline.length - 80)
+    p.along_road(dairy, "haybale", "Dairy", 21, 2.0, (.95, 1.3), .2, start=91, end=dairy.spline.length - 80)
+    p.scatter("cow", "Cows", 55, VALLEY, (0.95, 1.1), 1.5, roadside)
     p.scatter("cow", "Cows", 40, VALLEY, (0.95, 1.1), 1.5, pasture)
     p.scatter("sheep", "Sheep", 60, VALLEY, (0.9, 1.1), 1.0, slope)
     for _ in range(14):
@@ -234,7 +253,7 @@ def trees(ctx, ditch_lines: list) -> None:
 
     (x0, z0), (wd, ht) = world.track.terrain_min, world.track.terrain_size
     area = (x0 + 40, z0 + 40, x0 + wd - 40, z0 + ht - 40)
-    p.scatter("tree_round", "Trees", 160, area, (0.8, 1.3), 6.0, low)
+    p.scatter("tree_round", "Trees", 135, area, (0.8, 1.3), 6.0, low)
     p.scatter("bush", "Bushes", 120, area, (0.8, 1.5), 1.5, lambda x, z: world.clearance(np.array([[x, z]]))[0] < 14)
 
 

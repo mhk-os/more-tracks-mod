@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: NP_PostRoad
+    second: {fileID: 2100000, guid: c69e56863bbf74b24a2bf513c23eb4f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: NP_Rock
     second: {fileID: 2100000, guid: 4f7582bbdb8be4c1ea63e935b3fc4ea9, type: 2}
   - first:

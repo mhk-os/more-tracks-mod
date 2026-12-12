@@ -1,14 +1,14 @@
 # myoo-ignore: comments-in-file-header
-"""Dusty Gulch: a dirt-road circuit through the Wild West, half of it on the railroad, with two trains running round.
+"""Dusty Gulch: a Wild West circuit with 2 steam trains on the railway and an ore skip on the mine siding.
 
 The main loop runs clockwise seen from above. The grid stands on the main street of the frontier town in the
-south-west, heading north, with the railway down the middle of the street. The road leaves town into a slot canyon
+south-west, heading north past the depot with the railway down the middle of the street. It enters a slot canyon
 under a natural arch, climbs a switchback onto the high mesa and jumps the crack in it. Down from the mesa it joins the
 railroad on the ledge under the northern rim and drives on the line, the trains coming the other way, with sand
 shoulders to dodge onto. It follows the line round the north-east corner and down the east side (the hoodoo trail
-beside it winds between the rock towers instead), leaves it for a loop through the middle of the valley over the creek
-twice, bores through the butte in the old mine and takes the railroad again west over the dunes (the dune trail runs
-beside it) back into town.
+beside it winds between the rock towers instead). Back on dirt it weaves between cattle pens, crosses the creek twice
+and runs across the mine siding. It bores through the butte in the old mine and takes the railroad again west over
+the dunes (the dune trail runs beside it) back into town.
 """
 import numpy as np
 
@@ -42,10 +42,10 @@ LAYOUT = (
     (320, 268, LEDGE, TRACK_HALF), (390, 262, LEDGE - 0.2, TRACK_HALF), (452, 246, 7.5, TRACK_HALF),
     (500, 206, 6.5, TRACK_HALF), (522, 150, 5.0, TRACK_HALF), (526, 84, 3.5, TRACK_HALF), (516, 16, 2.5, TRACK_HALF),
     (494, -48, 1.8, TRACK_HALF),
-    # Off the line west through the middle of the valley over the creek, round the hairpin and back east.
-    (462, -92, 1.5, 6.5), (400, -110, 1.4, 6.5), (330, -100, 1.3, 6.5), (260, -112, 1.2, 6.5), (196, -104, 1.1, 6.5),
-    (130, -118, 1.0, 6.5), (84, -150, 1.0, 6.5), (96, -196, 1.0, 6.5), (150, -214, 1.0, 7.0), (220, -206, 1.0, 7.0),
-    (290, -218, 1.0, 7.0), (356, -216, 1.2, 6.8),
+    # West between the pens, then round the creek bend. Leave a level straight across the mine tramway.
+    (462, -92, 1.5, 6.5), (389, -111, 1.3, 6.5), (326, -90, 1.2, 4.7), (253, -124, 1.1, 4.7), (193, -102, 1.0, 6.5),
+    (130, -118, 1.0, 6.5), (92, -150, 1.0, 6.5), (104, -196, 1.0, 6.5), (150, -214, 1.0, 7.0), (220, -214, 1.0, 7.0),
+    (290, -214, 1.0, 7.0), (356, -214, 1.0, 6.8),
     # Through the butte in the old mine.
     (404, -244, 1.5, 6.0), (428, -290, 1.5, 5.5), (440, -360, 1.5, 5.5), (430, -404, 1.3, 6.0),
     # On the railroad again west over the dunes, and round the corner into town.
@@ -57,7 +57,7 @@ MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
 # The trails beside the railroad, the hoodoo trail down the east side and the dune trail in the south.
 HOODOO_TRAIL = [(390, 7.8, 262), (420, 6.0, 226), (444, 4.0, 178), (428, 2.6, 130), (452, 1.9, 86), (428, 1.6, 42),
-                (450, 1.5, -2), (472, 1.6, -40), (480, 1.6, -70)]
+                (461, 1.5, -1), (481, 1.7, -25), (487, 1.7, -42), (490, 1.7, -56)]
 DUNE_TRAIL = [(300, 1.0, -426), (250, 1.2, -392), (180, 1.3, -378), (100, 1.3, -392), (20, 1.3, -376), (-60, 1.3, -392),
               (-140, 1.2, -378), (-210, 1.1, -404), (-260, 1.0, -452)]
 RAILROADS = (((110.0, 266.0), (494.0, -48.0)), ((380.0, -436.0), (-260.0, -452.0)))
@@ -177,6 +177,8 @@ class DustyGulch(Track):
     finish_at = (-380.0, -410.0)
     zones = (("Main", (-380.0, -452.0), (-372.0, -300.0), "town"),
              ("Main", (-352.0, -262.0), (-306.0, -46.0), "slot"),
+             ("Main", (389, -111), (193, -102), "ranch"),
+             ("Main", (264, -214), (276, -214), "crossing"),
              ("Main", (428.0, -288.0), (438.0, -356.0), "mine"),
              *(("Main", a, b, "railroad") for a, b in RAILROADS))
     covers = (CoverSpec("Main", (428, -288), (438, -356), "mine", height=4.4, material="Canyon"),
@@ -187,7 +189,7 @@ class DustyGulch(Track):
     rail_surfaces = ("Railroad",)
     surfaces = {"trail": "Trail", "town": "Trail", "slot": "Trail", "hoodoos": "Trail", "dunetrail": "Trail",
                 "railroad": "Railroad", "mine": "MineFloor", "bridge": "Planks", "bridge_deck": "Planks",
-                "bridge_walk": "Planks"}
+                "bridge_walk": "Planks", "ranch": "MineFloor", "crossing": "Planks"}
     surface_tiles = {"Planks": 3.0, "MineFloor": 5.0}
     surface_across = {"Trail": 16.0, "Railroad": 2.4}
     surface_physics = {"Trail": "Dirt", "Railroad": "Dirt", "MineFloor": "Dirt"}
@@ -195,14 +197,15 @@ class DustyGulch(Track):
     # The railroad's shoulders are slow sand, still road to the computer drivers, whose racing line spans them so they
     # can swerve out of a train's way.
     runoff_zone_physics = {"railroad": "Shoulder"}
-    line_widths = {"railroad": 2 * (TRACK_HALF + 7.0) - 1.0}
+    line_widths = {"railroad": 2 * (TRACK_HALF + 7.0) - 1.0, "hoodoos": 8.0}
     dust_colours = {"Dirt": (0.74, 0.46, 0.3, 1.0), "DeepSand": (0.86, 0.56, 0.36, 1.0), "Shoulder": (0.86, 0.56, 0.36, 1.0)}
     fade_surfaces = ("Trail",)
     soft_edges = ("Trail",)
     barrier_styles = {"trail": "woodrail", "town": "fence", "slot": "rockwall", "railroad": "woodrail",
-                      "hoodoos": "woodrail", "dunetrail": "rope", "mine": "none", "bridge": "rope", "country": "woodrail"}
-    # Wide sand shoulders beside the railroad's bed, where the karts get out of the trains' way.
-    runoff_zones = {"bridge": 0.9, "town": 2.5, "slot": 1.0, "mine": 0.6, "railroad": 7.0}
+                      "hoodoos": "woodrail", "dunetrail": "rope", "mine": "none", "bridge": "rope", "country": "woodrail",
+                      "ranch": "fence", "crossing": "none"}
+    # Keep a train's width of planking free on each side of the trestle. The jump only needs narrow lips.
+    runoff_zones = {"bridge": 5.0, "ramp": 0.9, "town": 2.5, "slot": 1.0, "mine": 0.6, "railroad": 7.0, "ranch": 1.2}
     curb_zones = ()
     shoulder_zones = ()
     tinted_surfaces = ("Trail", "MineFloor")

@@ -6,13 +6,13 @@ heading east. The road skirts the frozen lake (the lake itself is open to drive 
 south-eastern face in a ladder of hairpins. Under an avalanche gallery it reaches the glacier and goes into the
 mountain, through an ice cave of chambers and narrows. It shoots out of the cave's western mouth over a jump onto a
 steep ski run, weaves down between the pines standing on the run and jumps off its foot onto the forest road below,
-which winds down through the pine forest back to the village.
+which runs down the mill's log chute and under its cargo lift back to the village.
 """
 import numpy as np
 
 from ..meshdata import MeshData
 from ..spline import Spline
-from ..track import CoverSpec, JumpSpec, RoadSpec, Track, road_field, side_uv, smooth
+from ..track import CoverSpec, JumpSpec, RoadSpec, Track, WaterSpec, road_field, side_uv, smooth
 
 # Main loop as (x, z, road height, half width), counter-clockwise from the west end of the village street.
 LAYOUT = (
@@ -25,8 +25,9 @@ LAYOUT = (
     (270, -304, 7.0, 7.0), (200, -284, 10.0, 7.0), (130, -264, 13.0, 7.0),
     (98, -256, 14.5, 7.5), (84, -236, 15.5, 7.5), (98, -216, 16.5, 7.5),
     (140, -212, 18.5, 7.0), (210, -206, 22.0, 7.0), (260, -196, 25.0, 7.0),
-    (286, -188, 26.5, 7.5), (296, -166, 27.5, 7.5), (282, -146, 28.5, 7.5),
-    (230, -144, 30.5, 7.0), (170, -136, 33.5, 7.0), (120, -124, 36.0, 7.0),
+    (335, -214, 26.0, 7.5), (391, -194, 27.0, 7.5), (409, -150, 28.0, 7.5),
+    (383, -111, 29.5, 7.5), (316, -112, 31.0, 7.5), (230, -144, 32.5, 7.0),
+    (170, -136, 34.0, 7.0), (120, -124, 36.0, 7.0),
     (98, -116, 37.5, 7.5), (84, -94, 38.5, 7.5), (100, -74, 39.5, 7.5),
     (150, -74, 41.5, 7.0), (210, -68, 44.5, 7.0), (260, -56, 47.0, 7.0),
     (286, -48, 48.5, 7.5), (296, -26, 49.5, 7.5), (282, -6, 50.5, 7.5),
@@ -34,13 +35,14 @@ LAYOUT = (
     # Under the avalanche gallery up to the glacier.
     (150, 92, 62.0, 7.0), (156, 140, 66.0, 7.0), (150, 184, 68.0, 7.0),
     # The ice cave, west through the mountain.
-    (122, 216, 68.5, 7.0), (76, 236, 69.0, 7.0), (24, 216, 69.0, 7.0), (-24, 238, 68.5, 7.0), (-74, 216, 68.0, 7.0),
+    (122, 216, 68.5, 7.0), (76, 236, 69.0, 7.0), (24, 226, 69.0, 8.0), (-24, 200, 68.5, 9.0), (-74, 206, 68.0, 8.0),
     (-122, 236, 67.0, 7.0), (-164, 216, 66.0, 7.0), (-200, 222, 64.5, 7.0),
     # Out over the jump and down the ski run between the pines, in wide bends.
     (-246, 206, 59.0, 11.0), (-292, 198, 55.0, 11.0), (-330, 174, 51.0, 11.0), (-344, 136, 47.0, 11.0),
     (-324, 100, 43.0, 11.0), (-300, 66, 39.0, 11.0), (-312, 30, 35.0, 11.0), (-344, 6, 31.0, 10.0),
     # Off the foot of the run onto the forest road, and down through the forest to the village.
-    (-372, -26, 24.0, 7.0), (-372, -70, 22.5, 7.0), (-320, -100, 21.5, 7.0), (-250, -120, 20.5, 7.0), (-226, -170, 18.5, 7.0),
+    (-374, -29, 24.5, 10.0), (-389, -58, 23.0, 10.0), (-382, -83, 22.4, 9.0), (-351, -99, 22.0, 8.0),
+    (-320, -100, 21.5, 7.0), (-250, -120, 20.5, 7.0), (-226, -170, 18.5, 7.0),
     (-306, -202, 15.5, 7.0), (-388, -232, 11.5, 7.0), (-450, -290, 7.5, 7.0), (-440, -350, 5.0, 7.0), (-452, -398, 2.8, 7.0),
     (-432, -428, 2.0, 7.5),
 )
@@ -94,20 +96,25 @@ class AlpinePass(Track):
              RoadSpec("Shortcut", SHORTCUT, 5.0, 0.0, zone="ice", route="Route 1 (frozen lake)"))
     finish_at = (-300.0, -431.0)
     zones = (("Main", (-400.0, -430.0), (-190.0, -424.0), "village"),
+             ("Main", (260, -196), (230, -144), "lift"),
              ("Main", (150.0, 92.0), CAVE_START, "snow"),
              ("Main", CAVE_START, CAVE_END, "cave"),
              ("Main", CAVE_END, SKI[0], "snow"),
              ("Main", SKI[0], SKI[1], "ski"),
-             ("Main", SKI[1], (-452.0, -398.0), "forest"))
+             ("Main", SKI[1], (-320, -100), "forest"),
+             ("Main", (-320, -100), (-450, -290), "mill"),
+             ("Main", (-450, -290), (-452, -398), "forest"))
     covers = (CoverSpec("Main", (151.0, 96.0), (156.0, 150.0), "gallery", side=-1.0, height=5.2),
               CoverSpec("Main", CAVE_START, CAVE_END, "icecave", height=5.6))
-    # Off the cave's mouth onto the ski run, and off the foot of the run onto the forest road, each landing flat on
-    # the lower road with the ground sloping down under the gap.
-    jumps = (JumpSpec("Main", (-216.0, 216.0), gap=7.0, lip=1.0, ramp=9.0, drop=None, fall=6.0, lip_far=0.0),
-             JumpSpec("Main", (-358.0, -9.0), gap=8.0, lip=1.2, ramp=10.0, drop=None, fall=6.0, lip_far=0.0))
-    deck_zones = ("bridge",)
+    # Both landings are flat on the lower road. These drops rule out a reverse course.
+    jumps = (JumpSpec("Main", (-216.0, 216.0), gap=7.0, lip=1.0, ramp=9.0, drop=54.0, fall=6.0, lip_far=0.0),
+             JumpSpec("Main", (-358.0, -9.0), gap=8.0, lip=1.0, ramp=10.0, drop=18.0, fall=3.0, lip_far=0.0))
+    # Cut through the packed snow under both ledges. The reset planes sit below the landings but above the rock.
+    waters = (WaterSpec("GlacierRift", [(-229, 0, 245), (-216, 0, 216), (-203, 0, 187)], 8.5, 6, 46, 54, material=""),
+              WaterSpec("RunRift", [(-381, 0, 12), (-358, 0, -9), (-335, 0, -30)], 9, 6, 10, 18, material=""))
+    deck_zones = ("bridge", "ramp")
     surfaces = {"country": "Road", "village": "Cobble", "snow": "SnowRoad", "cave": "SnowRoad", "ski": "SnowRoad",
-                "forest": "Road", "ice": "Ice", "bridge": "Road", "ramp": "SnowRoad", "bridge_deck": "Planks"}
+                "lift": "SnowRoad", "mill": "Planks", "forest": "Road", "ice": "Ice", "bridge": "Road", "ramp": "SnowRoad", "bridge_deck": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Ice": 9.0, "Planks": 3.0}
     surface_across = {"Road": 14.0, "SnowRoad": 16.0}
     surface_physics = {"SnowRoad": "Snow", "Ice": "Ice"}
@@ -116,7 +123,7 @@ class AlpinePass(Track):
     fade_surfaces = ("SnowRoad", "Cobble", "Road")
     soft_edges = ("SnowRoad",)
     barrier_styles = {"country": "rail", "village": "fence", "snow": "snowbank", "cave": "none", "ski": "woodrail",
-                      "forest": "woodrail", "bridge": "rail", "ramp": "snowbank"}
+                      "forest": "woodrail", "bridge": "rail", "ramp": "snowbank", "lift": "snowbank", "mill": "woodrail"}
     runoff_zones = {"bridge": 0.9, "village": 2.5, "snow": 3.0, "cave": 1.0, "ski": 1.2, "ice": 0.0}
     # The frozen lake is open to drive across, with the ground beyond its shores resetting the karts.
     open_zones = {"ice": 62.0}
@@ -192,10 +199,109 @@ class AlpinePass(Track):
     def decorate(self, ctx) -> None:
         ctx.shade.update({"al_chalet": 0.42, "al_chapel": 0.42, "al_hut": 0.33, "al_pine": 0.3, "al_boulder": 0.2})
         ski_run(ctx)
+        cableway(ctx)
+        log_run(ctx)
         village(ctx)
         slopes(ctx)
         forest(ctx)
         ski_gates(ctx)
+
+
+UP = np.array([0., 1., 0.])
+EAST = np.array([1., 0., 0.])
+NORTH = np.array([0., 0., 1.])
+
+
+def cableway(ctx) -> None:
+    """Six timber gondolas pass the uphill racers twice, on both traverses of the snowy spur."""
+    t, terrain = ctx.world.track, ctx.terrain
+    station = MeshData("LiftStations", [t.mat(m) for m in ("Wood", "Snow", "Rope", "Banner")])
+    car = MeshData("CableCar", [t.mat(m) for m in ("Wood", "CaveIce", "Banner", "Snow")])
+    for i, (y, h, width) in enumerate(((-5.3, 1.4, 3.2), (-2.9, 1.0, 3.1), (-6.2, 0.38, 3.3), (-1.6, 0.3, 3.5))):
+        car.box(i, UP * y, EAST * width, UP * h, NORTH * width, uv_scale=5)
+    for x in (-2.9, 2.9):
+        for z in (-2.9, 2.9):
+            car.box(0, EAST * x + NORTH * z - UP * 3, EAST * 0.22, UP * 1.3, NORTH * 0.22)
+    car.box(0, -UP * 0.65, EAST * 0.2, UP * 0.7, NORTH * 0.65)
+    ctx.models["al_lift"] = [car]
+    path = []
+    for x, direction in ((328, 1), (344, -1)):
+        cable = [np.array([x, 47.0 + 26 * u - 5 * np.sin(np.pi * u), -278 + 285 * u]) for u in np.linspace(0, 1, 21)]
+        for a, b in zip(cable, cable[1:]):
+            station.beam(2, a, b, 0.5, -0.2, 0.45, 2.0)
+        path.extend(cable[::direction])
+        for end in (cable[0], cable[-1]):
+            q = end - EAST * direction * 6.5
+            y = float(terrain.surface(q[[0, 2]][None])[0]) - 1
+            station.box(0, q - UP * (q[1] - y) / 2, EAST * 1.6, UP * (q[1] - y) / 2, NORTH * 2.6, uv_scale=4)
+            ctx.props.occupied.append((q[0], q[2], 12.0))
+    for a, b in ((path[20], path[21]), (path[-1], path[0])):
+        mid = (a + b) / 2
+        station.box(3, mid + UP, EAST * 17, UP * 1.8, NORTH * 6, uv_scale=8)
+        station.box(1, mid + UP * 3, EAST * 18, UP * 0.6, NORTH * 7, uv_scale=6)
+    for k in range(6):
+        pts = path[7*k:] + path[:7*k]
+        keys = [[i * 1.2, *map(float, q), 0, 0, 0, 1] for i, q in enumerate(pts)]
+        ctx.layout.setdefault("movers", []).append({"name": f"Gondola{k}", "model": "al_lift", "object": "CableCar",
+                                                   "period": len(keys) * 1.2, "keys": keys, "hazard": None})
+    ctx.details.append(station)
+
+
+def log_run(ctx) -> None:
+    """Timber loads cross overhead. The middle crane lowers its load into the right lane on each return."""
+    t, road = ctx.world.track, ctx.world.main
+    s = road.spline
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "mill")
+    mesh = MeshData("TimberSlide", [t.mat("Wood"), t.mat("Planks"), t.mat("Banner")])
+    for side in (-1, 1):
+        last = None
+        for d in np.linspace(a, b, 85):
+            q = s.point(d) + s.right(d) * side * (road.barrier_at(d) + 1.2)
+            if last is not None:
+                mesh.beam(1, last, q, 1.7, -1.5, 4.2, 4, ends=False)
+                mesh.beam(0, last, q, 2.0, 2.7, 0.6, 3, ends=False)
+            last = q
+    load = MeshData("TimberLoad", [t.mat("Wood"), t.mat("Rope")])
+    for x, y in ((-1.6, -3.2), (1.6, -3.2), (0, -0.4)):
+        for angle in np.linspace(0, np.pi, 4, endpoint=False):
+            radial = EAST * np.cos(angle) + UP * np.sin(angle)
+            load.box(0, EAST * x + UP * y, radial * 1.46, np.cross(NORTH, radial) * 0.56, NORTH * 8, uv_scale=5)
+    for z in (-5, 5):
+        load.box(1, NORTH * z + UP * 1.6, EAST * 0.25, UP * 4.6, NORTH * 0.25)
+    sling = MeshData("SlidingSling", [t.mat("Rope"), t.mat("Wood")])
+    for z in (-5, 5):
+        sling.box(0, NORTH * z + UP * 11.8, EAST * 0.21, UP * 5.9, NORTH * 0.21)
+    sling.box(1, UP * 17.7, EAST * 0.65, UP * 0.65, NORTH * 5.5, uv_scale=3)
+    ctx.models["al_logs"] = [load, sling]
+    for j, fraction in enumerate((0.16, 0.62, 0.9)):
+        d = a + (b - a) * fraction
+        c, r, f = s.point(d), s.right(d), s.tangent(d)
+        top = c + UP * 22
+        for sign in (-1, 1):
+            foot = c + sign * r * 24
+            y = float(ctx.terrain.surface(foot[[0, 2]][None])[0]) - 1
+            mesh.box(0, foot + UP * ((top[1]+y)/2 - c[1]), r * 1.6, UP * (top[1]-y)/2, f * 2, uv_scale=5)
+            ctx.props.occupied.append((foot[0], foot[2], 7))
+        mesh.box(2, top, r * 27, UP * 1.6, f * 2.2, uv_scale=7)
+        if j == 1:
+            for sign in (-1, 1):
+                mesh.box(0, top + r * sign * 24 + UP * 6, r * 1.2, UP * 7, f * 1.2, uv_scale=5)
+            mesh.box(0, top + UP * 13, r * 25.2, UP * 1.3, f * 6, uv_scale=6)
+        yaw = np.arctan2(f[0], f[2]) / 2
+        keys = []
+        for i in range(24):
+            phase = np.cos(i * np.pi / 12 + j)
+            offset = 11 * phase - 3 if j == 1 else 15 * phase
+            lower = 11 * smooth(np.clip((phase - 0.6) / 0.35, 0, 1)) if j == 1 else 0
+            q = top + r * offset - UP * (6.2 + lower)
+            keys.append([i / 2, *map(float, q), 0, float(np.sin(yaw)), 0, float(np.cos(yaw))])
+        mover = {"name": f"Crane{j}", "model": "al_logs", "object": "TimberLoad", "period": 12., "keys": keys}
+        if j == 1:
+            mover.update(hazard="Stomp", aiAvoids=True, collider=[5.7, 10.4, 15.8], sound="al_winch.ogg", soundRange=[5, 54])
+            ctx.layout.setdefault("movers", []).append({"model": "al_logs", "object": "SlidingSling", "name": "WinchCable",
+                                                       "period": 12., "keys": keys, "hazard": None})
+        ctx.layout.setdefault("movers", []).append(mover)
+    ctx.details.append(mesh)
 
 
 def village(ctx) -> None:

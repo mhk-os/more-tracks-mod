@@ -50,6 +50,8 @@ def place_all(ctx, sites: Sites) -> None:
     lanterns = MeshData("Lanterns", [])
     fires: list = []
     agora(ctx, sites, lanterns, fires)
+    ctx.layout["movers"] = triremes(sites.sea_level)
+    pottery(ctx)
     plaka(ctx, lanterns)
     odeon(ctx, sites, walls, fires)
     acropolis(ctx, sites, fires)
@@ -65,7 +67,6 @@ def place_all(ctx, sites: Sites) -> None:
     ctx.layout["campfires"] = fires
     # 10 braziers with smoke over each came to some 900 particles, almost twice the Low preset's budget for a frame.
     ctx.layout["campfireSmoke"] = False
-    ctx.layout["movers"] = triremes(sites.sea_level)
     ctx.layout["lighting"] = {
         "minimum": 0.14,
         "sunShadowStrength": 0.6,
@@ -179,6 +180,30 @@ def agora(ctx, sites: Sites, lanterns: MeshData, fires: list) -> None:
         4.0 * g,
         lambda x, z: world.clearance(np.array([[x, z]]))[0] > 30.0 * g,
     )
+
+
+def pottery(ctx) -> None:
+    """Three kiln carts slide across the yard on flush tracks, leaving the opposite lane clear."""
+    yard = slots(ctx, "PottersYard")
+    cart = MeshData("KilnCart", [])
+    bld.kiln_cart(bld.Slots(cart, ctx.world.track.mat))
+    ctx.models["ag_movers"] = [cart]
+    for i, z in enumerate((84, 6, -72)):
+        side = 1 if i % 2 == 0 else -1
+        foot = (-565 + side * 24, 3.3, z)
+        bld.kiln(yard, bld.Basis(foot, (-side, 0, 0)))
+        ctx.props.occupied.append((foot[0], z, 7.5))
+        for dz in (-1.6, 1.6):
+            yard.mesh.box(yard.get("Glaze"), (-565 + side * 7.8, 3.31, z + dz),
+                          (8.8, 0, 0), (0, 0.02, 0), (0, 0, 0.14))
+        # Fixed orientation on the return stroke. Keep the centre line free for traffic in either direction.
+        keys = [[t, -565 + side * offset, 3.33, z, 0, 0, 0, 1]
+                for t, offset in ((0, 4), (0.8, 4), (2.8, 12), (3.8, 12), (5.8, 4))]
+        ctx.layout["movers"].append({
+            "name": f"KilnCart{i + 1}", "model": "ag_movers", "object": cart.name,
+            "period": 5.8, "keys": keys, "hazard": "Solid", "collider": [5.4, 6.6, 4.6],
+            "sound": "ag_cart.ogg", "soundVolume": 0.6, "soundRange": [3, 28],
+        })
 
 
 def plaka(ctx, lanterns: MeshData) -> None:
@@ -386,6 +411,15 @@ def stadium(ctx, sites: Sites, fires: list) -> None:
     sl = slots(ctx, "Stadium")
     ground = 4.0
     bld.stadium(sl, ctx.terrain, sites.stadium, sx, 452.0, ground)
+    # The quickest line switches lanes on each straight. Diamonds read the same in reverse.
+    pads = []
+    for side in (-1, 1):
+        for z, lane in ((495, 1), (569, -1)):
+            x = sx + side * (26 + lane * 5)
+            bld.prize_pad(sl, bld.Basis((x, ground, z), (0, 0, 1)), side * lane)
+            pads.append({"kind": "Boost", "centre": [x, ground + 1, z], "size": [8, 4, 13],
+                         "yaw": 180 if side < 0 else 0})
+    ctx.layout["zones"] = pads
     spine = bld.Basis((sx, 0.0, 522.0), (0.0, 0.0, 1.0))
     bld.spina(sl, spine, 120.0, ground)
     for z, prop, yaw in ((480.0, "ag_chariot", 0.0), (540.0, "ag_statue", 90.0), (565.0, "ag_chariot", 180.0)):

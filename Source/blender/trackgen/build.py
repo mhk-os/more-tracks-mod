@@ -283,6 +283,11 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
             m["collider"] = pts(m["collider"])
     for z in layout.get("zones", []):
         z["centre"], z["size"] = pts(z["centre"]), pts(z["size"])
+        if "exit" in z:
+            z["exit"] = pts(z["exit"])
+    if "skyRegion" in layout:
+        region = layout["skyRegion"]
+        region["centre"], region["size"] = pts(region["centre"]), pts(region["size"])
     for item in layout.get("sounds", []) + layout.get("fx", []):
         item["pos"] = pts(item["pos"])
     layout["scale"] = s

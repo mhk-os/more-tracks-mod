@@ -910,6 +910,58 @@ def _wall(walls: MeshData, a, b, height: float) -> None:
     walls.flat_quad(0, (b, b + up, a + up, a), ((0, 0),) * 4)
 
 
+def kiln(s: Slots, b: Basis) -> None:
+    """Domed brick kiln with an open, firelit mouth facing the cart tracks."""
+    clay, black = s.get("Clay"), s.get("Glaze")
+    prism(s.mesh, clay, b.o, 6.6, 6.6, -4, 6, 16, 5)
+    prism(s.mesh, black, b.o, 6.8, 6.8, 6, 6.6, 16)
+    prism(s.mesh, clay, b.o, 6.8, 5.3, 6.6, 9.8, 16, 5)
+    prism(s.mesh, clay, b.o, 5.3, 2.2, 9.8, 11.2, 16, 4)
+    prism(s.mesh, black, b.o, 2.2, 1.8, 11.2, 14.8)
+    prism(s.mesh, clay, b.o, 2.3, 2.3, 14.8, 15.6, cap=True)
+    for slot, depth, width, height in ((black, 7, 3.4, 5.6), (s.get("Lantern"), 7.1, 2.7, 4.7)):
+        cuboid(s.mesh, {"side": slot, "top": slot}, b, 5.4, depth, -width, width, -1, height)
+    for offset in (-2, -1, 0, 1, 2):
+        s.mesh.box(black, b.at(7.2, offset, 2.3), b.f * 0.12, b.r * 0.12, UP * 2.5)
+
+
+def kiln_cart(s: Slots) -> None:
+    """A two-handled black-figure jar on a four-wheel timber trolley."""
+    clay, black, gold = s.get("Clay"), s.get("Glaze"), s.get("Gold")
+    s.mesh.box(s.door, (0, 1.15, 0), (2.8, 0, 0), (0, 0.34, 0), (0, 0, 2.3))
+    for sign in (-1, 1):
+        for x in (-1.9, 1.9):
+            _side_prism(s.mesh, black, (x, 0.65, sign * 1.6), (0, 0, 1), 0.65, 0.28, 8)
+        s.mesh.box(gold, (0, 1.16, sign * 2.31), (2.7, 0, 0), (0, 0.12, 0), (0, 0, 0.03))
+        s.mesh.box(black, (sign * 2.1, 5, 0), (0.19, 0, 0), (0, 0.95, 0), (0, 0, 0.23))
+        s.mesh.box(black, (sign * 1.5, 5.85, 0), (0.7, 0, 0), (0, 0.18, 0), (0, 0, 0.23))
+    h, r = 1.49, 1.1
+    for top, radius, slot in (
+        (1.8, 0.82, black), (3.3, 1.8, clay), (3.55, 1.92, gold),
+        (4.45, 2, black), (4.68, 1.97, gold), (5.36, 0.92, clay),
+        (6.2, 0.92, black), (6.54, 1.36, clay), (6.85, 1.36, black),
+    ):
+        prism(s.mesh, slot, (0, 0, 0), r, radius, h, top, 12, cap=top == 6.85)
+        h, r = top, radius
+
+
+def prize_pad(s: Slots, b: Basis, side: int) -> None:
+    """Repeat the pad's gold diamond above its lane so drivers can aim from the far turn."""
+    post = b.at(0, side * 10)
+    prism(s.mesh, s.marbleblock, post, 1, 0.72, -2, 11)
+    prism(s.mesh, s.get("Gold"), post, 1.15, 1.15, 10.7, 11.6, cap=True)
+    s.mesh.box(s.get("Glaze"), b.at(0, side * 4.5, 10), b.f * 0.42, b.r * 5.5, UP * 0.45)
+    for name, radius, depth in (("Glaze", 2.2, 0.56), ("Gold", 1.6, 0.65)):
+        s.mesh.box(s.get(name), b.at(0, 0, 9.5), b.f * depth, (b.r + UP) * radius, (b.r - UP) * radius)
+    for slot, length, width, h in ((s.get("Gold"), 6.5, 4, 0.045), (s.get("Glaze"), 6, 3.5, 0.07)):
+        quad(s.mesh, slot, [b.at(x * length, y * width, h) for x, y in ((1, 1), (1, -1), (-1, -1), (-1, 1))], UP)
+    for sign in (-1, 1):
+        for offset in (4.2, 5.2):
+            a = sign * offset
+            quad(s.mesh, s.marbleblock, [b.at(a + x, y, 0.09) for x, y in ((0, 3), (0, -3), (0.5, -3), (0.5, 3))], UP)
+    quad(s.mesh, s.get("Gold"), [b.at(x, y, 0.09) for x, y in ((3.7, 0), (0, 3), (-3.7, 0), (0, -3))], UP)
+
+
 def stadium(
     s: Slots,
     terrain,

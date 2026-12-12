@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AG_Clay
+    second: {fileID: 2100000, guid: f3e7ec4ddc1d8448a8a6a4fb6f0c113f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AG_Column
     second: {fileID: 2100000, guid: 456ddb4d9b763487cb8425592ac4ed05, type: 2}
   - first:
@@ -49,6 +54,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AG_Frieze
     second: {fileID: 2100000, guid: 999a861be3ff54b759f961f06909b37f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AG_Glaze
+    second: {fileID: 2100000, guid: 5c7d136e54c80446495f5420cc26ec11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AG_Gold
+    second: {fileID: 2100000, guid: 9365b63fcccad4cbb8165f8f1b48e79d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

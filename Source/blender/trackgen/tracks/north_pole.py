@@ -7,9 +7,9 @@ village past the reindeer stables and their paddock and runs into the toy factor
 door in its west end. Inside, the main aisle winds over the wooden floor between workbenches, giant gears and
 candy-cane pillars, while the conveyor belt route (Route 1) runs straight along the north wall under the gift-wrapping
 stompers, the belt pushing the karts on. Out of the east door both turn north onto the sleigh runway, which ends in a
-jump over an ice crevasse. Beyond it the road comes down onto the frozen sea, open ice between icebergs, igloos and
-polar bears, and crosses it west. It winds back south and east through the candy-cane forest, turns west in a
-hairpin, bores through the ice ridge in an ice tunnel and comes out above the village.
+jump over an ice crevasse. At the polar beacon, amber arrows lead west over the ice and blue ones lead into the
+outer channel past the igloos. Beyond the floes the road winds through the candy canes, widens for the post sleighs
+coming the other way and doubles back through the ice tunnel to the village.
 
 The belts push one way, so the track runs forward only.
 """
@@ -40,8 +40,8 @@ LAYOUT = (
     (140, 310, SEA_ICE, 7.5), (40, 284, SEA_ICE, 7.5), (-60, 312, SEA_ICE, 7.5), (-160, 290, SEA_ICE, 7.5),
     (-246, 300, SEA_ICE, 7.5),
     # Ashore in the west and into the candy-cane forest, winding south and east.
-    (-318, 268, 1.6, 7.0), (-350, 206, 2.6, 7.0), (-326, 140, 3.4, 7.0), (-262, 100, 4.0, 7.0), (-180, 116, 4.4, 7.0),
-    (-100, 84, 4.6, 7.0), (-20, 106, 4.4, 7.0), (60, 74, 4.0, 7.0), (128, 40, 3.6, 7.0),
+    (-318, 268, 1.6, 7.0), (-350, 206, 2.6, 7.0), (-326, 140, 3.4, 7.0), (-262, 100, 4.0, 8.0), (-180, 116, 4.4, 9.5),
+    (-100, 84, 4.6, 9.5), (-20, 106, 4.4, 9.5), (60, 74, 4.0, 9.5), (128, 40, 3.6, 8.0),
     # The hairpin, and back west.
     (164, -14, 3.4, 7.5), (140, -70, 3.2, 7.5), (80, -96, 3.0, 7.0), (0, -86, 3.0, 7.0), (-80, -110, 3.0, 7.0),
     (-160, -96, 3.0, 7.0), (-236, -120, 3.0, 7.0),
@@ -58,6 +58,9 @@ ROAD_SPLINE = Spline(MAIN, True)
 BELT_ROUTE = [(-22, GROUND, -306), (-8, GROUND, -270), (20, GROUND, -224), (56, GROUND, -196), (100, GROUND, BELT_Z),
               (170, GROUND, BELT_Z), (240, GROUND, BELT_Z), (310, GROUND, BELT_Z), (380, GROUND, BELT_Z),
               (428, GROUND, -184), (466, GROUND, -160), (486, GROUND, -120), (497, GROUND, -84)]
+# Around the floes on the seaward side. Both channels are on the same continuous ice sheet.
+CHANNEL = [(x, SEA_ICE, z) for x, z in ((330, 304), (286, 315), (235, 345), (159, 360), (67, 344),
+                                       (0, 354), (-61, 348), (-121, 303), (-160, 290))]
 VILLAGE = ((-470.0, -340.0), (-100.0, -384.0))
 STABLES = ((-100.0, -384.0), (0.0, -276.0))
 FACTORY = ((HALL[0], -246.0), (HALL[2], -244.0))
@@ -67,6 +70,7 @@ BELT = ((HALL[0], BELT_Z), (HALL[2], BELT_Z))
 RUNWAY = ((496.0, -150.0), (461.0, 255.0))
 SEA = ((414.0, 284.0), (-246.0, 300.0))
 FOREST = ((-350.0, 206.0), (-160.0, -96.0))
+DISPATCH = ((-262.0, 100.0), (128.0, 40.0))
 TUNNEL = ((-236.0, -120.0), (-446.0, -284.0))
 CREVASSE = [(380, 0, 112), (440, 0, 120), (500, 0, 116), (560, 0, 122), (620, 0, 114)]
 JUMP_AT = (500.0, 118.0)
@@ -77,7 +81,8 @@ RIDGE = ((-262.0, -138.0, 30.0, 45.0), (-320.0, -165.0, 44.0, 60.0), (-385.0, -2
          (-540.0, -240.0, 34.0, 70.0))
 CREVASSE_LINE = Spline(CREVASSE, False)
 # Holes in the sea ice beside the road, each inside one terrain tile.
-ICE_HOLES = ((130.0, 262.0, 8.0), (-150.0, 330.0, 7.0))
+ICE_HOLES = ((130.0, 262.0, 8.0), (-150.0, 330.0, 7.0), (220.0, 316.0, 11.0), (45.0, 316.0, 10.0),
+             (35.0, 377.0, 9.0))
 
 
 def rim(xz: np.ndarray) -> np.ndarray:
@@ -110,7 +115,8 @@ class NorthPole(Track):
     sky_radius = 1300.0
     road_blend = 16.0
     roads = (RoadSpec("Main", MAIN, 6.5, 4.0, widths=WIDTHS),
-             RoadSpec("Belt", BELT_ROUTE, 7.0, 1.0, zone="beltway", route="Route 1 (conveyor belt)"))
+             RoadSpec("Belt", BELT_ROUTE, 7.0, 1.0, zone="beltway", route="Route 1 (conveyor belt)"),
+             RoadSpec("Channel", CHANNEL, 6.5, 0.0, zone="channel", route="Route 2 (lantern channel)"))
     finish_at = (-300.0, -402.0)
     zones = (("Main", *VILLAGE, "village"),
              ("Main", *STABLES, "stables"),
@@ -118,6 +124,7 @@ class NorthPole(Track):
              ("Main", *RUNWAY, "runway"),
              ("Main", *SEA, "sea"),
              ("Main", *FOREST, "forest"),
+             ("Main", *DISPATCH, "dispatch"),
              ("Main", *TUNNEL, "tunnel"),
              ("Belt", *BELT, "belt"))
     covers = (CoverSpec("Main", *TUNNEL, "icecave", height=5.6),)
@@ -127,31 +134,32 @@ class NorthPole(Track):
     jumps = (JumpSpec("Main", JUMP_AT, gap=7.0, lip=1.4, ramp=12.0, drop=JUMP_TOP - 3.5),)
     waters = (WaterSpec("Crevasse", CREVASSE, 6.5, 6.0, JUMP_TOP - 8.0, JUMP_TOP - 1.7, material=""),)
     surfaces = {"country": "SnowRoad", "village": "Cobble", "stables": "SnowRoad", "factory": "Floor", "runway": "Runway",
-                "sea": "SeaIce", "forest": "SnowRoad", "tunnel": "SnowRoad", "beltway": "SnowRoad", "belt": "Belt",
+                "sea": "SeaIce", "channel": "SeaIce", "forest": "SnowRoad", "dispatch": "PostRoad",
+                "tunnel": "SnowRoad", "beltway": "SnowRoad", "belt": "Belt",
                 "bridge": "Runway", "ramp": "Runway", "bridge_deck": "Planks", "bridge_walk": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Floor": 5.0}
-    surface_across = {"SnowRoad": 16.0, "Runway": 14.0, "Belt": 6.0}
-    surface_physics = {"SnowRoad": "Snow", "SeaIce": "Ice", "Runway": "Road"}
+    surface_across = {"SnowRoad": 16.0, "PostRoad": 18.0, "Runway": 14.0, "Belt": 6.0}
+    surface_physics = {"SnowRoad": "Snow", "PostRoad": "Snow", "SeaIce": "Ice", "Runway": "Road"}
     runoff_physics = "DeepSnow"
     # The hall's floor beside the aisle and the belt is wooden floor like the aisle.
     runoff_zone_physics = {"factory": "Road", "belt": "Road"}
     ground_physics = {"SeaIce": "Ice", "HallFloor": "Road"}
     dust_colours = {"Snow": (0.94, 0.96, 1.0, 1.0), "DeepSnow": (0.95, 0.97, 1.0, 1.0)}
     fade_surfaces = ("SnowRoad", "Cobble", "Floor", "Runway")
-    soft_edges = ("SnowRoad",)
+    soft_edges = ("SnowRoad", "PostRoad")
     barrier_styles = {"country": "snowbank", "village": "fence", "stables": "woodrail", "factory": "rail",
                       "beltway": "snowbank", "belt": "rail", "runway": "rail", "forest": "snowbank", "tunnel": "none",
-                      "bridge": "rail", "ramp": "rail"}
+                      "dispatch": "woodrail", "bridge": "rail", "ramp": "rail"}
     runoff_zones = {"bridge": 0.9, "village": 2.5, "stables": 2.5, "factory": 2.0, "beltway": 1.0, "belt": 1.0,
-                    "runway": 2.0, "forest": 2.5, "tunnel": 1.0, "sea": 0.0}
+                    "runway": 2.0, "forest": 2.5, "dispatch": 1.5, "tunnel": 1.0, "sea": 0.0}
     # The frozen sea is open ice to drive across, its far shores resetting the karts.
-    open_zones = {"sea": 64.0}
-    flush_zones = ("sea",)
+    open_zones = {"sea": 64.0, "channel": 45.0}
+    flush_zones = ("sea", "channel")
     ground_holes = ICE_HOLES
     curb_zones = ()
     shoulder_zones = ()
     gutter_zones = ("village",)
-    tinted_surfaces = ("Cobble", "SnowRoad", "Floor")
+    tinted_surfaces = ("Cobble", "SnowRoad", "PostRoad", "Floor")
     bridge_piers = "wood"
     gantry_post = "Rail"
     wade_depth = 0.6

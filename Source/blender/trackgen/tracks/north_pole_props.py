@@ -6,6 +6,7 @@ import numpy as np
 
 from ..meshdata import MeshData
 from .north_pole_land import SEA_ICE, in_hall, shore
+from .north_pole_post import dispatch, lantern_channel
 from .north_pole_shapes import UP, cane, iceberg, pillar, string_lights, wall_ring
 
 SHADE = {"np_cottage": 0.42, "np_gingerbread": 0.42, "np_tree": 0.33, "al_pine": 0.3, "np_igloo": 0.3, "np_sleigh": 0.22,
@@ -16,11 +17,13 @@ LIT_PINES_ASPECT = 1.58  # one clump of np_cut_litpines, width over height (proc
 
 def place_all(ctx) -> None:
     ctx.shade.update(SHADE)
-    village(ctx)
+    # Reserve the landmarks first so the two rows of houses cannot overlap them.
     start_area(ctx)
+    village(ctx)
     stables(ctx)
     runway(ctx)
     sea(ctx)
+    dispatch(ctx, *span(ctx.world.main, "dispatch"))
     candy_forest(ctx)
     forest(ctx)
 
@@ -225,7 +228,7 @@ def runway(ctx) -> None:
     d = a + 80.0 * g
     q = beside(road, d, 1.0, 6.0 * g)
     heading = float(np.degrees(np.arctan2(*s.tangent(d)[[0, 2]])))
-    p.place("np_sleigh", "Santa's Sleigh", q[0], q[2], heading - 90.0, 1.6, 0.0, force=True)
+    p.place("np_sleigh", "Santa's Sleigh", q[0], q[2], heading + 90.0, 1.6, 0.0, force=True)
     for k in range(4):
         for lane in (-1.0, 1.0):
             r = beside(road, d + (6.0 + 3.6 * k) * g, 1.0, (6.0 + lane * 1.3) * g)
@@ -243,14 +246,18 @@ def sea(ctx) -> None:
     m = world.track.mat
     mesh = MeshData("Icebergs", [m("Iceberg")])
     wall = MeshData("COL_Icebergs", ["COL"])
-    for hx, hz, hr in world.track.ground_holes:
-        p.occupied.append((hx, hz, hr + 6.0))
+    lantern_channel(ctx, mesh, wall)
+    camp = (249.0, 383.0)
+    for k in range(6):
+        ang = k * np.pi / 3 + 0.3
+        x, z = camp[0] + np.cos(ang) * 17.0 * g, camp[1] + np.sin(ang) * 12.0 * g
+        p.place("np_igloo", "Igloo Camp", x, z, float(np.degrees(np.arctan2(camp[0] - x, camp[1] - z))), p.r(1.0, 1.3), 1.0)
     (x0, z0), (w, h) = world.track.terrain_min, world.track.terrain_size
     placed = 0
     for _ in range(3000):
-        if placed >= 46:
+        if placed >= 37:
             break
-        x, z = rng.uniform(x0 + 30, x0 + w - 20), rng.uniform(z0 + 20, z0 + h + 60)
+        x, z = rng.uniform(x0 + 30, x0 + w - 20), rng.uniform(245.0, z0 + h - 12.0)
         q = np.array([[x, z]])
         if shore(q)[0] < 12.0:
             continue
@@ -270,12 +277,7 @@ def sea(ctx) -> None:
         placed += 1
     ctx.details.append(mesh)
     ctx.walls.append(wall)
-    camp = (260.0, 362.0)
-    for k in range(6):
-        ang = k * np.pi / 3 + 0.3
-        x, z = camp[0] + np.cos(ang) * 17.0 * g, camp[1] + np.sin(ang) * 12.0 * g
-        p.place("np_igloo", "Igloo Camp", x, z, float(np.degrees(np.arctan2(camp[0] - x, camp[1] - z))), p.r(1.0, 1.3), 1.0)
-    for x, z in ((-40.0, 360.0), (-220.0, 350.0), (60.0, 235.0), (380.0, 340.0)):
+    for x, z in ((-40.0, 385.0), (-220.0, 350.0), (60.0, 248.0), (380.0, 340.0)):
         p.place("np_igloo", "Igloos", x, z, p.face_road(x, z), p.r(1.0, 1.2), 1.0)
     bears = 0
     for _ in range(400):
@@ -322,6 +324,8 @@ def candy_forest(ctx) -> None:
             last[side] = hang
     for k in range(4):
         d = a + (b - a) * (0.12 + 0.25 * k)
+        if road.zone(d).item() == "dispatch":
+            continue
         tops = []
         for side in (-1.0, 1.0):
             q = beside(road, d, side, 1.6 * g)
@@ -348,7 +352,7 @@ def forest(ctx) -> None:
         s = road.spline
         for d in np.arange(0.0, s.length, 6.0 * g):
             zone = road.zone(d).item()
-            if zone in ("village", "factory", "belt", "sea", "gap", "ramp", "tunnel", "runway") or rng.random() < (
+            if zone in ("village", "factory", "belt", "sea", "channel", "gap", "ramp", "tunnel", "runway") or rng.random() < (
                     0.15 if zone == "forest" else 0.6):
                 continue
             side = -1.0 if rng.random() < 0.5 else 1.0
@@ -365,10 +369,10 @@ def forest(ctx) -> None:
     pts = np.stack([rng.uniform(x0 + 20, x0 + w - 20, 16000), rng.uniform(z0 + 20, z0 + h - 20, 16000)], 1)
     pts = pts[wooded(pts) & (world.clearance(pts) > 4.0 * g) & ~ctx.terrain.capped(pts)]
     near = world.clearance(pts) < 60.0
-    for x, z in pts[near][:260]:
+    for x, z in pts[near][:220]:
         p.place("al_pine", "Pines", x, z, p.r(0, 360), p.r(0.8, 1.3), 2.0)
     far = pts[~near][:2400]
     tints = np.clip(np.array([0.94, 0.97, 1.0]) * rng.uniform(0.85, 1.05, (len(far), 1)), 0, 1)
     ctx.foliage.trees("Pines", "PineTree", far, (9.0, 15.0), PINE_ASPECT, tints=tints)
     ctx.foliage.tree_bands("LitPines", ((548.0, 440.0, 20.0), (520.0, 420.0, 16.0)), LIT_PINES_ASPECT,
-                           ok=lambda xz: shore(xz) < -20.0)
+                           ok=lambda xz: (shore(xz) < -20.0) & (world.clearance(xz) > 18.0))

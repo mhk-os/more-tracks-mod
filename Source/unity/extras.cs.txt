@@ -65,6 +65,8 @@ if (zones != null)
         go.transform.SetParent(zoneRoot.transform, false);
         go.layer = 2;
         go.transform.position = V(z["centre"]);
+        if ((string)z["kind"] == "Boost" && z["yaw"] == null)
+            throw new System.ArgumentException(go.name + " must face down the track. Set yaw in design space.");
         go.transform.rotation = Quaternion.Euler(0f, F(z["yaw"], 0f), 0f);
         var box = go.AddComponent<BoxCollider>();
         box.size = V(z["size"]);
@@ -73,6 +75,12 @@ if (zones != null)
         zone.kind = (MHK.Race.TrackZoneKind)System.Enum.Parse(typeof(MHK.Race.TrackZoneKind), (string)z["kind"]);
         zone.value = F(z["value"], zone.value);
         if (z["effect"] != null) zone.effectId = "moretracks." + (string)z["effect"];
+        if (z["exit"] != null)
+        {
+            var exit = child(go, "Exit").transform;
+            exit.SetPositionAndRotation(V(z["exit"]), Quaternion.Euler(0f, (float)z["exitYaw"], 0f));
+            zone.respawnPoint = exit;
+        }
     }
 
 // Moving objects play one looping clip on the race clock. The ones karts hit are kinematic bodies (TrackHazard for
@@ -247,7 +255,48 @@ if (fx != null)
         go.transform.localScale *= F(e["scale"], 1f);
     }
 
-// Renderers that cast no shadow, by the start of their object's name (a dome's shell that would darken what it holds).
+// Only switch the view. Physics, drivers and moving hazards keep running on both sides.
+var region = layout["skyRegion"];
+if (region != null)
+{
+    var sky = environment.transform.Find("Sky").GetComponent<MHK.Race.WorldSkyDome>();
+    var previous = sky.transform.Find("Region");
+    if (previous != null) UnityEngine.Object.DestroyImmediate(previous.gameObject);
+    var exterior = new System.Collections.Generic.List<Renderer>(sky.GetComponentsInChildren<Renderer>());
+    foreach (var r in visual.GetComponentsInChildren<Renderer>())
+    {
+        foreach (var prefix in region["hide"])
+            if (r.name.StartsWith((string)prefix)) { exterior.Add(r); break; }
+    }
+    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "/" + (string)region["model"] + ".fbx");
+    var alternate = UnityEngine.Object.Instantiate(prefab, sky.transform);
+    alternate.name = "Region";
+    alternate.transform.localPosition = Vector3.zero;
+    sky.region = new Bounds(V(region["centre"]), V(region["size"]));
+    sky.sheltered = (bool)region["sheltered"];
+    var interior = new System.Collections.Generic.List<Renderer>(alternate.GetComponentsInChildren<Renderer>());
+    foreach (var r in interior)
+    {
+        r.enabled = false;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.receiveShadows = false;
+    }
+    // Static props behind the other horizon cost as much to draw as those on the road. Keep props near
+    // the boundary visible from both sides. Leave all enabled until play, including for old SDKs and the bake.
+    var props = visual.transform.Find("Props");
+    foreach (var r in props.GetComponentsInChildren<MeshRenderer>())
+    {
+        if (!r.enabled) continue;
+        var bounds = r.bounds;
+        bounds.Expand(32f);
+        if (!sky.region.Intersects(bounds)) exterior.Add(r);
+        else if (sky.region.Contains(bounds.min) && sky.region.Contains(bounds.max)) interior.Add(r);
+    }
+    sky.exterior = exterior.ToArray();
+    sky.interior = interior.ToArray();
+}
+
+// Renderers that cast no shadow, by the start of their object's name.
 var noShadow = layout["noShadow"] as Newtonsoft.Json.Linq.JArray;
 if (noShadow != null)
     foreach (var r in visual.GetComponentsInChildren<Renderer>(true))

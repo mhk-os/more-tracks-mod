@@ -5,6 +5,7 @@ the waterfall and the ground cover. Offsets beside the roads are times Track.siz
 import numpy as np
 
 from ..meshdata import MeshData
+from ..props import along_x
 
 JUNGLE_ASPECT = 3.28
 SHADE = {"cc_lighthouse": 0.42, "cc_hut": 0.42, "cc_tikibar": 0.4, "cc_palm": 0.33, "tree_round": 0.33, "bush": 0.3,
@@ -16,6 +17,10 @@ def place_all(ctx, lighthouse: tuple, falls: tuple, campfire: tuple) -> None:
     p = ctx.props
     p.blocked = lambda x, z, r: uneven(ctx.terrain, x, z, r) > 1.2 * ctx.world.track.size
     p.place("cc_lighthouse", "Lighthouse", lighthouse[0], lighthouse[1], p.face_road(*lighthouse), 1.3, 1.0)
+    _fishery(ctx)
+    _lagoon_landing(ctx)
+    _fallen_log(ctx)
+    waterfall(ctx, falls)
     giant_trees(ctx)
     treehouses(ctx)
     village(ctx, campfire)
@@ -28,7 +33,182 @@ def place_all(ctx, lighthouse: tuple, falls: tuple, campfire: tuple) -> None:
     beach_grass(ctx)
     ground_cover(ctx)
     jungle_walls(ctx)
-    waterfall(ctx, falls)
+
+
+def _fish_sign(mesh: MeshData, at: np.ndarray, axis: np.ndarray) -> None:
+    """A flat painted snapper with a forked tail on a drying rack or jetty post."""
+    up = np.array([0, np.linalg.norm(axis), 0])
+    slot = mesh.slot("CC_FloatPaint")
+    coral, cream, ink = (1, 0.045, 0.012), (1, 0.95, 0.58), (0.01, 0.03, 0.09)
+    face = np.cross(axis, up)
+    face /= np.linalg.norm(face)
+    for outline, colour, layer in (
+        (((-1, 0), (-0.2, 0.52), (0.7, 0), (-0.2, -0.52)), coral, 0),
+        (((0.54, 0), (1.18, 0.48), (1, 0), (1.18, -0.48)), coral, 0),
+        (((-0.8, -0.13), (0.46, -0.13), (0.13, -0.32), (-0.2, -0.52)), cream, 1),
+        (((-0.69, 0.09), (-0.54, 0.24), (-0.39, 0.09), (-0.54, -0.06)), cream, 1),
+        (((-0.63, 0.1), (-0.55, 0.18), (-0.47, 0.1), (-0.55, 0.02)), ink, 2),
+    ):
+        for sign in (-1, 1):
+            points = [at + axis * x + up * y + face * sign * layer * 0.035 for x, y in outline]
+            mesh.flat_quad(slot, points if sign < 0 else points[::-1], outline, colour)
+
+
+def _lagoon_landing(ctx) -> None:
+    """Stilt huts between the lagoon lanes, with a timber landing going down to the ford."""
+    mesh = MeshData("FishLanding", ["CC_Wood", "CC_Planks"])
+    east, up, north = np.eye(3)
+    for z in (-250, -302):
+        deck = np.array([-462, 2.4, z])
+        mesh.box(1, deck - up * 0.35, east * 17, up * 0.35, north * 6, uv_scale=4)
+        for x in range(-16, 17, 8):
+            for side in (-1, 1):
+                q = deck + east * x + north * side * 5.5
+                q[1] = ctx.terrain.surface(q[[0, 2]][None])[0] - 0.35
+                h = deck[1] + (6 if x == 16 else 1.5) - q[1]
+                mesh.box(0, q + up * h * 0.5, east * 0.3, up * h * 0.5, north * 0.3, uv_scale=2)
+                if x == 16:
+                    _fish_sign(mesh, q + up * h, north * 2.6)
+        ctx.props.place("cc_hut", "Fish Landing", -469, z, 90, 1.12, y=deck[1], force=True)
+        ctx.props.occupied.extend((x, z, 7) for x in range(-478, -445, 8))
+    ctx.details.append(mesh)
+    # On the long way round the lagoon, vary the height of the palm fringe and leave views of the landing.
+    road = ctx.world.main
+    a, b = road.spline.nearest(np.array([[-400, -168], [-500, -350]]))[0]
+    for i, d in enumerate(np.arange(a, b, 13)):
+        for side in (-1, 1):
+            if side < 0 and i % 6 not in (0, 1):
+                continue
+            x, z = beside(road, d, side, 7.5 + 2.5 * (i % 3))
+            ctx.props.place("cc_palm", "Lagoon Rim", x, z, i * 137.5, 0.9 + 0.08 * (i % 4))
+
+
+def _fishery(ctx) -> None:
+    """Hauled-out dinghies with nets hung to dry. Leave a line down the middle and passing room outside."""
+    road = ctx.world.main
+    s, g, p = road.spline, ctx.world.track.size, ctx.props
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "fishery")
+    mesh = MeshData("FishingNets", [ctx.world.track.mat(k) for k in ("Wood", "Rope", "FloatPaint")])
+    up = np.array([0.0, 1.0, 0.0])
+    coral, cream, gold = (1, 0.055, 0.025), (1, 1, 0.86), (1, 0.56, 0.02)
+
+    def cork(q, size, colour):
+        first = len(mesh.v)
+        mesh.box(2, q, east * size, up * 0.14 * g, north * size)
+        mesh.col[first:] = [(*colour, 1.0)] * (len(mesh.v) - first)
+
+    east, north = np.eye(3)[[0, 2]]
+    for fraction, side in ((0.29, 1), (0.50, -1), (0.71, 1)):
+        d = a + (b - a) * fraction
+        across, along = s.right(d) * side, s.tangent(d)
+        skew = 0.35 * side
+        r = across * np.cos(skew) + along * np.sin(skew)
+        t = along * np.cos(skew) - across * np.sin(skew)
+        centre = s.point(d) + across * 6.55 * g
+        p.place("cc_boat", "Net Drying", centre[0], centre[2], along_x(r), 1.95, force=True, y=centre[1] - 0.18)
+        # The stakes sit inside the hull's collision footprint, on the far gunwale.
+        base = centre + r * 1.25 * g
+        for sign in (-1, 1):
+            foot = base + t * sign * 2.0 * g
+            mesh.box(0, foot + up * 2.5 * g, r * 0.12 * g, up * 2.55 * g, t * 0.12 * g, uv_scale=2 * g)
+            if sign < 0:
+                _fish_sign(mesh, foot + up * 5.75 * g, r * 1.25 * g)
+            for i, colour in enumerate((coral, cream, coral)):
+                q = foot + up * (4.6 + i * 0.28) * g
+                cork(q, 0.22 * g, colour)
+        # A sagging diamond mesh with a line of painted corks across the top.
+        cords = [base + g * (t * x + up * (3.85 + 0.13 * x * x)) for x in np.linspace(-2, 2, 9)]
+        for i, q in enumerate(cords):
+            cork(q, 0.15 * g, gold if i % 2 else coral)
+            if not i:
+                continue
+            mesh.beam(1, cords[i - 1], q, 0.08 * g, -0.24 * g, 0.24 * g, g, ends=False)
+            for sign in (-1, 1):
+                for row in range(3):
+                    h = up * (0.2 + row * 0.48) * g
+                    mesh.beam(1, cords[i - 1] - h - up * (0.24 + 0.24 * sign) * g,
+                              q - h - up * (0.24 - 0.24 * sign) * g, 0.045 * g, 0, 0.045 * g, g, ends=False)
+    ctx.details.append(mesh)
+
+
+def _fronds(mesh: MeshData, base: np.ndarray, size: float) -> None:
+    """Folded leaves spreading from the forks of the log and the cracks in the basalt."""
+    up = np.array([0, size, 0])
+    for i in range(7):
+        a = i * 2.4 + base[0]
+        out = np.array([np.sin(a), 0, np.cos(a)]) * size
+        edge = np.cross(up, out) * 0.23 / size
+        mid = base + 0.55 * out + up * (0.38 + 0.08 * (i % 3))
+        tip = base + out * (0.9 + 0.1 * (i % 3)) + up * (0.24 * (i % 4) - 0.32)
+        points = (base, mid + edge, tip, mid - edge)
+        tint = (0.09 + 0.055 * (i % 3), 0.46 + 0.08 * (i % 4), 0.038)
+        for quad in (points, (base, mid - edge, tip, mid + edge)):
+            mesh.flat_quad(mesh.slot("CC_FloatPaint"), quad, ((0, 0), (0.5, 0.2), (1, 0), (0.5, 0.4)), tint)
+
+
+def _cut_end(mesh: MeshData, inner: list, outer: list, forward: bool) -> None:
+    """Alternating dark and light growth rings show the hollow at a distance."""
+    for j in range(len(inner) - 1):
+        previous = inner[j:j + 2]
+        for fraction, brightness in ((0.36, 1), (0.47, 0.42), (0.78, 0.95), (1, 0.32)):
+            pair = [inner[k] * (1 - fraction) + outer[k] * fraction for k in (j, j + 1)]
+            quad = (*previous, *pair[::-1])
+            mesh.flat_quad(1, quad if forward else quad[::-1], ((0, 0), (0, 0.5), (1, 0.5), (1, 0)), (brightness,) * 3)
+            previous = pair
+
+
+def _fallen_log(ctx) -> None:
+    """Split trunk with a bark shell, a pale cut rim and a hollow that opens to the sky above the river."""
+    road = ctx.world.main
+    s = road.spline
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "log")
+    mesh = MeshData("SplitTrunk", [ctx.world.track.mat(k) for k in ("Bark", "Heartwood")])
+    up = np.array([0.0, 1.0, 0.0])
+    radius = float(road.barrier_at(a))
+    ds = np.linspace(a, b, 61)
+    ctx.props.occupied.extend((x, z, radius + 3.5) for x, _, z in s.point(ds))
+
+    def strip(last, row, slot, reverse, v):
+        v0 = v - (ds[1] - a) / 10
+        tint = (0.9, 0.74, 0.56) if slot else (0.72, 0.65, 0.58)
+        for j in range(len(row) - 1):
+            quad = (last[j], row[j], row[j + 1], last[j + 1])
+            u = j * 0.35
+            uv = ((u, v0), (u, v), (u + 0.35, v), (u + 0.35, v0))
+            if reverse:
+                quad, uv = quad[::-1], uv[::-1]
+            mesh.flat_quad(slot, quad, uv, tint)
+
+    for side in (-1, 1):
+        previous = None
+        for i, d in enumerate(ds):
+            c, right = s.point(d), s.right(d) * side
+            # The opening runs down to a low rail over the river. Jagged edges taper back into solid wood.
+            split = np.clip((101 - abs(d - (a + b) / 2)) / 42, 0, 1)
+            angle = np.pi / 2 - split * (1.51 + 0.17 * np.sin(i * 2.6 + side))
+            inner, outer = [], []
+            for j, theta in enumerate(np.linspace(-0.25, angle, 10)):
+                radial = right * np.cos(theta) + up * np.sin(theta)
+                q = c + 4.5 * up + radius * radial
+                thickness = 2.75 + 0.4 * np.sin(j * 2.2 + d * 0.1) + 0.3 * np.cos(d * 0.23)
+                inner.append(q)
+                outer.append(q + radial * thickness)
+            # Continue the flanks to below the deck, flush with the solid side walls.
+            inner.insert(0, c + right * radius - up)
+            outer.insert(0, c + right * (radius + 2.3) - up * 2.5)
+            if previous:
+                strip(previous[0], inner, 1, side < 0, (d - a) / 10)
+                strip(previous[1], outer, 0, side > 0, (d - a) / 10)
+                if split or previous[2]:
+                    quad = (previous[0][-1], inner[-1], outer[-1], previous[1][-1])
+                    mesh.flat_quad(1, quad if side > 0 else quad[::-1], ((0, 0), (0, 1), (1, 1), (1, 0)))
+            if i in (0, len(ds) - 1):
+                _cut_end(mesh, inner, outer, (side > 0) == (i == 0))
+                _fronds(mesh, outer[8] - up, 5)
+            elif split > 0.35 and i % 4 == (side + 1):
+                _fronds(mesh, (outer[-1] + inner[-1]) * 0.5, 3.2)
+            previous = inner, outer, split
+    ctx.details.append(mesh)
 
 
 def _area(ctx, inset: float = 40.0) -> tuple[float, float, float, float]:
@@ -353,7 +533,7 @@ def palms(ctx) -> None:
         q = np.array([[x, z]])
         return bool(dry_land(ctx, q, 1.5)[0] and world.clearance(q)[0] < 30 and ctx.terrain.normal_at(q)[0, 1] > 0.9)
 
-    p.scatter("cc_palm", "Jungle Palms", 160, _area(ctx), (0.8, 1.25), 1.0, inland)
+    p.scatter("cc_palm", "Jungle Palms", 132, _area(ctx), (0.8, 1.25), 1.0, inland)
 
 
 def jungle(ctx) -> None:
@@ -370,7 +550,7 @@ def jungle(ctx) -> None:
         return bool(dry_land(ctx, q, 6.0)[0] and terrain.normal_at(q)[0, 1] > 0.92)
 
     p.scatter("bush", "Jungle Bushes", 220, _area(ctx), (0.9, 1.6), 0.3, near)
-    p.scatter("tree_round", "Jungle Trees", 160, _area(ctx), (0.9, 1.4), 3.0, deep)
+    p.scatter("tree_round", "Jungle Trees", 128, _area(ctx), (0.9, 1.4), 3.0, deep)
     sc = world.road("Shortcut")
     p.along_road(sc, "bush", "Jungle Track", 9.0, 0.6, (0.9, 1.4), 0.2, start=5.0, end=sc.spline.length - 5.0, face=False)
     road = world.main
@@ -404,7 +584,7 @@ def ground_cover(ctx) -> None:
     for road in world.roads:
         s = road.spline
         for d in np.arange(0.0, s.length, 1.8):
-            if road.zone(d).item() in ("bridge", "beach", "ford", "ramp", "gap", "treetops") or rng.random() > 0.55:
+            if road.zone(d).item() in ("bridge", "beach", "fishery", "ford", "ramp", "gap", "treetops", "log") or rng.random() > 0.55:
                 continue
             side = 1.0 if rng.random() < 0.5 else -1.0
             edge.append(np.array(beside(road, d, side, rng.uniform(-0.5, 3.5))))
@@ -467,37 +647,48 @@ def jungle_walls(ctx) -> None:
                           (u0, u0 + 1 / 3), (shade * 0.95, shade, shade))
 
 
-def waterfall(ctx, falls: tuple, width: float = 18.0) -> None:
-    """The waterfall down the notch in the cliffs into the pool the river starts from: a falling sheet from the top
-    of the cliff to the water, bowing out a little on the way down, and rocks round the pool."""
-    world, terrain, rng = ctx.world, ctx.terrain, ctx.rng
+def waterfall(ctx, falls: tuple, width: float = 25.0) -> None:
+    """Carry the stream over a basalt shelf and down across the open side of the road into the river."""
+    world, terrain = ctx.world, ctx.terrain
     fx, fz = falls
     mesh = MeshData("Waterfall", [world.track.mat("Waterfall"), world.track.mat("Rock")])
     river = world.waters[0]
     pool = river.spline.point(0.0)
-    level = float(river.base(np.array([0.0]))[0]) + river.spec.level
-    top_z = fz + 6.0
-    while float(terrain.surface(np.array([[fx, top_z]]))[0]) < level + 25.0 and top_z < fz + 40.0:
-        top_z += 2.0
-    top = np.array([fx, float(terrain.surface(np.array([[fx, top_z]]))[0]) + 0.5, top_z])
-    foot = np.array([pool[0], level, pool[2] + 2.0])
-    side = np.array([1.0, 0.0, 0.0])
-    toward = np.array([0.0, 0.0, -1.0])
-    rows = 16
-    prev = None
-    for k in range(rows + 1):
-        t = k / rows
-        q = top * (1 - t) + foot * t + toward * (2.0 * np.sin(np.pi * t))
-        half = width / 2 * (0.7 + 0.3 * t)
-        pair = (mesh.vertex(q - side * half, toward, (0, t * 3)), mesh.vertex(q + side * half, toward, (1, t * 3)))
-        if prev:
+    pool[1] += river.spec.level
+    road = world.main.spline
+    ledge = road.point(road.nearest(np.array([fx, fz]))[0][0])
+    lip = np.array([fx, ledge[1] + 20, ledge[2] - 14])
+    up, east, north = np.eye(3)[[1, 0, 2]]
+    # Columns backing the ledge overlap the cliff. The eaves project towards the river like broken teeth.
+    for i in range(-8, 9):
+        x = fx + 6 * i
+        z = road.point(road.nearest(np.array([x, ledge[2]]))[0][0])[2]
+        foot = np.array([x, ledge[1] - 5, z + 27 + 1.7 * np.cos(i)])
+        height = 32 + 4 * np.sin(i * 2.3)
+        lean = 0.19 * np.sin(i * 1.3)
+        mesh.box(1, foot + up * height / 2, east * 4.3, (up + east * lean) * height / 2, north * 10, uv_scale=10)
+        _fronds(mesh, foot + up * 4.9 - north * 11, 3.8 + np.cos(i))
+        ctx.props.occupied.append((x, z + 19, 10))
+        if abs(i) <= 6:
+            reach = 35 - 0.57 * i ** 2 + np.sin(i * 1.7)
+            ceiling = ledge[1] + 12.5 + 1.8 * np.sin(i * 3.5)
+            top = lip[1] - 0.4 - abs(i) * 0.12
+            middle = np.array([x, (top + ceiling) / 2, z + 21 - reach / 2])
+            mesh.box(1, middle, east * 4.2 + north * lean * 7, up * (top - ceiling) / 2 - north * 2,
+                     north * reach / 2, uv_scale=10)
+            if abs(i) > 2:
+                _fronds(mesh, middle - north * (reach / 2 + 0.5) + up * 2, 5.2)
+    source = np.array([fx, terrain.surface(np.array([[fx, fz]]))[0] + 0.35, fz])
+    # The first cascade lands on the rock roof, then the stream curls forward over the lip.
+    path = (source, np.array([fx, source[1] + 0.3, fz - 9]), lip + north * 33,
+            lip + north * 3, lip, lip - north * 2 - up, lip - north * 4 - 4 * up, pool - up)
+    distance = 0.0
+    for i, q in enumerate(path):
+        if i:
+            distance += np.linalg.norm(q - path[i - 1])
+        half = width * (0.4 + 0.02 * i)
+        pair = [mesh.vertex(q + east * half * sign, -north, (u, distance / 14)) for u, sign in enumerate((-1, 1))]
+        if i:
             mesh.quad(0, prev[0], pair[0], pair[1], prev[1])
-            mesh.quad(0, prev[1], pair[1], pair[0], prev[0])
         prev = pair
-    for _ in range(14):
-        a = rng.uniform(0, 2 * np.pi)
-        c = foot + np.array([np.cos(a), 0, np.sin(a)]) * rng.uniform(7.0, 11.0)
-        c[1] = float(terrain.surface(np.array([[c[0], c[2]]]))[0])
-        mesh.box(1, c, side * rng.uniform(0.8, 1.6), np.array([0.0, rng.uniform(0.5, 1.2), 0.0]), toward * rng.uniform(0.8, 1.6),
-                 uv_scale=2.0)
     ctx.details.append(mesh)

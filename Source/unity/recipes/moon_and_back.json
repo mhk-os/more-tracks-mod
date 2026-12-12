@@ -1,4 +1,5 @@
 {
+  "cullBelow": {"mb_tree": 0.034, "mb_robot": 0.022, "mb_astronaut": 0.022},
   "materials": {
     "MB_Boulevard": [
       "mb_road",
@@ -124,10 +125,11 @@
       "mb_space",
       "emit1 nofog noreceive"
     ],
-    "MB_DomeWindows": [
-      "mb_hull",
-      ""
-    ],
+    "MB_PortalAmber": ["mb_neon", "emit1 rgb1.3,0.51,0.1"],
+    "MB_WindowA": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowB": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowC": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowD": ["mb_space", "emit1 nofog noreceive"],
     "MB_PortalFrame": [
       "mb_hull",
       "rgb0.8,0.85,1"

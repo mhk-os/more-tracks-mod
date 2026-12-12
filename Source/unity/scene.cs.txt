@@ -120,6 +120,8 @@ foreach (var q in layout["gantryPosts"])
 }
 
 var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var recipePath = "Source/unity/recipes/" + Track + ".json";
+var cullBelow = System.IO.File.Exists(recipePath) ? Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(recipePath))["cullBelow"] : null;
 var propsRoot = child(visual, "Props");
 var groups = new System.Collections.Generic.Dictionary<string, GameObject>();
 var counts = new System.Collections.Generic.Dictionary<string, int>();
@@ -141,6 +143,14 @@ foreach (var item in layout["props"])
     go.transform.position = V(item["pos"]);
     go.transform.rotation = Quaternion.Euler(0f, (float)item["yaw"], 0f);
     go.transform.localScale = Vector3.one * (float)item["scale"];
+    // Small plants and animals disappear into the painted field before the horizon. Keep their colliders.
+    var fraction = cullBelow == null ? null : cullBelow[name];
+    if (fraction != null)
+    {
+        var lod = go.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD((float)fraction, go.GetComponentsInChildren<Renderer>()) });
+        lod.RecalculateBounds();
+    }
     var sails = go.transform.Find("Sails");
     if (sails != null)
     {
@@ -203,19 +213,28 @@ System.Action<GameObject, Vector3, Vector3> addBox = (prefab, q, fwd) =>
     go.transform.position = q + Vector3.up * 0.63f;
     go.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
 };
-// Boxes keep 40 m before and 25 m after a jump, so they never sit on a kicker or where the karts land.
-System.Func<float, float> clearOfJumps = d =>
+// Keep the take-offs, landings and the stretch a portal skips free of boxes.
+var exclusions = new System.Collections.Generic.List<Vector2>();
+foreach (var j in layout["jumps"]) exclusions.Add(new Vector2((float)j["from"] - 40f, (float)j["to"] + 25f));
+if (layout["zones"] != null)
+    foreach (var z in layout["zones"])
+    {
+        if (z["exit"] == null) continue;
+        var a = path.Project(V(z["centre"]));
+        var b = path.Project(V(z["exit"]));
+        if (a < b) exclusions.Add(new Vector2(a - 15f, b + 15f));
+    }
+System.Func<float, float> clearOfObstacles = d =>
 {
     var moved = true;
     while (moved)
     {
         moved = false;
-        foreach (var j in layout["jumps"])
+        foreach (var interval in exclusions)
         {
-            float from = (float)j["from"] - 40f, to = (float)j["to"] + 25f;
-            if (d > from && d < to)
+            if (d > interval.x && d < interval.y)
             {
-                d = to;
+                d = interval.y;
                 moved = true;
             }
         }
@@ -226,7 +245,7 @@ System.Func<float, float> clearOfJumps = d =>
 var rows = Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f));
 for (var row = 0; row < rows; row++)
 {
-    var d = clearOfJumps(path.Length * (row + 0.15f) / rows);
+    var d = clearOfObstacles(path.Length * (row + 0.15f) / rows);
     var fwd = path.GetTangent(d);
     var side = Vector3.Cross(Vector3.up, fwd).normalized;
     var spread = Mathf.Min(1f, (path.GetWidth(d) - 1f) / 10.4f);
@@ -234,7 +253,7 @@ for (var row = 0; row < rows; row++)
 }
 foreach (var route in routes) addBox(specialBox, route.GetPoint(route.Length * 0.5f), route.GetTangent(route.Length * 0.5f));
 // One special box on the main road too, about half a lap in and halfway between 2 rows.
-var ds = clearOfJumps(path.Length * (rows / 2 + 0.65f) / rows);
+var ds = clearOfObstacles(path.Length * (rows / 2 + 0.65f) / rows);
 addBox(specialBox, path.GetPoint(ds) + Vector3.Cross(Vector3.up, path.GetTangent(ds)).normalized * Mathf.Min(3.6f, path.GetWidth(ds) * 0.3f), path.GetTangent(ds));
 
 // The trains' cars run round the railway on one looping clip (a PropAnimator on the race clock), the trains evenly

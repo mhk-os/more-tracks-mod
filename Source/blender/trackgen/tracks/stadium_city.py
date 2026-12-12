@@ -14,7 +14,7 @@ from .stadium_bowl import UP, both, quad
 
 def build(ctx) -> None:
     ctx.shade.update({"sd_bus": 0.4, "sd_foodtruck": 0.35, "sd_tent": 0.35, "sd_mascot": 0.42, "tree_round": 0.33,
-                      "sd_trophy": 0.3, "tree_poplar": 0.25, "canal_boat": 0.0, "cc_boat": 0.0})
+                      "sd_trophy": 0.3, "tree_poplar": 0.25, "canal_boat": 0.0})
     blocks = st.Blocks()
     ctx.props.blocked = lambda x, z, r: st.blocked(ctx, blocks, x, z, r)
     houses = st.Houses(ctx, blocks)

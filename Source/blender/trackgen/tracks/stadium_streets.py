@@ -374,11 +374,10 @@ def quay(ctx) -> None:
                 mesh.box(2, lamp + UP * 6.15, toward * 0.45, UP * 0.1, rs.tangent(d0) * 0.45, uv_scale=1.0)
             if k % 9 == 4:
                 boat = rs.point(d0) + rs.right(d0) * side * (spec.half - 4.0)
-                t = rs.tangent(d0)
-                prefab = "canal_boat" if k % 18 == 4 else "cc_boat"
-                yaw = along_x(t) if prefab == "canal_boat" else float(np.degrees(np.arctan2(t[0], t[2])))
-                p.place(prefab, "Moored Boats", float(boat[0]), float(boat[2]), yaw, 1.3, 0.0, force=True, water_ok=True,
-                        y=sd.WATER_LEVEL - 0.2)
+                yaw = along_x(rs.tangent(d0))
+                scale = 1.3 if k % 18 == 4 else 0.9
+                p.place("canal_boat", "Moored Boats", float(boat[0]), float(boat[2]), yaw, scale, 0.0, force=True,
+                        water_ok=True, y=sd.WATER_LEVEL - 0.2)
             if k % 4 == 2:
                 tree = rs.point(d0) + rs.right(d0) * side * (spec.half + wide + 4.0)
                 p.place("tree_round", "Quay Trees", float(tree[0]), float(tree[2]), p.r(0, 360), p.r(0.8, 1.0), 0.5)

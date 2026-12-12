@@ -19,7 +19,7 @@ MonoBehaviour:
   hidden: 0
   reaction: {fileID: 0}
   overrides: []
-  duration: 0.35
+  duration: 0.18
   durationFromAnimation: 0
   refreshOnReapply: 1
   exclusiveBuff: 0

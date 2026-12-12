@@ -10,10 +10,8 @@ from ..meshdata import MeshData
 SHADE = {"mb_kiosk": 0.3, "mb_tree": 0.3, "mb_robot": 0.12}
 FACADE_TILE = 40.0        # metres of facade per texture tile (13 storeys)
 TOWER_WALL = 30.0         # height of a tower's wall collision
-DOME_KEEP = 30.0          # nothing of the city stands closer to the dome's shell than this
 HOLO_SIGNS = 4            # signs side by side in the hologram texture
 UP = np.array([0.0, 1.0, 0.0])
-RING_KEEP = 70.0          # no lamp stands closer to the dome than this, so none stands in a ring's opening
 # Tints of the towers' glass (the facade material takes vertex colour), from the texture's blue to teal, violet and
 # silver.
 GLASS_TINTS = ((1.0, 1.0, 1.0), (0.75, 1.05, 1.0), (1.05, 0.85, 1.1), (1.1, 1.1, 1.05), (0.85, 0.95, 1.1))
@@ -38,6 +36,7 @@ def build(ctx) -> None:
     street_props(ctx)
     skyline_cards(ctx)
     hover_traffic(ctx)
+    taxi_stops(ctx)
     ctx.details += [towers, holo]
     ctx.walls.append(walls)
 
@@ -54,7 +53,7 @@ def _frame(yaw: float) -> tuple[np.ndarray, np.ndarray]:
 
 
 class _City:
-    """Places the towers, each standing on the ground clear of the roads, the water, the dome and the other towers."""
+    """Places towers along the streets and behind the skyline, clear of the transfer lanes."""
 
     def __init__(self, ctx, mesh: MeshData, holo: MeshData, walls: MeshData):
         self.ctx = ctx
@@ -69,7 +68,7 @@ class _City:
     def free(self, x: float, z: float, radius: float, gap: float) -> bool:
         q = np.array([[x, z]])
         t = self.t
-        if float(np.hypot(x - t.DOME[0], z - t.DOME[1])) < t.DOME_R + t.DOME_SHELL + DOME_KEEP + radius:
+        if x + radius > 20:
             return False
         (x0, z0), (w, h) = t.terrain_min, t.terrain_size
         if not (x0 + radius < x < x0 + w - radius and z0 + radius < z < z0 + h - radius):
@@ -157,7 +156,7 @@ class _City:
         for _ in range(count * 25):
             if self.count >= 260:
                 break
-            x, z = rng.uniform(x0 + 20, x0 + w - 20), rng.uniform(z0 + 20, z0 + h - 20)
+            x, z = rng.uniform(x0 + 20, 0), rng.uniform(z0 + 20, z0 + h - 20)
             if z < -440.0:
                 continue
             self.tower(x, z, rng.uniform(22, 44), rng.uniform(22, 44), rng.uniform(40, 150), rng.uniform(0, np.pi), 10.0)
@@ -384,7 +383,7 @@ def street_lamps(ctx) -> None:
     mesh = MeshData("StreetLamps", [t.mat("Steel"), t.mat("Lamp")])
     for d in np.arange(0.0, s.length, 28.0 * g):
         zone = road.zone(d).item()
-        if zone not in ("boulevard", "city", "park", "portal") or t.inside_dome(s.point(d)[[0, 2]][None], RING_KEEP)[0]:
+        if zone not in ("boulevard", "city", "park"):
             continue
         for side in (-1.0, 1.0):
             out = s.right(d) * side
@@ -419,7 +418,7 @@ def park(ctx) -> None:
     def lawn(x: float, z: float) -> bool:
         return z < -420.0 and world.water_distance(np.array([[x, z]]))[0] > 3.0
 
-    area = (x0 + 30, z0 + 30, x0 + w - 30, -420.0)
+    area = (x0 + 30, z0 + 30, 0, -420.0)
     p.scatter("mb_tree", "Park Lawns", 120, area, (0.9, 1.4), 2.0 * g, lawn)
     p.scatter("mb_robot", "Park Robots", 10, area, (0.9, 1.1), 1.0, lawn)
     p.scatter("mb_kiosk", "Park Kiosks", 6, area, (0.9, 1.1), 2.0 * g, lawn)
@@ -458,7 +457,7 @@ def street_props(ctx) -> None:
         for d in np.arange(a + 6.0 * g, end, step * g):
             for side in (-1.0, 1.0):
                 q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + p.r(1.5, reach) * g)
-                if p.rng.random() < 0.35 or world.track.inside_dome(q[[0, 2]][None], world.track.DOME_SHELL + 10.0)[0]:
+                if p.rng.random() < 0.35 or q[0] > world.track.CITY_GATE - 14:
                     continue
                 prop = ("mb_kiosk", "mb_robot", "mb_tree", "mb_robot")[int(p.rng.integers(4))]
                 p.place(prop, "City Street", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-25, 25), p.r(0.9, 1.15), 0.5)
@@ -484,12 +483,42 @@ def skyline_cards(ctx) -> None:
                    abs((z0 + h - cz) / d[1]) if d[1] > 1e-6 else abs((z0 - cz) / d[1]) if d[1] < -1e-6 else np.inf)
         r = edge + rng.uniform(90.0, 150.0)
         q = np.array([cx, cz]) + d * r
+        if q[0] > 45:
+            continue
         height = rng.uniform(150.0, 230.0)
         width = height * 2.6
         mesh = ctx.foliage.mesh("Skyline", q[0], q[1])
         u0 = rng.uniform(0, 1)
         mesh.card(mesh.slot(slot_name), np.array([q[0], -10.0, q[1]]), width / 2, height, float(a), (u0, u0 + 1.0),
                   (0.9, 0.92, 1.0))
+
+
+def taxi_stops(ctx) -> None:
+    """Two taxis descend over marked bays on opposite sides of the boulevard, then lift clear of the race."""
+    t, road = ctx.world.track, ctx.world.main
+    s = road.spline
+    bays = MeshData("TaxiStops", [t.mat(m) for m in ("Steel", "Neon_Pink", "Neon_Cyan", "PadStripe")])
+    for i, side in enumerate((-1, 1)):
+        d = ctx.world.finish + 168 + i * 143
+        c, f, r = s.point(d), s.tangent(d), s.right(d) * side
+        lane = c + r * 6.7
+        for k in (-1, 1):
+            curb = c + r * (road.barrier_at(d) + 1.5) + f * k * 16
+            bays.box(0, curb + UP * 6, r * 0.75, UP * 7, f * 0.75, uv_scale=3)
+            bays.box(1+i, curb + UP * 11 - r * 5, r * 5.6, UP * 0.65, f * 0.7, uv_scale=3)
+            bays.box(3, lane + f * k * 13 + UP * 0.06, r * 4.3, UP * 0.04, f * 1.1, uv_scale=2)
+            ctx.props.occupied.append((curb[0], curb[2], 1.7))
+        yaw = _yaw_of(f) * 0.5
+        keys = []
+        cycle = ((-22, 23), (-14, 14), (-9, 6), (-6, 1), (-1, 0.5), (5, 0.5), (9, 5), (14, 16), (22, 24), (0, 27))
+        for j in range(len(cycle)):
+            along, rise = cycle[(j + 4*i) % len(cycle)]
+            q = lane + f * along + UP * rise
+            keys.append([j * 0.92, *map(float, q), 0, float(np.sin(yaw)), 0, float(np.cos(yaw))])
+        ctx.layout["movers"].append({"name": f"AirTaxi{i}", "prefab": "mb_hovercar", "scale": t.size, "yaw": t.HOVERCAR_YAW,
+            "keys": keys, "period": len(keys) * 0.92, "hazard": "Touch", "aiAvoids": True,
+            "sound": "mb_drive.ogg", "soundRange": [4, 38], "soundVolume": 0.56})
+    ctx.details.append(bays)
 
 
 def hover_traffic(ctx) -> None:

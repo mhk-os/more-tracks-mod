@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CC_RockWall
+    second: {fileID: 2100000, guid: 33f2ee06589d843188f5dcad5b40b0ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CC_Rope
     second: {fileID: 2100000, guid: 3b48f194dac57401a8598f177a3223fe, type: 2}
   - first:

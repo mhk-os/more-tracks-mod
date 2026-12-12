@@ -22,6 +22,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CC_FloatPaint
+    second: {fileID: 2100000, guid: a33a8b2f494e542c4a2439449e10ff52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CC_Heartwood
+    second: {fileID: 2100000, guid: ef169634a66f149e4903033559c93206, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CC_JunglePath_Fade
     second: {fileID: 2100000, guid: a5e04e7a05fcc4be39a8b0f5d0df7abb, type: 2}
   - first:
@@ -34,6 +44,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: CC_Rock
     second: {fileID: 2100000, guid: d20185c40ecc341e592ad6ff28033f5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CC_Rope
+    second: {fileID: 2100000, guid: 3b48f194dac57401a8598f177a3223fe, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

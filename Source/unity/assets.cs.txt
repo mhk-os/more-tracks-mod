@@ -203,7 +203,12 @@ System.Action<Material, string> flags = (m, f) =>
 var made = new System.Collections.Generic.HashSet<string>();
 // Ground materials of the terrain and the mountains project their texture in world space, the layout's metres per
 // tile each, so steep slopes and cliffs keep its proportions. Their cut-out blends keep the meshes' UVs.
-var worldTextures = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"))["worldTextures"] as Newtonsoft.Json.Linq.JObject;
+var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
+var worldTextures = layout["worldTextures"] as Newtonsoft.Json.Linq.JObject;
+var moverModels = new System.Collections.Generic.HashSet<string>();
+if (layout["movers"] != null)
+    foreach (var mover in layout["movers"])
+        if (mover["model"] != null) moverModels.Add((string)mover["model"]);
 // Prop models (the stems in report.json) import without materials, every other model of the track with its recipes.
 var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
 var propStems = new System.Collections.Generic.HashSet<string>();
@@ -228,6 +233,8 @@ foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
         imp.SaveAndReimport();
         continue;
     }
+    // extras finds each moving part by its object name, even when the FBX has just one child.
+    imp.preserveHierarchy = moverModels.Contains(name);
     imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
     imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
     imp.importNormals = ModelImporterNormals.Import;
