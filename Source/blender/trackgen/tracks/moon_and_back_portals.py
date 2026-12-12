@@ -1,5 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""Separate sky shells meet in the unused space between the linked gates."""
+"""Two depth shells face a strip of empty space. Only racing-line coordinates cross the void."""
 import numpy as np
 
 from ..meshdata import MeshData
@@ -13,12 +13,14 @@ FILM = 24.5
 def build(ctx) -> None:
     t = ctx.world.track
     zones = ctx.layout.setdefault("zones", [])
-    volumes = {"centre": [575., 80., -60.], "size": [1050., 260., 1200.]}
+    # Omit the same five columns from the ground mesh and collider as from both road decks.
+    x = ctx.terrain.centres[:, 0].reshape(ctx.terrain.hole.shape)
+    ctx.terrain.hole |= (x > 32) & (x < 72)
+    volumes = {"centre": [625., 80., 16.], "size": [1150., 360., 1760.]}
     ctx.layout["skyRegion"] = {**volumes, "model": "mb_orbit", "hide": ["Towers", "Skyline", "HoloSigns", "Mountains"],
-                               "sheltered": True}
-    divide = volumes["centre"][0] - volumes["size"][0] / 2
-    ctx.models["mb_sky"] = [_panorama(t, divide, False)]
-    ctx.models["mb_orbit"] = [_panorama(t, divide, True)]
+                               "exteriorUV": [-3, 90 / 66, 0.75, 4 / 66], "interiorUV": [1, 1, 0, 0], "sheltered": True}
+    ctx.models["mb_sky"] = [_panorama(t, 28, False)]
+    ctx.models["mb_orbit"] = [_panorama(t, 76, True)]
     zones.append({**volumes, "kind": "Effect", "effect": "moon_gravity"})
     ctx.layout.setdefault("effects", {})["moon_gravity"] = {"name": "Moon gravity", "duration": 0.18,
                                                             "gravityMultiplier": 0.45, "gripMultiplier": 1.5}
@@ -31,6 +33,8 @@ def build(ctx) -> None:
                                 _window(t, name, frame)])
             zones.append({"kind": "Portal", "centre": frame.c.tolist(), "yaw": yaw, "size": [40, 42, 16],
                           "exit": [to, frame.c[1], z], "exitYaw": yaw, "window": t.mat("Window" + name)})
+            if k == 0:
+                zones[-1]["legacyDeck"] = {"centre": [52, 1, z], "size": [40, 1, 28.8], "material": t.mat("Boulevard")}
             ctx.layout.setdefault("sounds", []).append({"clip": "mb_portal.ogg", "pos": frame.c.tolist(),
                                                         "volume": 0.85, "full": 12.0, "fade": 80.0})
             ctx.layout.setdefault("fx", []).append({"prefab": "VFX_Sparkle", "pos": frame.at(0, 15).tolist(), "scale": 3.0})
@@ -59,17 +63,17 @@ def _facing(mesh: MeshData, slot: int, ids: list, want: np.ndarray) -> None:
 
 
 def _panorama(t, divide: float, lunar: bool) -> MeshData:
-    """Stop each depth-writing sky at the divide. The other world lies outside its shell."""
+    """Box-projected shells with mesh UVs for the baker and clients without ray-based panorama sampling."""
     mesh = MeshData("SpaceSky" if lunar else "Sky", [t.mat("Space" if lunar else "Sky")])
     # Each eye stays inside its half, even on the highest bridge and in the crater. The sky's parent
     # sits at the centre of the entire map, so both offsets below are relative to that parent.
-    centre_x = 480.0 if lunar else -340.0
+    centre_x = 615.0 if lunar else -550.0
     origin = np.array([centre_x - t.centre[0], 0., 0.])
     grid = {}
     for i, a in enumerate(np.linspace(0, 2 * np.pi, 65)):
         for j, e in enumerate(np.radians(np.linspace(-90, 90, 31))):
             d = np.array([np.cos(e) * np.cos(a), np.sin(e), np.cos(e) * np.sin(a)])
-            radius = t.sky_radius
+            radius = t.sky_radius / np.max(np.abs(d))
             if d[0] * (divide - centre_x) > 0:
                 radius = min(radius, (divide - centre_x) / d[0])
             uv = ((i / 64, max(0., e * 2 / np.pi)) if lunar else

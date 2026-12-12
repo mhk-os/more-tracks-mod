@@ -1,5 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""What moves on the Stadium track: the players and the referee running their loops on the pitch, the goalkeepers in
+"""What moves on the Stadium track: the players running their loops on the pitch, the goalkeepers in
 their goal mouths, the giant ball rolling across the pitch now and then, the trams and the swaying
 inflatable mascot on the fan mile. Positions are in the layout's metres, times in seconds on the race clock."""
 import numpy as np
@@ -13,18 +13,17 @@ PLAYER_COLLIDER = [1.4, 3.5, 1.4]
 RUN = 7.0          # running speed of the players
 TURN = 0.4         # time a player takes to turn at a corner of its loop
 BALL_RADIUS = 3.2
-# Each player's loop on the pitch as its corners. Those in the south-west quarter cross the pitch route one at a time,
-# each a narrow post in its 22 m wide lane, the others play in the rest of the pitch.
+# Kit, corners of the run and which end of the ball's path to kick from, if either.
 PLAYERS = (
-    ("Red", ((-56, -46), (-26, -46), (-26, -16), (-56, -16))),
-    ("Blue", ((-82, -50), (-70, -6))),
-    ("Red", ((-8, -52), (8, -30), (-22, -32))),
-    ("Blue", ((-98, -42), (-104, -6), (-92, -24))),
-    ("Red", ((20, 20), (52, 36), (32, 4))),
-    ("Blue", ((62, -10), (40, -32), (72, -38))),
-    ("Red", ((-32, 30), (0, 46), (-10, 10))),
-    ("Blue", ((12, -4), (-14, 12))),
-    ("Ref", ((-24, 2), (8, -18), (30, 12), (0, 24))),
+    ("Red", ((-56, -46), (-26, -46), (-26, -16), (-56, -16)), None),
+    ("Blue", ((-82, -50), (-70, -6), (-82, -50)), 1),
+    ("Red", ((-8, -52), (8, -30), (-22, -32)), None),
+    ("Blue", ((-98, -42), (-104, -6), (-92, -24)), None),
+    ("Red", ((20, 20), (52, 36), (32, 4)), None),
+    ("Blue", ((62, -10), (40, -32), (72, -38)), None),
+    ("Red", ((0, 46), (-10, 10), (-32, 30), (-32, 50)), 0),
+    ("Blue", ((12, -4), (-14, 12)), None),
+    ("Blue", ((-24, 2), (8, -18), (30, 12), (0, 24)), None),
 )
 BALL_PATH = ((-18.0, 48.0), (-72.0, -50.0))
 BALL_TIMES = (4.0, 5.0, 4.0, 5.0)   # waits at the north end, rolls south, waits, rolls back
@@ -73,57 +72,124 @@ def build(ctx) -> None:
     mascot(ctx, movers)
 
 
-def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keeper: bool = False) -> None:
-    """Bake the joint tracks in world space with the same linear keys and race clock as the dress."""
+def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keeper: bool = False,
+        strike: float | None = None) -> None:
+    """Bake all joints on the same clock as the dress. Only the dressed torso carries a wall."""
+    meshes, pivots = stadium_hens.rig()
     scale = SCALES[size]
     movers = ctx.layout["movers"]
-    dress = {"name": name, "model": "sd_movers", "object": size + kit, "period": period, "keys": keys, "hazard": None}
+    dress = {"name": name, "model": "sd_movers", "object": size + kit, "period": period, "keys": [], "hazard": None}
     if size != "Practice":
         dress.update(hazard="Solid", aiAvoids=False, collider=[3.4, 5.7, 2.0] if size == "Drill" else PLAYER_COLLIDER)
     movers.append(dress)
-    parts = {}
-    for label in ("Head", "WingL", "WingR", "BootL", "BootR"):
-        parts[label] = []
-        movers.append({"name": name + label, "model": "sd_movers", "object": size + label.rstrip("LR"),
+    parts = {label: [] for label in pivots}
+    for label in parts:
+        movers.append({"name": name + label, "model": "sd_movers", "object": size + label,
                        "period": period, "keys": parts[label], "hazard": None})
+
+    def joint(label: str, rotation, lift: float = 0., reach: float = 0.) -> None:
+        dx, dy, dz = pivots[label]
+        parts[label].append([t, x + scale * (dx * c + (dz + reach) * s), y + scale * (dy + lift),
+                             z + scale * ((dz + reach) * c - dx * s), *quat_mul(facing, rotation)])
 
     cycle = round(period / (0.8 if keeper else 0.66))
     path = np.array([*keys, [period, *keys[0][1:]]])
     x_axis, z_axis = np.array([1., 0., 0.]), np.array([0., 0., 1.])
+    if keeper:
+        yaw = 2 * np.arctan2(path[0, 5], path[0, 7])
+        first_post = np.sign((path[0, [1, 3]] - path[1, [1, 3]]) @ (np.cos(yaw), -np.sin(yaw)))
     for a, b in zip(path, path[1:]):
         duration = b[0] - a[0]
+        dot = a[4:] @ b[4:]
         samples = int(np.ceil(duration * cycle * 8 / period))
         for i in range(samples):
             u = i / samples
             t, x, y, z = a[:4] + (b[:4] - a[:4]) * u
             # Unity interpolates the nearest quaternion, including the 180 degree turns.
-            facing = a[4:] * (1 - u) + b[4:] * (u if a[4:] @ b[4:] >= 0 else -u)
+            facing = a[4:] * (1 - u) + b[4:] * (u if dot >= 0 else -u)
             facing /= np.linalg.norm(facing)
+            # Sample the turn on the torso too. Rounding the endpoints alone can reverse a half turn in Unity.
+            if i == 0 or abs(dot) < 0.99999:
+                dress["keys"].append([t, x, y, z, *facing])
             yaw = 2 * np.arctan2(facing[1], facing[3])
-            right = np.array([np.cos(yaw), 0, -np.sin(yaw)])
+            c, s = np.cos(yaw), np.sin(yaw)
             phase = t / period * 2 * np.pi
             step = np.sin(cycle * phase)
             save = np.cos(phase) ** 6 if keeper else 0
-            nod = 0.046 * step ** 2 + 0.055 * save
-            head = quat_mul(facing, axis_quat(x_axis, 0.15 - nod * 2.6))
-            parts["Head"].append([t, x, y + scale * (1.39 + nod), z, *head])
+            # The warm-up pairs practise the same kick as the two passers at the ball's turnarounds.
+            kick = 0.0
+            if strike is not None:
+                kick = max(0., 1 - abs(t - strike) / 0.26)
+                windup = max(0., 1 - abs(t - strike + 0.21) / 0.25)
+                step = step * (1 - windup) - windup
+            elif size == "Practice" and not keeper:
+                kick = (0.5 - 0.5 * np.cos(phase)) ** 2
+
+            nod = 0.09 * step ** 2 - 0.16 * kick - 0.17 * save
+            look = yaw_quat(0.27 * np.cos(phase) if keeper else 0.09 * step)
+            joint("Head", quat_mul(look, axis_quat(x_axis, nod)))
             for side, suffix in ((-1, "L"), (1, "R")):
-                swing = side * step
-                wing = axis_quat(z_axis, side * (0.97 + 1.43 * save if keeper else 0.52))
-                flap = quat_mul(axis_quat(x_axis, 0.26 if keeper else 1.03 * swing), wing)
-                kick = axis_quat(z_axis, 0.48 * step + side * 0.15) if keeper else axis_quat(x_axis, -0.91 * swing)
-                for label, offset, height, rotation in (("Wing", 0.29, 1.052, flap), ("Boot", 0.158, 0.56, kick)):
-                    pivot = np.array([x, y + scale * height, z]) + right * (side * scale * offset)
-                    parts[label + suffix].append([t, *pivot, *quat_mul(facing, rotation)])
+                swing = side * (step * (1 - kick) + kick)
+                if keeper:
+                    # Reach over the shoulder nearest the post and open both hands to the shot.
+                    high = save * (1 + 0.24 * side * first_post * np.cos(phase))
+                    wing = quat_mul(axis_quat(z_axis, side * (0.47 + 1.03 * high)), yaw_quat(side * 0.6))
+                    flap = quat_mul(wing, axis_quat(x_axis, 0.56 + 0.1 * swing))
+                    pitch, roll = 0., 0.29 * step + side * 0.10
+                else:
+                    spread = axis_quat(z_axis, side * (0.48 + 0.26 * kick))
+                    flap = quat_mul(spread, axis_quat(x_axis, 1.11 + 0.77 * swing))
+                    pitch = -side * step * (0.56 if side * step > 0 else 0.42)
+                    roll = 0.
+                joint("Wing" + suffix, flap)
+                foot = "Foot" + suffix
+                strike_leg = kick if side > 0 else 0.
+                pitch = pitch * (1 - kick) - 1.38 * strike_leg
+                rotation = quat_mul(axis_quat(z_axis, roll), axis_quat(x_axis, pitch))
+                # Plant the sole, not the heel. The driver's long toes otherwise swing through the pitch.
+                up = (np.sin(roll), np.cos(roll) * np.cos(pitch), -np.cos(roll) * np.sin(pitch))
+                ground = pivots[foot][1] + (meshes[foot].v @ up).min()
+                lift = -ground * (1 - strike_leg) + 0.075 * max(0., side * np.cos(cycle * phase)) * (1 - kick)
+                joint(foot, rotation, lift, 0.145 * strike_leg)
     for frames in parts.values():
         frames[:] = np.round(frames, 5).tolist()
 
 
+def _pass_keys(end: int, corners: tuple) -> tuple[list, float, float]:
+    """Run back behind the ball, plant the support foot and meet the ball just as it starts to roll."""
+    period = sum(BALL_TIMES)
+    strike = sum(BALL_TIMES[:1 + 2 * end])
+    start = np.array(BALL_PATH[end])
+    direction = np.subtract(BALL_PATH[1 - end], start)
+    direction /= np.linalg.norm(direction)
+    # At full extension the leading toe reaches 1.28 design metres beyond the near edge of the ball.
+    contact = start - direction * (BALL_RADIUS + 1.28)
+    route = (contact, *corners, contact - direction * 1.65)
+    distance = np.linalg.norm(np.diff([*route, contact], axis=0), axis=1).sum()
+    follow = 0.35
+    speed = distance / (period - len(route) * TURN - follow)
+    keys, _ = loop_keys(route, sd.GROUND, speed)
+    keys.insert(1, keys[0].copy())
+    for i, key in enumerate(keys):
+        key[0] = (key[0] + strike + (follow if i else 0)) % period
+    keys.sort()
+    # Both routes cross time zero mid-straight. Split that leg so Unity can close the clip on its first key.
+    a, b = keys[-1], keys[0]
+    u = (period - a[0]) / (period - a[0] + b[0])
+    point = a[1:4] + u * np.subtract(b[1:4], a[1:4])
+    keys.insert(0, [0., *point, *a[4:]])
+    return keys, period, strike
+
+
 def players(ctx) -> None:
     y = sd.GROUND
-    for k, (kit, corners) in enumerate(PLAYERS):
-        keys, period = loop_keys(corners, y, RUN * (0.85 + 0.05 * (k % 4)))
-        hen(ctx, f"Player{k + 1}", kit, "Match", keys, round(period, 3))
+    for k, (kit, corners, end) in enumerate(PLAYERS):
+        if end is None:
+            strike = None
+            keys, period = loop_keys(corners, y, RUN * (0.85 + 0.05 * (k % 4)))
+        else:
+            keys, period, strike = _pass_keys(end, corners)
+        hen(ctx, f"Player{k + 1}", kit, "Match", keys, round(period, 3), strike=strike)
     for k, sign in enumerate((-1.0, 1.0)):
         x = sign * 85.5
         face = yaw_quat(np.arctan2(-sign, 0.0))

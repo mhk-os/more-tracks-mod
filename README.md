@@ -40,7 +40,7 @@ Turn off the vineyard road onto the limestone path through the olive grove (`Rou
 
 ## Stadium
 
-The 1.94 km city circuit starts on the fan mile. Pass the food trucks and team buses, climb the car park and jump from the top deck onto the stadium concourse. Follow the spiral down into the players' tunnel. When you emerge onto the running track, look for the hens in red and blue dresses. They kick and flap their wings as they run. The keepers shuffle across the goalmouths. A collision with a player knocks you aside. The giant ball flattens you.
+The 1.94 km city circuit starts on the fan mile. Pass the food trucks and team buses, climb the car park and jump from the top deck onto the stadium concourse. Follow the spiral down into the players' tunnel. When you emerge onto the running track, look for the MHK 2 drivers in red and blue dresses. Watch their feet for the next kick. The keepers shuffle across the goalmouths and reach for the ball. A collision with a player knocks you aside. The giant ball flattens you.
 
 Beyond the trophy plaza, each goalkeeper guards a boost pad. Time your run or take the open lane on the other side. Share the boulevard with the tram before turning onto the riverside promenade. Cross under the red steel arches and dive beneath the tram station. In the old town, drive under a ball lobbed across the cobbles or dodge it as it lands. Chase the alternating fan gates on the way home. There are 5 boost pads on the lap.
 
@@ -54,9 +54,11 @@ The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a r
 
 ## To Moon and Back
 
-Drive 2.22 km per lap, including 1.15 km on the Moon. Leave the starting grid between glass towers. Air taxis drop into marked bays along Skyline Boulevard. Climb through the glass tube on the skyway and cross Portal Plaza. Look through the blue gate to see the racers ahead on the Moon. Cut across the crater floor (`Route 1 (crater floor)`) to save 65 m, 160 m against 225 m on the rim. Jump the impact pit and pass under the solar collectors. Watch for supply rovers on the descent to the landing pad. The amber gate brings you back to the neon arcade and the canal park.
+Drive 3.32 km per lap, 1.60 km in the city and 1.73 km on the Moon. Dodge the taxis on Skyline Boulevard. Take the right boost up through the terminals, pass the shuttle on the roof and look for the left boost on the descent. Follow the glass tube to Portal Plaza. Through the blue gate you can see the racers ahead on the Moon.
 
-The full racing line measures 2,393 m. Each gate skips 88 m without changing speed or lateral position. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
+Cut across the crater floor (`Route 1 (crater floor)`) to save 65 m, 160 m against 225 m on the rim. Climb past the tracking dishes and race through the sighting hood. Keep inside the rover circling the radio mast. Jump the impact pit and pass under the solar collectors. Two supply rovers share the descent to the landing pad. The amber gate brings you back to the neon arcade and the canal park.
+
+The full racing line measures 3,499 m. Each crossing skips 88 m. The minimap follows the kart to the next stretch and shows only racers and items on that side. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
 
 ## Water
 
@@ -119,6 +121,8 @@ Where the road surface changes, for example from asphalt to cobbles, a strip of 
 
 The `extras` step groups moving parts by period and whether they move a collider. Each group loops on the race clock. Keep all the parts of a player in sync by giving them the same period and a key at time 0.
 
+Stadium uses the MHK 2 driver mesh. `Source/blender/stadium_player.npz` holds the pose and mesh parts. Both teams share `Textures/sd_player.jpg`. To extract them again, run `python3 Source/blender/stadium_player.py ../mhk-os-mhk2-mod` from this project with NumPy, SciPy and Pillow installed. A normal track build needs neither MHK 2 nor those Python packages.
+
 A `Boost` zone without its own effect uses `moretracks.buff.speed_pad`. This uses the MHK3 and TINcan sound and raises both top speed and acceleration by 25% for 3 seconds. Set `effect` on a zone to tune a pad independently of its painted surface.
 
 After the scenes, `MHK.Editor.Tracks.CoreVariantSetup.Run` with `Source/variants.json` makes the variant overlay scenes listed there, and `MHK.Editor.Lighting.TrackLightBaker.BakeTrack` bakes each scene. The lighting profile is `Tracks/Shared/moretracks_lighting.asset`. Barriers, foliage, mountains and the sea stay out of the bake, and the colour lightmaps are capped at 512 pixels. The bake moves the cut-out parts of a model, such as the fading decals on the terrain, into child renderers. The models are FBX files, which the bake leaves as they are, so it stores the split meshes in `<scene>/<scene>_CutoutSplits.asset` next to the lighting data.
@@ -159,21 +163,21 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 
 | Part | Ancient Greece | Stadium | North Pole | To Moon and Back |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 102,162 | 95,216 | 82,186 | 148,104 |
-| Foliage cards | 9,436 | 4,604 | 17,868 | 54 |
-| Barriers and bridge decks | 13,150 | 12,562 | 18,988 | 16,106 |
-| Details | 39,710 | 67,942 | 66,065 | 40,132 |
-| Mountains | 20,918 | 20,890 | 24,428 | 24,880 |
+| Terrain and roads | 102,162 | 95,216 | 82,186 | 168,074 |
+| Foliage cards | 9,436 | 4,604 | 17,868 | 576 |
+| Barriers and bridge decks | 13,150 | 12,562 | 18,988 | 27,596 |
+| Details | 39,710 | 67,942 | 66,065 | 60,844 |
+| Mountains | 20,918 | 20,890 | 24,428 | 23,924 |
 | Sky dome | 1,152 | 1,152 | 1,152 | 3,840 |
 | Regional sky | | | | 3,840 |
-| Moving parts | 440 | 5,096 | 2,952 | |
-| Props | 285,981 (582) | 170,779 (300) | 420,961 (619) | 172,344 (287) |
+| Moving parts | 440 | 11,592 | 2,952 | |
+| Props | 285,981 (582) | 170,779 (300) | 420,961 (619) | 171,438 (285) |
 
-The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track’s recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 45,424 triangles across all their instances.
+The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track’s recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
 
-The city and Moon each have a separate sky shell. They meet between the gates, so neither landscape shows through the other sky. A second camera draws only the part of the destination visible through each opening. It follows the driving camera and clips at the exit plane. A kart that straddles the opening appears on both sides. The editor and older clients use the view baked by `preview`. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the baked view.
+An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 108.0 MB of asset bundles and 67.4 MB of loose textures and music.
+The StandaloneOSX build has 111.3 MB of asset bundles and 67.8 MB of loose textures and music.
 
 ## License
 

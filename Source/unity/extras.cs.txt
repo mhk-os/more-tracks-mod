@@ -110,6 +110,23 @@ if (zones != null)
             var exit = child(go, "Exit").transform;
             exit.SetPositionAndRotation(V(z["exit"]), Quaternion.Euler(0f, (float)z["exitYaw"], 0f));
             zone.respawnPoint = exit;
+            var deck = z["legacyDeck"];
+            if (deck != null)
+            {
+                // Older clients ignore linked gates. Keep their crossing driveable without giving a current race
+                // anything to land on between worlds. The deck is specified in the generator's design metres.
+                var span = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                span.name = "Transfer bridge";
+                span.transform.SetParent(go.transform, false);
+                span.layer = 9;
+                var scale = (float)layout["scale"];
+                var size = V(deck["size"]) * scale;
+                span.transform.SetPositionAndRotation(V(deck["centre"]) * scale - Vector3.up * (size.y / 2f), Quaternion.identity);
+                span.transform.localScale = size;
+                span.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + (string)deck["material"] + ".mat");
+                span.AddComponent<MHK.Race.TrackSurface>().ApplyDefaults();
+                zone.transferBridge = span;
+            }
             if (z["window"] != null)
             {
                 var window = (string)z["window"];
@@ -325,6 +342,10 @@ if (region != null)
     alternate.transform.localPosition = Vector3.zero;
     sky.region = new Bounds(V(region["centre"]), V(region["size"]));
     sky.sheltered = (bool)region["sheltered"];
+    System.Func<Newtonsoft.Json.Linq.JToken, Vector4> projection = p => p == null ? Vector4.zero :
+        new Vector4((float)p[0], (float)p[1], (float)p[2], (float)p[3]);
+    sky.exteriorPanorama = projection(region["exteriorUV"]);
+    sky.interiorPanorama = projection(region["interiorUV"]);
     var interior = new System.Collections.Generic.List<Renderer>(alternate.GetComponentsInChildren<Renderer>());
     foreach (var r in interior)
     {

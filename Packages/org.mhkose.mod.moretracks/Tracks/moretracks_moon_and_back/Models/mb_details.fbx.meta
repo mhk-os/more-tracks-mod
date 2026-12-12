@@ -112,8 +112,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MB_Skyline
+    second: {fileID: 2100000, guid: 9c0147c94b36f47748958f77dff569e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MB_Steel
     second: {fileID: 2100000, guid: b66652176b21e470fb26028553731c34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_TickerNeon
+    second: {fileID: 2100000, guid: 5257d9e6d21e24b798bf66ad418a7e7f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

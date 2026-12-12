@@ -1,6 +1,6 @@
 # myoo-ignore: comments-in-file-header
-"""To Moon and Back: Skyline Boulevard, glass skyway, portal, crater rim or floor, impact jump,
-solar farm and orbital relay, landing pad, return portal, neon arcade and a sprint by the canal.
+"""To Moon and Back: Skyline Boulevard, rooftop interchange, glass skyway, portal, crater rim or floor,
+observatory, impact jump, solar farm and orbital relay, landing pad, return portal, neon arcade and canal.
 The two environments have separate skies. A road between each pair keeps older clients driveable.
 """
 import numpy as np
@@ -32,8 +32,12 @@ LAYOUT = (
     # Skyline Boulevard, heading north between the glass towers.
     (-484, -404, CITY_Y, 7.5), (-490, -330, CITY_Y, 7.5), (-486, -250, CITY_Y, 7.5), (-476, -170, CITY_Y, 7.5),
     (-474, -90, CITY_Y, 7.5), (-482, -10, CITY_Y, 7.5), (-494, 60, CITY_Y, 7.5),
-    # Up onto the skyway, weaving north-east between the towers.
-    (-500, 124, 3.0, 7.0), (-486, 188, 8.5, 7.0), (-446, 236, 13.0, 7.0), (-390, 258, SKYWAY_Y, 7.0),
+    # Climb through the terminal platforms, crest above the western rooftops and descend to the glass tube.
+    (-524, 94, 5, 7.3), (-576, 100, 14, 7.3), (-646, 85, 27, 7.3), (-680, 35, 39, 7.3),
+    (-677, -27, 52, 7.3), (-710, -98, 64, 7.3), (-769, -114, 72, 7.3), (-831, -62, 76, 7.3),
+    (-841, 34, 72, 7.3), (-805, 108, 62, 7.3), (-817, 183, 53, 7.3), (-785, 236, 44, 7.3),
+    (-711, 248, 32, 7.3), (-640, 213, 19, 7.3), (-592, 167, 10, 7.3), (-539, 156, 4, 7.3),
+    (-486, 188, 8.5, 7.0), (-446, 236, 13.0, 7.0), (-390, 258, SKYWAY_Y, 7.0),
     (-334, 280, SKYWAY_Y, 7.0), (-288, 322, SKYWAY_Y, 7.0), (-236, 350, SKYWAY_Y, 7.0), (-190, 384, 11.0, 7.0),
     (-154, 368, 6.0, 7.0), (-122, 336, 1.6, 7.5), (-89, 322, CITY_Y, 7.5),
     (-62, 322, CITY_Y, 7.0), (CITY_GATE, 322, CITY_Y, 7.0), (50, 322, CITY_Y, 7.0),
@@ -42,14 +46,21 @@ LAYOUT = (
     (240, 304, 2.0, 7.0), (279, 321, 2.0, 7.0), (306, 382, 2.5, 7.0),
     (346, 425, 3.2, 7.0), (403, 439, 3.6, 7.0), (463, 417, 3.2, 7.0),
     (497, 365, 2.4, 7.0), (525, 317, 2.0, 7.0), (560, 304, 2.0, 7.0),
-    (622, 307, 2.1, 7.0), (687, 345, 2.6, 7.0), (754, 363, 3.0, 7.5),
-    (808, 342, 3.0, 8.0), (830, 304, 3.0, 8.5),
+    # Telescope array, tracking tunnel, then the hairpin round the radio mast.
+    (622, 307, 2.1, 7.0),
+    (661, 332, 6, 7.3), (677, 400, 15, 7.3), (653, 486, 24, 7.3), (680, 549, 35, 7.3),
+    (750, 578, 41, 7.3), (816, 554, 40, 7.3), (860, 479, 34, 7.3), (920, 446, 25, 7.3),
+    (982, 455, 15, 7.3), (1019, 427, 12, 7.3), (1016, 375, 10, 7.3), (968, 354, 9, 7.3),
+    (909, 369, 7, 7.3), (859, 359, 4, 7.3),
+    (830, 304, 3.0, 8.5),
     # Give the jump a full straight in both directions. Keep a collinear control
     # beyond each end so the bends cannot pull the landing out of line.
     (830, 270, 3.0, 9.0), (830, 160, 3.0, 9.0), (830, 50, 3.0, 9.0),
     (830, -60, 3.0, 9.0), (830, -170, 3.0, 9.0), (830, -204, 3.0, 8.5),
     # The collectors wrap around the southern end of the ridge.
-    (815, -246, 3.0, 8.0), (769, -269, 3.0, 7.5), (714, -251, 3.0, 7.0),
+    (830, -300, 4, 7.3), (824, -368, 7, 7.3), (777, -431, 13, 7.3), (703, -435, 17, 7.3),
+    (639, -388, 12, 7.3), (645, -334, 7, 7.3), (703, -290, 4, 7.3),
+    (714, -251, 3.0, 7.0),
     # The rovers share the descent to the landing pad.
     (678, -200, 2.8, 7.0), (665, -136, 2.4, 7.0), (628, -81, 2.0, 7.0), (581, -46, 1.8, 7.5),
     (510, -75, 1.4, 7.5), (460, -86, 1.4, 7.5), (382, -80, 1.4, 7.5), (304, -101, 1.3, 7.0),
@@ -119,7 +130,10 @@ def moon_height(xz: np.ndarray) -> np.ndarray:
     hills = 24.0 + 8.0 * np.sin(3 * a + 0.5) + 6.0 * np.sin(7 * a - 1.2) + 3.0 * np.sin(17 * a)
     h += hills * smooth((r - 236.0) / 50.0) * smooth((344.0 - r) / 34.0)
     h += 39.0 * np.exp(-((x - 333) / 32) ** 2 - ((z + 206) / 135) ** 2)
-    edge = np.minimum.reduce((x + 355, 635 - x, z + 696, 403 - z))
+    h += 30 * np.exp(-((x - 335) / 140) ** 2 - ((z - 430) / 110) ** 2)
+    h += _crater(np.hypot(x - 515, z - 299), 42, 9, 6)
+    h += _crater(np.hypot(x - 310, z + 491), 54, 7, 9)
+    edge = np.minimum.reduce((x + 355, 761 - x, z + 830, 648 - z))
     spurs = 18 * np.sin(x / 32 + z / 53) + 10 * np.cos(z / 18 - x / 25) + 7 * np.sin(x / 10 + z / 9)
     return h + (49 + hills + spurs) * smooth((118 + spurs * 0.6 - edge) / 114)
 
@@ -138,31 +152,37 @@ class MoonAndBack(Track):
     ORIGIN, CITY_GATE, MOON_GATE, CROSSINGS = ORIGIN, CITY_GATE, MOON_GATE, CROSSINGS
     LAUNCH_PADS, CRATER, JUMP_AT, SKYWAY_Y = LAUNCH_PADS, CRATER, JUMP_AT, SKYWAY_Y
     HOVERCAR_YAW = -90.0  # turns the hover car's nose (its +x) to the direction it flies
-    terrain_min = (-600.0, -660.0)
-    terrain_size = (1700.0, 1200.0)
-    centre = (250.0, -60.0)
-    sky_radius = 1700.0
+    terrain_min = (-1120.0, -864.0)
+    terrain_size = (2320.0, 1760.0)
+    cell = 8.0
+    centre = (0.0, 0.0)
+    sky_radius = 2800.0
     road_blend = 18.0
     roads = (RoadSpec("Main", MAIN, 7.0, 3.0, zone="city", widths=WIDTHS),
              RoadSpec("CraterRoute", CRATER_ROUTE, 6.5, 2.0, zone="crater", route="Route 1 (crater floor)"))
     finish_at = (-488.0, -300.0)
     zones = (("Main", (-484.0, -404.0), (-494.0, 60.0), "boulevard"),
-             ("Main", (-500, 124), (-154, 368), "skyway"),
+             ("Main", (-494, 60), (-539, 156), "interchange"),
+             ("Main", (-539, 156), (-154, 368), "skyway"),
              ("Main", (-154, 368), (-62, 322), "plaza"),
              ("Main", (-62, 322), (MOON_GATE, 322), "portal"),
-             ("Main", (MOON_GATE, 322), (830, -170), "moon"),
+             ("Main", (MOON_GATE, 322), (622, 307), "moon"),
+             ("Main", (622, 307), (830, 304), "array"),
+             ("Main", (830, 304), (830, -170), "moon"),
              ("Main", (830, -170), (714, -251), "solar"),
              ("Main", (714, -251), (581, -46), "relay"),
              ("Main", (581, -46), (382, -80), "base"),
              ("Main", (382, -80), (MOON_GATE, -228), "moon"),
              ("Main", (MOON_GATE, -228), (-62, -228), "portal"),
              ("Main", (-227, -247), (-97, -392), "arcade"),
-             ("Main", (-112, -475), (-388, -530), "park"))
+             ("Main", (-112, -475), (-388, -530), "park"),
+             ("Main", (32, 322), (72, 322), "gap"), ("Main", (72, -228), (32, -228), "gap"))
     jumps = (JumpSpec("Main", lunar(*JUMP_AT), gap=15.0, lip=1.5, ramp=16.0, drop=2.0, width=40.0),)
     waters = (WaterSpec("Canal", CANAL, 9.0, 4.0, -2.4, -0.4),
               WaterSpec("Pit", PIT, PIT_HALF, 11.0, -5.5, -3.6, material=""))
     surfaces = {"city": "Boulevard", "boulevard": "Boulevard", "skyway": "SkyRoad", "plaza": "Boulevard",
                 "portal": "Boulevard", "moon": "MoonRoad", "base": "PadRoad", "crater": "MoonRoad", "ramp": "MoonRoad",
+                "interchange": "SkyRoad", "array": "PadRoad",
                 "solar": "PadRoad", "relay": "MoonRoad", "arcade": "ArcadeFloor", "park": "ParkPath", "bridge": "ParkPath"}
     surface_tiles = {"ArcadeFloor": 7.0, "ParkPath": 6.0, "PadRoad": 8.0}
     surface_across = {"Boulevard": 14.0, "SkyRoad": 14.0, "MoonRoad": 16.0}
@@ -174,11 +194,11 @@ class MoonAndBack(Track):
     soft_edges = ("MoonRoad",)
     barrier_styles = {"city": "rail", "boulevard": "rail", "skyway": "wall", "portal": "wall", "moon": "rockwall",
                       "crater": "rockwall", "arcade": "wall", "park": "hedge", "bridge": "rail", "ramp": "wall",
-                      "country": "rail", "solar": "wall", "relay": "rockwall"}
+                      "interchange": "wall", "array": "rail", "solar": "wall", "relay": "rockwall"}
     runoff_zones = {"bridge": 0.9, "skyway": 1.2, "portal": 2.0, "arcade": 1.6, "boulevard": 2.6, "moon": 3.0,
-                    "ramp": 3.0, "base": 3.0}
+                    "interchange": 1.2, "array": 2.0, "ramp": 3.0, "base": 3.0}
     open_zones = {"plaza": 52.0, "base": 46.0}
-    stilt_zones = ("skyway",)
+    stilt_zones = ("interchange", "skyway")
     curb_zones = ("city", "boulevard", "arcade", "park")
     shoulder_zones = ()
     tinted_surfaces = ("MoonRoad", "ParkPath")
@@ -189,7 +209,8 @@ class MoonAndBack(Track):
     ground_fades = ("Park", "Regolith")
     ground_physics = {"Regolith": "DeepSand", "MoonRock": "DeepSand", "Park": "Grass"}
     runoff_material = "Sidewalk"
-    runoff_surfaces = {"moon": "Regolith", "crater": "Regolith", "base": "Pad", "park": "Park", "solar": "Pad", "relay": "Regolith"}
+    runoff_surfaces = {"moon": "Regolith", "crater": "Regolith", "base": "Pad", "park": "Park", "solar": "Pad",
+                       "relay": "Regolith", "array": "Regolith"}
     mountains = {"peak": (50, 95), "hills": (8, 18), "snow": 10000, "foot": "Park", "rock": "Rock", "snow_mat": "Rock"}
     unity = {
         "sky": "mb_sky", "sun": [50, 140, 0], "sunColor": [1.0, 0.96, 0.9], "sunIntensity": 1.35,
@@ -202,7 +223,6 @@ class MoonAndBack(Track):
         x, z = xz[:, 0], xz[:, 1]
         park = smooth((-420.0 - z) / 40.0) * 0.9 * (np.sin(x / 41.0 + 0.3) * np.cos(z / 29.0) + 0.5)
         city = 0.8 + np.maximum(park, 0.0)
-        # Keep the entire slope, including terrain triangles that span the divide at x=50, behind the city sky.
         inner = smooth((x - 74.0) / 38.0)
         return city * (1 - inner) + moon_height(xz) * inner
 

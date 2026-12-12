@@ -12,8 +12,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: SD_CarPaint
-    second: {fileID: 2100000, guid: db54ac9793ac24f66a20496280fa7316, type: 2}
+      name: SD_Player
+    second: {fileID: 2100000, guid: 7493029db38ed467d92f2709cfaed767, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -91,7 +91,7 @@
     ],
     "MB_TowerWindows": [
       "mb_facade",
-      "tint"
+      "tint emit0.22"
     ],
     "MB_Neon_Cyan": [
       "mb_neon",
@@ -107,7 +107,11 @@
     ],
     "MB_HoloNeon": [
       "mb_holo",
-      "add"
+      "emit1 noreceive"
+    ],
+    "MB_TickerNeon": [
+      "mb_ticker",
+      "add emit1 noreceive scroll0.12,0"
     ],
     "MB_ShopWindow": [
       "mb_shop",
@@ -160,7 +164,7 @@
     ],
     "MB_Skyline": [
       "mb_cut_skyline",
-      "cutout"
+      "cutout tint emit0.28"
     ],
     "Prop_mb_rover": [
       "mb_rover",
@@ -213,6 +217,9 @@
     ],
     "aniso": [
       "mb_deckroad",
+      "mb_ticker",
+      "mb_holo",
+      "mb_shop",
       "mb_pad",
       "mb_plaza",
       "mb_regolith"

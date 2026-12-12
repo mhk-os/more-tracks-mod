@@ -18,7 +18,6 @@ EARTH_U = 0.75  # where the Earth stands across the space panorama
 EARTH = (0.1665, 0.459, 0.2015)  # the Earth's centre in the source image (fractions of width and height), its radius in heights
 # The panorama spans 360 degrees round and 90 up, so at the Earth's height (about 48 degrees) a texel covers 0.75 times
 # as much sky across as up. The Earth is narrowed to that much of its height to look round on the dome.
-EARTH_ASPECT = 0.75
 RNG = np.random.default_rng(2026)
 CYAN, PINK, AMBER = np.array([70, 235, 255], np.float32), np.array([255, 80, 200], np.float32), np.array([255, 200, 90], np.float32)
 
@@ -116,6 +115,7 @@ def city(img, out: Path) -> None:
     glass[:, frame] = (210, 225, 235)
     tx.save(glass, out / "mb_glass.jpg")
     tx.save(_shops(), out / "mb_shop.jpg")
+    tx.save(_ticker(), out / "mb_ticker.jpg")
     skyline = tx.alpha_crop(img("cut_mb_skyline"))
     skyline[..., 3] = np.where(skyline[..., 3] > 150, 255, 0)
     tx.cutout(tx.fit(tx.strip_tile(skyline), 2048, 512), out / "mb_cut_skyline.png")
@@ -127,22 +127,91 @@ def _brushed(size: int, colour) -> np.ndarray:
     return np.array(colour, np.float32) * (1 + 0.06 * streaks)[..., None]
 
 
-def _shops(w: int = 1024, h: int = 256) -> np.ndarray:
-    """A row of 4 shop fronts with lit windows, glowing displays and coloured awnings, tiling along u."""
-    a = np.zeros((h, w, 3), np.float32) + (58, 60, 76)
-    colours = (PINK, CYAN, AMBER, np.array([140, 255, 120], np.float32))
-    for k in range(4):
-        x0, x1 = k * w // 4 + 10, (k + 1) * w // 4 - 10
-        a[int(h * 0.12):int(h * 0.62), x0:x1] = (200, 222, 236)
-        glow = ndimage.gaussian_filter(RNG.random((int(h * 0.5), x1 - x0)), 6)
-        a[int(h * 0.12):int(h * 0.62), x0:x1] += (colours[k] * 0.35)[None, None, :] * (glow > glow.mean())[..., None]
-        a[int(h * 0.66):int(h * 0.8), x0:x1] = colours[(k + 1) % 4] * 0.9
-        a[int(h * 0.62):int(h * 0.66), x0:x1] = (240, 240, 250)
-        door = (x0 + x1) // 2
-        a[int(h * 0.12):int(h * 0.62), door - 18:door + 18] = (40, 44, 60)
-    a[: int(h * 0.12)] = (34, 36, 48)
-    a[int(h * 0.8):] = (220, 226, 236)
-    return a
+def _label(draw, x, y, text, width, size, colour, stroke=2) -> None:
+    """Fit the lettering between the end caps while keeping short signs chunky."""
+    font = ImageFont.load_default(size=size)
+    length = draw.textlength(text, font=font)
+    if length > width:
+        font = ImageFont.load_default(size=int(size * width / length))
+    draw.text((x, y), text, anchor="mm", font=font, fill=colour, stroke_width=stroke)
+
+
+def _display(d, left, colour, index) -> None:
+    for shelf in (164, 200):
+        for k in range(4):
+            px = left + 4 + k * 16
+            h = 12 + (k * 5 + index * 3 + shelf) % 16
+            d.rounded_rectangle((px, shelf - h, px + 11, shelf), 3, fill=colour if k % 2 else "#fff3c0")
+        d.rectangle((left, shelf, left + 67, shelf + 6), fill="#1e375c")
+
+
+def _shops() -> np.ndarray:
+    """Four shop bays with recessed doors, lit shelves, striped awnings and reflections on the glass."""
+    image = Image.new("RGB", (1024, 256), (29, 34, 60))
+    d = ImageDraw.Draw(image)
+    shops = (("COMET", "#ff6094"), ("FUEL", "#31ebf4"), ("JET CAFE", "#ffb446"), ("DISCO", "#b48aff"))
+    for i, (name, colour) in enumerate(shops):
+        x = i * 256
+        d.rectangle((x + 4, 0, x + 251, 255), fill="#475277")
+        d.rounded_rectangle((x + 10, 4, x + 246, 66), 15, fill="#192441", outline=colour, width=4)
+        _label(d, x + 128, 34, name, 199, 39, "#fffad7", 1)
+        d.rectangle((x + 15, 72, x + 240, 240), fill="#142049")
+        for j in range(3):
+            left = x + 21 + j * 73
+            d.rectangle((left, 84, left + 67, 229), fill="#346ba0")
+            d.rectangle((left, 95, left + 67, 137), fill="#5b97c7")
+            if j == 1:
+                d.rectangle((left + 4, 109, left + 63, 233), outline="#dbe9f8", width=4)
+                d.rectangle((left + 31, 110, left + 36, 235), fill="#17334c")
+                d.rectangle((left + 24, 166, left + 42, 181), fill="#fff3ac")
+            else:
+                _display(d, left, colour, i)
+            d.polygon([(left + 4, 155), (left + 49, 90), (left + 63, 90), (left + 4, 179)], fill="#8bd3e1")
+        for j in range(12):
+            px = x + 8 + j * 20
+            d.rounded_rectangle((px, 71, px + 19, 98), 6, fill=colour if j % 2 else "#f9dec3")
+        d.rectangle((x + 12, 240, x + 243, 244), fill=colour)
+    return np.asarray(image)
+
+
+def _star(d, x, y, radius, colour) -> None:
+    r = radius
+    d.polygon([(x, y - r), (x + r / 4, y - r / 4), (x + r, y), (x + r / 4, y + r / 4),
+               (x, y + r), (x - r / 4, y + r / 4), (x - r, y), (x - r / 4, y - r / 4)], fill=colour)
+
+
+def _lit(image) -> np.ndarray:
+    """Keep the brightest parts sharp under a soft bloom. Dim every fifth row like an LED panel."""
+    pixels = np.asarray(image, dtype=np.float32)
+    pixels += ndimage.gaussian_filter(np.maximum(pixels - 88, 0), (6, 6, 0), mode="wrap") * 0.62
+    pixels[::5] *= 0.81
+    return pixels
+
+
+def _ticker() -> np.ndarray:
+    """Two looping text ribbons, runway lights and a diagonal glint share one scrolling additive texture."""
+    image = Image.new("RGB", (2048, 512))
+    d = ImageDraw.Draw(image)
+    for y, messages, colour in ((78, ("TO MOON AND BACK", "SKYLINE EXPRESS"), "#39e7ff"),
+                                (237, ("COMET CLUB", "ARCADE OPEN", "NOVA NIGHTS"), "#ff5aaf")):
+        w = image.width / len(messages)
+        for k, message in enumerate(messages):
+            x = w * (k + 0.5)
+            _label(d, x, y, message, w - 143, 92, "#fff6be" if k % 2 else colour, 3)
+            for side in (-1, 1):
+                d.line((x - w * 0.41, y + side * 56, x + w * 0.41, y + side * 56), fill=colour, width=4)
+            _star(d, x - w / 2 + 47, y, 35, "#ffe077")
+    for x in range(0, 2048, 256):
+        for k, colour in enumerate(("#3774ca", "#5cbdf2", "#9dfff3")):
+            start = x + 32 + k * 56
+            d.line([(start + 30, 342), (start, 368), (start + 30, 394)], fill=colour, width=15, joint="curve")
+    # Soft vertical bars. A skew in the poster UVs sends them diagonally across the painted panels.
+    for x in (94, 750, 1410):
+        for dx in range(-88, 89):
+            intensity = int(89 * np.exp(-(dx / 37) ** 2))
+            d.line((x + dx, 432, x + dx, 501), fill=(intensity // 2, intensity, intensity))
+        d.line((x + 55, 432, x + 55, 501), fill="#45757a", width=9)
+    return _lit(image)
 
 
 def space(img, out: Path) -> None:
@@ -161,7 +230,14 @@ def space(img, out: Path) -> None:
     t = tx.smooth(np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / (w // 8), 0, 1))[None, :, None]
     a = a * t + rolled * (1 - t)
     # The space sky glows (emission 1) and is seen close up, so its blacks lift a little towards a deep navy.
-    a = a * 1.1 + np.array([6, 8, 20], np.float32)
+    a = a * 0.91 + np.array([4, 6, 16], np.float32)
+    # Tiny stars, uniform per solid angle. Fade the pole to one colour to remove the pinwheel at zenith.
+    stars = np.random.default_rng(42)
+    x = stars.integers(0, w, 1850)
+    y = (np.arccos(stars.random(len(x))) * (2 * a.shape[0] / np.pi)).astype(int)
+    outside = np.hypot((x / w - EARTH_U) * 3.46, y / a.shape[0] - 2 / 3) > 0.1
+    a[y[outside], x[outside]] += stars.uniform(48, 232, (int(outside.sum()), 1))
+    a[:72] = a[:72] * np.linspace(0, 1, 72)[:, None, None] + np.array([6, 9, 20]) * np.linspace(1, 0, 72)[:, None, None]
     tx.save(a, out / "mb_space.jpg")
     size = 512
     plates = np.zeros((size, size, 3), np.float32) + (54, 60, 74)
@@ -179,7 +255,7 @@ def space(img, out: Path) -> None:
 
 
 def _round_earth(a: np.ndarray, stretch: float) -> np.ndarray:
-    """The panorama with the Earth narrowed to EARTH_ASPECT, the stars of the same rows further along behind it.
+    """The panorama with a perspective-correct Earth, the stars of the same rows further along behind it.
     stretch is how much wider than tall the resizing made the source's texels."""
     h, w, _ = a.shape
     cx, cy, ry = int(EARTH[0] * w), int(EARTH[1] * h), int(EARTH[2] * h)
@@ -190,19 +266,25 @@ def _round_earth(a: np.ndarray, stretch: float) -> np.ndarray:
     yy, xx = np.mgrid[y0:y1, x0:x1]
     old = np.clip((1.0 - np.hypot((xx - cx) / (rx + 6), (yy - cy) / (ry + 6))) * ry / 12.0, 0, 1)[..., None]
     out[y0:y1, x0:x1] = a[y0:y1, x0 + w // 2:x1 + w // 2] * old + a[y0:y1, x0:x1] * (1 - old)
-    nw = int((x1 - x0) * EARTH_ASPECT * ry / rx)
-    small = np.asarray(Image.fromarray(disc.astype(np.uint8)).resize((nw, y1 - y0), Image.LANCZOS), dtype=np.float32)
-    yy, xx = np.mgrid[0:y1 - y0, 0:nw]
-    r = np.hypot((xx - nw / 2) / (nw / 2 - 8), (yy - (y1 - y0) / 2) / (ry))
-    mask = np.clip((1.0 - r) * ry / 3.0, 0, 1)[..., None]
-    nx0 = cx - nw // 2
-    out[y0:y1, nx0:nx0 + nw] = small * mask + out[y0:y1, nx0:nx0 + nw] * (1 - mask)
+    # A distant Earth spans 16 degrees. Longitude narrows with latitude, so a circular crop on the
+    # source is not circular in the panorama. Project the disc onto the tangent plane at its centre.
+    radius = np.radians(8.0)
+    lat = np.radians(30.0)
+    cy = round(h * (1 - 2 * lat / np.pi))
+    yy, xx = np.mgrid[cy - 110:cy + 110, cx - 72:cx + 72]
+    elevation = (1 - yy / h) * (np.pi / 2)
+    azimuth = (xx - cx) * (2 * np.pi / w)
+    east = np.cos(elevation) * np.sin(azimuth) / np.sin(radius)
+    north = (np.sin(elevation) * np.cos(lat) - np.cos(elevation) * np.cos(azimuth) * np.sin(lat)) / np.sin(radius)
+    mask = tx.smooth(np.clip((1.02 - np.hypot(east, north)) * 20, 0, 1))[..., None]
+    coords = [ry + 8 - north * ry, rx + 8 + east * rx]
+    small = np.stack([ndimage.map_coordinates(channel, coords, order=1, mode="nearest") for channel in disc.transpose(2, 0, 1)], axis=2)
+    out[yy, xx] += mask * (small - out[yy, xx])
     return out
 
 
 def glow(out: Path) -> None:
-    """The neon tubes' white-hot core with a soft edge (tinted per material), the portal's swirl, and the hologram
-    signs on black for the additive material."""
+    """The neon tubes, the portal's swirl and the city's illustrated light boxes."""
     v = np.linspace(-1, 1, 64)
     core = np.exp(-(v / 0.45) ** 2)[:, None, None]
     tx.save(np.broadcast_to(80 + 175 * core, (64, 128, 3)).copy(), out / "mb_neon.jpg")
@@ -222,38 +304,61 @@ def glow(out: Path) -> None:
     tx.save(_holo(), out / "mb_holo.jpg")
 
 
-def _holo(w: int = 2048, h: int = 512) -> np.ndarray:
-    """4 hologram signs side by side on black: the Moon, a rocket, a kart and the portal, each with a word, a glowing
-    frame and scan lines."""
-    im = Image.new("RGB", (w, h), (0, 0, 0))
-    d = ImageDraw.Draw(im)
-    font = ImageFont.load_default(size=86)
-    cell = w // 4
-    looks = ((CYAN, "MOON"), (PINK, "LAUNCH"), (AMBER, "RACE"), (np.array([150, 120, 255]), "PORTAL"))
-    for k, (colour, word) in enumerate(looks):
-        c = tuple(int(v) for v in colour)
-        x0 = k * cell
-        d.rounded_rectangle((x0 + 18, 18, x0 + cell - 18, h - 18), 30, outline=c, width=10)
-        cx, cy = x0 + cell // 2, int(h * 0.38)
+def _holo() -> np.ndarray:
+    """Four square light boxes. The glint moves independently of the illustration and lettering."""
+    image = Image.new("RGB", (2048, 512), "#101332")
+    campaigns = (("MOON", "DAY TRIPS", "#45e6fa", "#204391"), ("BLAST", "OFF!", "#ff527d", "#74245c"),
+                 ("AIR TAXI", "24 H", "#ffbb40", "#4d3485"), ("COMET", "CLUB", "#b28aff", "#2d3787"))
+    for k, (title, line, neon, shadow) in enumerate(campaigns):
+        panel = Image.new("RGB", (512, 512), "#101332")
+        d = ImageDraw.Draw(panel)
+        d.rounded_rectangle((16, 16, 495, 495), 57, fill=shadow, outline=neon, width=10)
+        d.rounded_rectangle((33, 33, 478, 478), 42, fill="#141442", outline="#ffedbf", width=3)
+        d.ellipse((111, 54, 401, 344), fill=shadow)
+        for y in range(192, 324, 21):
+            d.rectangle((81, y, 430, y + (y - 176) // 13), fill="#141442")
+        for x, y, r in ((82, 162, 18), (130, 80, 11), (366, 69, 14), (430, 206, 12), (119, 234, 8)):
+            _star(d, x, y, r, "#fff6c1")
         if k == 0:
-            d.ellipse((cx - 90, cy - 90, cx + 90, cy + 90), outline=c, width=10)
-            for ox, oy, rr in ((-30, -20, 22), (35, 30, 16), (10, -55, 12)):
-                d.ellipse((cx + ox - rr, cy + oy - rr, cx + ox + rr, cy + oy + rr), outline=c, width=6)
+            # Crescent-shaped shading round a cratered, sunlit moon.
+            d.ellipse((152, 72, 368, 288), fill="#478aca", outline=neon, width=7)
+            d.ellipse((157, 76, 336, 266), fill="#fff3be")
+            for x, y, r in ((204, 139, 22), (266, 209, 31), (208, 209, 12), (300, 127, 11)):
+                d.ellipse((x - r, y - r, x + r, y + r), fill="#bc875e")
+                d.ellipse((x - r + 4, y - r + 6, x + r, y + r + 1), fill="#ebbb72")
+            d.arc((90, 130, 423, 248), 345, 189, fill=neon, width=10)
+            _star(d, 353, 233, 25, "#fffad7")
         elif k == 1:
-            d.polygon(((cx, cy - 110), (cx + 40, cy - 30), (cx + 40, cy + 60), (cx - 40, cy + 60), (cx - 40, cy - 30)), outline=c, width=10)
-            d.polygon(((cx - 40, cy + 20), (cx - 80, cy + 90), (cx - 40, cy + 70)), fill=c)
-            d.polygon(((cx + 40, cy + 20), (cx + 80, cy + 90), (cx + 40, cy + 70)), fill=c)
+            d.polygon([(209, 190), (119, 173), (174, 145), (252, 144), (284, 185),
+                       (282, 244), (238, 290), (239, 218)], fill=neon)
+            d.polygon([(198, 201), (149, 281), (229, 232)], fill="#ff8031")
+            d.polygon([(206, 200), (177, 251), (230, 219)], fill="#fff28a")
+            d.polygon([(182, 191), (238, 117), (300, 84), (369, 64), (346, 138),
+                       (306, 193), (241, 238)], fill="#fff0d9")
+            d.polygon([(300, 84), (369, 64), (346, 138)], fill=neon)
+            d.ellipse((241, 114, 302, 175), fill="#46ddff", outline=shadow, width=10)
+            d.ellipse((257, 124, 273, 141), fill="white")
+            d.line((208, 220, 256, 169), fill=neon, width=16)
         elif k == 2:
-            d.rounded_rectangle((cx - 110, cy - 20, cx + 110, cy + 40), 20, outline=c, width=10)
-            for ox in (-70, 70):
-                d.ellipse((cx + ox - 30, cy + 20, cx + ox + 30, cy + 80), fill=c)
-            d.line((cx - 40, cy - 20, cx - 10, cy - 70, cx + 40, cy - 70), fill=c, width=10)
+            d.rounded_rectangle((220, 96, 284, 132), 9, fill="#fff3b7")
+            d.polygon([(119, 196), (185, 122), (306, 122), (366, 196)], fill=neon)
+            d.polygon([(153, 193), (193, 137), (235, 137), (235, 193)], fill="#184574")
+            d.polygon([(249, 137), (299, 137), (342, 193), (249, 193)], fill="#62d8fb")
+            d.rounded_rectangle((90, 182, 418, 254), 29, fill=neon, outline="#fff3b3", width=8)
+            for j in range(16):
+                x, y = 157 + j * 13, 201 + (j % 2) * 13
+                d.rectangle((x, y, x + 12, y + 12), fill="#34122f")
+            d.ellipse((366, 195, 404, 231), fill="#fffece")
+            for x in (127, 314):
+                d.rounded_rectangle((x, 250, x + 61, 269), 9, fill="#47efff")
+                d.line((x + 6, 281, x + 55, 281), fill="#579ee8", width=5)
         else:
-            for rr in (100, 70, 40):
-                d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=c, width=8)
-        tw = d.textlength(word, font=font)
-        d.text((cx - tw / 2, int(h * 0.68)), word, fill=c, font=font)
-    a = np.asarray(im, dtype=np.float32)
-    a = a + ndimage.gaussian_filter(a, (8, 8, 0)) * 0.8
-    a *= np.where(np.arange(h) % 6 < 2, 0.65, 1.0)[:, None, None]
-    return np.clip(a, 0, 255)
+            d.polygon([(97, 255), (283, 88), (384, 160), (151, 290), (225, 203)], fill="#fd52ae")
+            d.polygon([(96, 296), (253, 159), (290, 212)], fill="#ffbf58")
+            d.ellipse((237, 72, 400, 235), fill=neon, outline="#fff3c7", width=9)
+            d.arc((181, 111, 448, 205), 352, 185, fill="#47eafa", width=13)
+            _star(d, 299, 121, 34, "#fff9ee")
+        _label(d, 256, 358, title, 390, 98, "#fff9dc", 3)
+        _label(d, 256, 435, line, 318, 53, neon)
+        image.paste(panel, (k * 512, 0))
+    return _lit(image)

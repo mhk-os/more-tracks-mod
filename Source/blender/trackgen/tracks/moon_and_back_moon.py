@@ -9,13 +9,14 @@ from ..track import rock_uv
 
 SHADE = {"mb_module": 0.4, "mb_rocket": 0.42, "mb_lander": 0.36, "mb_dish": 0.3, "mb_rover": 0.22, "mb_solar": 0.2,
          "mb_astronaut": 0.12}
-PLAIN = (165, -460, 986, 423)
+PLAIN = (165, -560, 1080, 641)
 
 
 def build(ctx) -> None:
     ctx.shade.update(SHADE)
     launch_pads(ctx)
     runway(ctx)
+    observatory(ctx)
     relay(ctx)
     base(ctx)
     rovers(ctx)
@@ -108,6 +109,68 @@ def runway(ctx) -> None:
     ctx.details.append(mesh)
 
 
+def observatory(ctx) -> None:
+    """Climb a line of tracking dishes. Race through the sighting hood and cut inside the relay mast."""
+    t, road = ctx.world.track, ctx.world.main
+    a, b = _road_span(road, "array")
+    s = road.spline
+    up = np.array([0., 1., 0.])
+    mesh = MeshData("TrackingStation", [t.mat(m) for m in ("Steel", "PadStripe", "Neon_Cyan", "PortalAmber", "SkyRoad")])
+    movers = ctx.layout.setdefault("movers", [])
+    for i, (fraction, side) in enumerate(((0.045, -1), (0.13, 1), (0.23, -1), (0.48, 1), (0.67, -1), (0.92, 1))):
+        d = a + (b - a) * fraction
+        f, r = s.tangent(d), s.right(d)
+        q = s.point(d) + r * side * (road.barrier_at(d) + 16)
+        edge = np.stack([(q + r * u + f * v)[[0, 2]] for u in (-8, 8) for v in (-8, 8)])
+        ys = ctx.terrain.surface(edge)
+        low, top = ys.min() - 3, max(ys.max(), q[1]) + 3.5
+        q[1] = (low + top) / 2
+        mesh.box(0, q, r * 9, up * (top - low) / 2, f * 9, uv_scale=7)
+        q[1] = top
+        mesh.box(1, q, r * 9.5, up * 1.4, f * 9.5, uv_scale=6)
+        mesh.box(2, q + up, r * 9.6, up * 0.24, f * 9.6, uv_scale=3)
+        ctx.props.occupied.append((q[0], q[2], 14))
+        keys = []
+        for k in range(16):
+            heading = np.arctan2(-r[0] * side, -r[2] * side) + 1.4 * np.sin(k * np.pi / 8 + i)
+            keys.append([k * 0.75, *map(float, q + up * 1.4), 0., float(np.sin(heading / 2)), 0., float(np.cos(heading / 2))])
+        movers.append({"name": f"TrackingDish{i}", "prefab": "mb_dish", "scale": t.size * 2.45,
+                       "period": 12., "keys": keys, "hazard": None})
+
+    # The steel shell follows the grade. Three illuminated bands mark each end in either direction of travel.
+    for i, d in enumerate(np.linspace(a + 0.29 * (b - a), a + 0.398 * (b - a), 13)):
+        c, r, f = s.point(d), s.right(d), s.tangent(d)
+        arch = [(-17, -4), (-17, 9), (-10, 17), (10, 17), (17, 9), (17, -4)]
+        for (u, h), (v, k) in zip(arch, arch[1:]):
+            mid = c + r * ((u + v) / 2) + up * ((h + k) / 2)
+            span = r * ((v - u) / 2) + up * ((k - h) / 2)
+            norm = np.cross(f, span)
+            norm /= np.linalg.norm(norm)
+            mesh.box(4 if h == k else 0, mid, span, norm * 0.55, f * 5, uv_scale=8)
+            if i in (0, 1, 2, 6, 10, 11, 12):
+                mesh.box(3 if i == 6 else 2, mid, span, norm * 0.86, f * 0.55, uv_scale=4)
+
+    # The tall antenna occupies the island inside the eastern switchback. The spinner runs along its outside lane.
+    c = np.array([977., 0., 408.])
+    c[1] = ctx.terrain.surface(c[[0, 2]][None])[0] - 4
+    x, z = np.eye(3)[[0, 2]]
+    for i in range(5):
+        w = 9 - i * 1.65
+        p = c + up * (i * 13 + 6.5)
+        mesh.box(i % 2, p, x * w, up * 6.5, z * w, uv_scale=7)
+        mesh.box(3, p + up * 6, x * (w + 1), up * 0.6, z * (w + 1), uv_scale=3)
+    ctx.props.occupied.append((c[0], c[2], 16))
+    keys = []
+    for i, angle in enumerate(np.arange(32) * np.pi / 16):
+        d = a + (b - a) * (0.717 + 0.033 * np.cos(angle))
+        q = s.point(d) - s.right(d) * 7.0
+        heading = np.arctan2(s.tangent(d)[0], s.tangent(d)[2]) + angle
+        keys.append([i * 0.34, *map(float, q), 0., float(np.sin(heading / 2)), 0., float(np.cos(heading / 2))])
+    movers.append({"name": "MastRover", "prefab": "mb_rover", "scale": t.size, "period": len(keys) * 0.34,
+                   "keys": keys, "hazard": "Touch", "aiAvoids": True, "sound": "mb_drive.ogg", "soundRange": [3, 32]})
+    ctx.details.append(mesh)
+
+
 def relay(ctx) -> None:
     """Race under the solar collectors, then slipstream a pair of rolling supply rovers."""
     road, t = ctx.world.main, ctx.world.track
@@ -115,8 +178,9 @@ def relay(ctx) -> None:
     mesh = MeshData("SunTrackers", [t.mat(m) for m in ("Steel", "PadStripe", "Neon_Cyan", "SkyRoad")])
     up = np.array([0., 1., 0.])
     a, b = _road_span(road, "solar")
-    for i, d in enumerate(np.arange(a + 30, b - 12, 40)):
-        c, side, along = s.point(d), s.right(d) * (-1 if i % 2 else 1), s.tangent(d)
+    for i, fraction in enumerate((0.07, 0.13, 0.19, 0.39, 0.45, 0.51, 0.72, 0.78, 0.84, 0.9)):
+        d = a + fraction * (b - a)
+        c, side, along = s.point(d), s.right(d) * (-1 if i // 3 % 2 else 1), s.tangent(d)
         foot = c + side * (road.barrier_at(d) + 4)
         y = float(ctx.terrain.surface(foot[[0, 2]][None])[0]) - 1
         top = max(y + 8, c[1] + 20)
