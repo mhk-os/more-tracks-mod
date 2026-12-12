@@ -160,15 +160,25 @@ def observatory(ctx) -> None:
         mesh.box(i % 2, p, x * w, up * 6.5, z * w, uv_scale=7)
         mesh.box(3, p + up * 6, x * (w + 1), up * 0.6, z * (w + 1), uv_scale=3)
     ctx.props.occupied.append((c[0], c[2], 16))
-    keys = []
-    for i, angle in enumerate(np.arange(32) * np.pi / 16):
-        d = a + (b - a) * (0.717 + 0.033 * np.cos(angle))
-        q = s.point(d) - s.right(d) * 7.0
-        heading = np.arctan2(s.tangent(d)[0], s.tangent(d)[2]) + angle
-        keys.append([i * 0.34, *map(float, q), 0., float(np.sin(heading / 2)), 0., float(np.cos(heading / 2))])
-    movers.append({"name": "MastRover", "prefab": "mb_rover", "scale": t.size, "period": len(keys) * 0.34,
-                   "keys": keys, "hazard": "Touch", "aiAvoids": True, "sound": "mb_drive.ogg", "soundRange": [3, 32]})
+    ds = a + (b - a) * np.linspace(0.75, 0.684, 17)
+    _shuttle(ctx, "MastRover", np.array([s.point(d) - s.right(d) * 7 for d in ds]), 10.88)
     ctx.details.append(mesh)
+
+
+def _shuttle(ctx, name: str, points: np.ndarray, period: float) -> None:
+    """The mesh faces +X. Stop to pivot through 2 quarter turns at each end of the supply run."""
+    keys = []
+    drive = period / 2 - 1.0
+    for start, leg in ((0.0, points), (period / 2, points[::-1])):
+        directions = np.gradient(leg, axis=0)
+        yaw = np.arctan2(directions[:, 0], directions[:, 2])
+        for tm, point, heading in zip(np.linspace(start, start + drive, len(leg)), leg, yaw, strict=True):
+            keys.append([tm, *point, 0, np.sin(heading / 2), 0, np.cos(heading / 2)])
+        mid = yaw[-1] / 2 + np.pi / 4
+        keys.append([start + drive + 0.5, *leg[-1], 0, np.sin(mid), 0, np.cos(mid)])
+    ctx.layout.setdefault("movers", []).append({"name": name, "prefab": "mb_rover", "scale": ctx.world.track.size,
+        "yaw": -90, "period": period, "keys": keys, "hazard": "Touch", "aiAvoids": True,
+        "sound": "mb_drive.ogg", "soundRange": [3, 32]})
 
 
 def relay(ctx) -> None:
@@ -199,15 +209,8 @@ def relay(ctx) -> None:
     for i, sign in enumerate((1, -1)):
         start = a + i * (b - a) * 0.48 + 28
         ds = np.linspace(start, start + (b - a) * 0.33, 14)
-        keys = []
-        for k, d in enumerate(np.r_[ds, ds[-2:0:-1]]):
-            p = s.point(d) + sign * s.right(d) * 6.5
-            v = s.tangent(d)
-            yaw = np.arctan2(v[0], v[2]) / 2
-            keys.append([k * 0.76, *map(float, p), 0., float(np.sin(yaw)), 0., float(np.cos(yaw))])
-        ctx.layout.setdefault("movers", []).append({"name": f"RelayRover{i}", "prefab": "mb_rover", "scale": t.size,
-            "period": len(keys) * 0.76, "keys": keys, "hazard": "Touch", "aiAvoids": True,
-            "sound": "mb_drive.ogg", "soundRange": [3, 32]})
+        points = np.array([s.point(d) + sign * s.right(d) * 6.5 for d in ds])
+        _shuttle(ctx, f"RelayRover{i}", points, 19.76)
         for d in ds[::4]:
             spot = s.point(d) - sign * s.right(d) * (road.barrier_at(d) + 10)
             ctx.props.place("mb_dish", "Orbital Relay", spot[0], spot[2], ctx.props.face_road(spot[0], spot[2]), 1.45, 1.5)
@@ -324,6 +327,10 @@ def rovers(ctx) -> None:
         ys = terrain.surface(pts)
         seg = np.hypot(*np.diff(pts, axis=0).T)
         times = np.concatenate([[0.0], np.cumsum(seg)]) / speed
-        keys = [[float(tm), float(q[0]), float(y), float(q[1])] for tm, q, y in zip(times[:-1], pts[:-1], ys[:-1])]
-        movers.append({"name": f"Rover{k}", "prefab": "mb_rover", "scale": t.size, "period": float(times[-1]), "keys": keys,
-                       "hazard": None})
+        # Match the tangent on either side of the loop seam, including the clockwise orbit.
+        keys = []
+        for tm, q, y, angle in zip(times[:-1], pts[:-1], ys[:-1], a[:-1], strict=True):
+            half = np.arctan2(-turn * rx * np.sin(angle), turn * rz * np.cos(angle)) / 2
+            keys.append([tm, q[0], y, q[1], 0, np.sin(half), 0, np.cos(half)])
+        movers.append({"name": f"Rover{k}", "prefab": "mb_rover", "scale": t.size, "yaw": -90,
+                       "period": float(times[-1]), "keys": keys, "hazard": None})

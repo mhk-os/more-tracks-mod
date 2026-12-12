@@ -257,6 +257,8 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
         node["pos"], node["width"] = pts(node["pos"]), node["width"] * s
     layout["gantryPosts"] = [pts(q) for q in layout["gantryPosts"]]
     layout["centre"] = pts(layout["centre"])
+    if "itemRows" in layout:
+        layout["itemRows"] = pts(layout["itemRows"])
     for c in layout["closeups"]:
         c["eye"], c["target"] = pts(c["eye"]), pts(c["target"])
     for j in layout["jumps"]:

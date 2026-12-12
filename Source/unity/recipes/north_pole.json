@@ -1,7 +1,9 @@
 {
   "cullBelow": {
-    "np_elf": 0.023, "np_nutcracker": 0.029, "np_gifts": 0.021, "np_lamp": 0.029,
-    "al_pine": 0.045, "np_tree": 0.045, "np_gingerbread": 0.031, "np_cottage": 0.03
+    "np_elf": 0.032, "np_nutcracker": 0.036, "np_gifts": 0.03, "np_lamp": 0.036,
+    "np_horse": 0.03, "np_teddy": 0.03, "np_polarbear": 0.026, "np_igloo": 0.036,
+    "np_reindeer": 0.031, "np_mailbox": 0.025, "al_snowman": 0.031,
+    "al_pine": 0.058, "np_tree": 0.054, "np_gingerbread": 0.041, "np_cottage": 0.04
   },
   "materials": {
     "Snow": ["np_snow", "tint"],

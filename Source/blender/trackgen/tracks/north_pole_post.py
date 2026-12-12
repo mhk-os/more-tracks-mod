@@ -71,7 +71,7 @@ def _ice_bridge(ctx, mesh: MeshData, wall: MeshData) -> None:
 
 
 def lantern_channel(ctx, floes: MeshData, wall: MeshData) -> None:
-    """The main line goes left of the lights. The wide right turn leads out past the igloos on blue arrows."""
+    """The upright fork sign points past the amber lamps or under the blue ice arch."""
     world = ctx.world
     m = world.track.mat
     mesh = MeshData("PolarBeacons", [m("SignalRed"), m("Trim"), m("Iron"), m("GoldLamp"), m("BlueLamp"), m("ChannelArrow")])
@@ -93,18 +93,6 @@ def lantern_channel(ctx, floes: MeshData, wall: MeshData) -> None:
             mesh.box(2, centre, EAST * 0.4, UP * 0.6, NORTH * 11)
             for side, uv in ((-1, (0, 0.5)), (1, (0.5, 1))):
                 _panel(mesh, 5, centre + NORTH * side * 8 + EAST * 0.45, -UP * side * 5, NORTH * side * 6, uv)
-    outer = world.road("Channel").spline
-    main = world.main.spline
-    start, end = main.nearest(outer.pts[[0, -1]][:, [0, 2]])[0]
-    for spline, a, b, uv in ((main, start, end, (0, 0.5)), (outer, 0, outer.length, (0.5, 1))):
-        for d in np.linspace(a + 35, b - 78, 10):
-            pos = spline.point(d)
-            pos[1] = float(ctx.terrain.surface(pos[[0, 2]])[0]) + 0.055
-            _panel(mesh, 5, pos, spline.right(d) * 4.7, spline.tangent(d) * 5.2, uv)
-    for d in (end + 4, end + 45, end + 75):
-        c = main.point(d)
-        c[1] = float(ctx.terrain.surface(c[[0, 2]])[0]) + 0.055
-        _panel(mesh, 5, c, main.right(d) * 4.7, main.tangent(d) * 5.2, (0, 0.5))
     # Follow the jagged rim itself so there is no painted strip suspended over open water.
     for (x, z, radius), (_, rim, _) in zip(world.track.ground_holes, ctx.terrain.holes, strict=True):
         ctx.props.occupied.append((x, z, radius * 1.2 + 5))

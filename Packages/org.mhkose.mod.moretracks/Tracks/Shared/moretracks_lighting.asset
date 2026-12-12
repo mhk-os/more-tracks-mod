@@ -329,3 +329,161 @@ MonoBehaviour:
       mergeDistance: 1
       minArea: 0
       shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 4693b8397f1804222b7fce17b91df691, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1.2
+    minimum: 0.35
+    sunShadowStrength: 0.65
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Roof*|Jungle*|Idol*|Offerings*|Houses*|Sierra*|ReservoirWater*
+    emitters:
+    - label: Amber shrine
+      objectPattern: Shrine*
+      materialPattern: SP_AmberLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.59, b: 0.18, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.59, b: 0.18, a: 1}
+      lightIntensity: 4.5
+      lightRange: 20
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Blue shrine
+      objectPattern: Shrine*
+      materialPattern: SP_BlueLamp*
+      glow: 1
+      glowColor: {r: 0.12, g: 0.84, b: 1, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 0.12, g: 0.84, b: 1, a: 1}
+      lightIntensity: 4.5
+      lightRange: 20
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: b7c816eb9b3114d619a293769b19cc74, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1
+    minimum: 0.36
+    sunShadowStrength: 0.61
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea
+    emitters:
+    - label: Oven
+      objectPattern: OvenLamps*
+      materialPattern: CK_OvenLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.78, b: 0.46, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.78, b: 0.48, a: 1}
+      lightIntensity: 5
+      lightRange: 25
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 463cb86a10f794682b40d1589b4e989b, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1.16
+    minimum: 0.35
+    sunShadowStrength: 0.74
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|ReefFault*|Causeway*|WorldAxis*|ClockTower*
+    emitters:
+    - label: Gate
+      objectPattern: Astrolabe*
+      materialPattern: JX_Lamp
+      glow: 1
+      glowColor: {r: 0.34, g: 0.82, b: 1, a: 1}
+      glowBake: 3.2
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 0.31, g: 0.75, b: 1, a: 1}
+      lightIntensity: 2.4
+      lightRange: 14
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 8
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Pearls
+      objectPattern: PearlVault*
+      materialPattern: JX_Lamp
+      glow: 1
+      glowColor: {r: 0.3, g: 0.92, b: 1, a: 1}
+      glowBake: 4.5
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 0.4, g: 0.94, b: 1, a: 1}
+      lightIntensity: 2.1
+      lightRange: 13
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 9
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 8ddd9f8630a5b428a8055a0b5dfd8a93, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 1.05
+    minimum: 0.47
+    sunShadowStrength: 0.7
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Redwoods|Undergrowth|Whitewater|Rapids
+    emitters:
+    - label: Mill lanterns
+      objectPattern: 
+      materialPattern: FR_Lantern
+      glow: 1
+      glowColor: {r: 1, g: 0.62, b: 0.22, a: 1}
+      glowBake: 1.3
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 1, g: 0.66, b: 0.24, a: 1}
+      lightIntensity: 4
+      lightRange: 9
+      spotAngle: 120
+      facing: 0
+      offset: 0.5
+      mergeDistance: 3
+      minArea: 0
+      shadowRadius: 0.1

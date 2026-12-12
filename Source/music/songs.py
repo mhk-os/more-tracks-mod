@@ -1,10 +1,10 @@
 # myoo-ignore: comments-in-file-header
-"""Masters the track music of the mod from the Suno songs in suno/.
+"""Masters the track music of the mod from the lossless mixes in suno/.
 
     python3 songs.py [track ...]
 
-suno/songs.json lists each track's song, an instrumental that Suno made from the style and negative style there (the
-clip id names the take, duration the length asked for). The script reads its lossless source (suno/<track>.flac) and
+suno/songs.json identifies Suno takes by clip id (duration is the length requested) and local arrangements by
+MIDI score and tempo (see render.py). The script reads each lossless source (suno/<track>.flac) and
 resamples it to 44.1 kHz. It trims the silence at both ends, fades out the last fade_out seconds where the take stops
 abruptly and writes Music/moretracks_<track>_music.ogg at -16 LUFS like the music of the other mods.
 """

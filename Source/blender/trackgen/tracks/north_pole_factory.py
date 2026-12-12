@@ -267,9 +267,8 @@ def _roof(ctx, mesh: MeshData, lights: MeshData, hall: tuple, fy: float) -> None
                      np.array([0, 0, 2.9 * g]), uv_scale=g)
         mesh.box(0, np.array([x, roof_y + height + 0.3 * g, z]), np.array([3.2 * g, 0, 0]), UP * 0.4 * g,
                  np.array([0, 0, 3.2 * g]), uv_scale=BRICK_TILE * g)
-        # Only the 2 outer chimneys smoke. Each smoke is some 90 particles, and the Low preset allows 500 in a frame,
-        # the tyre dust included.
-        if k in (0, 3):
+        # Leave particle headroom for snow bursts and all 6 karts kicking up powder.
+        if k == 0:
             smoke.append({"prefab": "VFX_Smoke", "pos": [x, roof_y + height + 1.5 * g, z], "scale": 3.0})
 
 

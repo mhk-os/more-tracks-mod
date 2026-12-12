@@ -225,7 +225,24 @@ if (movers != null && movers.Count > 0)
         {
             var clipAudio = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + (string)m["sound"]);
             if (clipAudio == null) log.AppendLine("no sound " + (string)m["sound"]);
-            else go.AddComponent<MHK.Effects.EffectLoopSound>().Configure(clipAudio, F(m["soundVolume"], 0.8f), m["soundRange"] != null ? (float)m["soundRange"][0] : 10f, m["soundRange"] != null ? (float)m["soundRange"][1] : 120f);
+            else
+            {
+                var volume = F(m["soundVolume"], 0.8f);
+                var full = m["soundRange"] != null ? (float)m["soundRange"][0] : 10f;
+                var fade = m["soundRange"] != null ? (float)m["soundRange"][1] : 120f;
+                if (m["soundAt"] != null)
+                {
+                    var cue = go.AddComponent<MHK.Race.TrackEventSound>();
+                    cue.clip = clipAudio;
+                    cue.period = period;
+                    cue.windowStart = (float)m["soundAt"];
+                    cue.windowEnd = Mathf.Min(period, cue.windowStart + 0.3f);
+                    cue.volume = volume;
+                    cue.range.fullVolumeDistance = full;
+                    cue.range.fadeDistance = fade;
+                }
+                else go.AddComponent<MHK.Effects.EffectLoopSound>().Configure(clipAudio, volume, full, fade);
+            }
         }
         // The keys as (time, position, rotation), the rotation facing along the motion where a key gives none. The clip
         // ends with the first key again at the period, so the loop has no jump.

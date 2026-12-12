@@ -39,6 +39,7 @@ MonoBehaviour:
   invertSteering: 0
   freezeKart: 0
   spinTurns: 0
+  spinTurnsPerSecond: 0
   spinSeconds: 1.5
   steadySpin: 0
   upwardImpulse: 0

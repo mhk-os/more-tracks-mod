@@ -1,8 +1,14 @@
 # more-tracks-mod
 
-8 new tracks for Moorhuhn Kart: Open Source Edition, raced in 2 cups. Open the project in Unity 6000.6.4f1, select `Packages/org.mhkose.mod.moretracks/MoreTracks.asset` and build it with MHK > Modding > Build Selected Packs as Mods. To try a build in the game project's play mode, add this project's `Builds/Mods` folder with MHK > Modding > Dev Mods Folders > Add Folder... in the game project. Leave play mode in the game project before you build, because a mod file replaced while play mode has it open can crash the editor.
+12 tracks for Moorhuhn Kart: Open Source Edition, raced in 3 cups. Open the project in Unity 6000.6.4f1, select `Packages/org.mhkose.mod.moretracks/MoreTracks.asset` and build it with MHK > Modding > Build Selected Packs as Mods. To try a build in the game project's play mode, add this project's `Builds/Mods` folder with MHK > Modding > Dev Mods Folders > Add Folder... in the game project. Leave play mode in the game project before you build, because a mod file replaced while play mode has it open can crash the editor.
 
-The Grand Tour Cup (`Cups/moretracks_cup.asset`, id `moretracks.cup_grand_tour`) races Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove in that order. The Special Cup (`Cups/moretracks_cup_special.asset`, id `moretracks.cup_special`) races Ancient Greece, Stadium, North Pole and To Moon and Back. Each track is 1.7 to 2.3 km a lap and runs 3 laps. A row of 4 item boxes stands about every 450 m (4 or 5 rows a lap), spread to the road's width, with a special box on each route and one on the main road about half a lap in. Every track has a night overlay. Alpine Pass and North Pole run forward only and have snow instead of rain. The other tracks can be driven in reverse and in the rain, and Dusty Gulch in a sandstorm too.
+The Grand Tour Cup (`Cups/moretracks_cup.asset`, `moretracks.cup_grand_tour`) starts in Tulip Valley. Drive Alpine Pass and Dusty Gulch before the finish at Coconut Cove.
+
+The Special Cup (`Cups/moretracks_cup_special.asset`, `moretracks.cup_special`) runs from Ancient Greece to Stadium and North Pole, then To Moon and Back.
+
+The Worlds Apart Cup (`Cups/moretracks_cup_worlds_apart.asset`, `moretracks.cup_worlds_apart`) opens in Cakelandia. After Scorpion Dungeon and Forest, race through the portals of The Junction.
+
+Each race lasts 3 laps. Look for rows of 4 item boxes about 450 m apart. Each side route has a special box. The main road has one near the middle of the lap. Every course has a night race. Snow replaces rain at North Pole and Alpine Pass. Dusty Gulch also has a sandstorm. The Worlds Apart Cup runs forward, as do North Pole and Alpine Pass.
 
 Each track is a string of different sections rather than one loop round the map, with a jump over a gap, a covered stretch and at least one route of its own beside the main road. The minimap shows the main road only. Barriers line most roads. Above them a reset curtain rises to 11 m and the ground beyond them resets a kart too, so a kart thrown over a barrier is put back on the track. Some stretches are open ground without barriers (a frozen lake, a beach, a village), where the ground resets a kart only beyond the open area or in water too deep to drive through. Where a jump crosses a gap, a fall zone under it catches karts that come up short.
 
@@ -50,15 +56,41 @@ The pitch route (`Route 1 (pitch)`) crosses the grass behind the west goal, 99 m
 
 This 1.94 km snow circuit starts at the village Christmas tree. The stables lead into the toy factory, a 155 by 70 m hall with elves at their benches and moving brass gears. Jump the crevasse at the end of the runway. At the striped lighthouse, follow the amber lanterns on the main line or the blue ones through the ice arch by the igloos (`Route 2 (lantern channel)`, 261 m against 254 m). The 209 m postal run through the candy woods has 4 loading bays. Listen for 2 sleighs coming the other way. On the way back to the village, drive through a 138 m ice tunnel. Look for snowflakes under the wheels and bands of coloured ice along the walls.
 
-The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a rubber belt that pushes the karts forward at 6 m/s, 321 m against 335 m of main road. The belt is a `Push` zone with its texture scrolling at the same speed. 4 gift-wrapping presses stamp down every 3.2 s, one after the other, each over 40% of the belt from alternate sides, and a press that lands on a kart flattens it. The frozen sea is open ice without barriers where karts slide anywhere, with 5 holes beside the road that drop a kart into the water. The factory hums with machines, the presses thump, and the hall's lamps light the bake.
+The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a rubber belt that pushes the karts forward at 6 m/s, 321 m against 335 m of main road. The belt is a `Push` zone with its texture scrolling at the same speed. 4 gift-wrapping presses stamp down every 3.2 s, one after the other, each over 40% of the belt from alternate sides, and a press that lands on a kart flattens it. Look for the fork sign above the ice. Red and white rims mark 12 holes in the ice. Follow the lamps if you lose the channel. The factory hums with machines, the presses thump, and the hall's lamps light the bake.
 
 ## To Moon and Back
 
 Drive 3.32 km per lap, 1.60 km in the city and 1.73 km on the Moon. Dodge the taxis on Skyline Boulevard. Take the right boost up through the terminals, pass the shuttle on the roof and look for the left boost on the descent. Follow the glass tube to Portal Plaza. Through the blue gate you can see the racers ahead on the Moon.
 
-Cut across the crater floor (`Route 1 (crater floor)`) to save 65 m, 160 m against 225 m on the rim. Climb past the tracking dishes and race through the sighting hood. Keep inside the rover circling the radio mast. Jump the impact pit and pass under the solar collectors. Two supply rovers share the descent to the landing pad. The amber gate brings you back to the neon arcade and the canal park.
+Cut across the crater floor (`Route 1 (crater floor)`) to save 65 m, 160 m against 225 m on the rim. Climb past the tracking dishes and race through the sighting hood. Watch the rover turn beside the radio mast. Jump the impact pit and pass under the solar collectors. On the descent to the landing pad, 2 supply rovers pivot at each end of their runs. The amber gate brings you back to the neon arcade and the canal park.
 
 The full racing line measures 3,499 m. Each crossing skips 88 m. The minimap follows the kart to the next stretch and shows only racers and items on that side. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
+
+## Cakelandia
+
+The 1.93 km lap starts on a birthday cake. After the slick icing, drop down the sponge steps and slip behind the rolling pin. Cut through the gingerbread house on floury boards (`Route 1 (gingerbread house)`, 140 m against 179 m), or take the mint boost in the candy lane.
+
+Drive between the stalls in the jelly bean market, past the chocolate fountains and into the bakery. In the 159 m oven, 3 star cutters come down on alternate sides. Line up on the wafer ramp and jump 7.5 m over the sauce. The candy canes lead back to the icing tiers around Strawberry Stack.
+
+## Scorpion Dungeon
+
+Race through the mountain plaza and jump 7.5 m across the waterfall between the stone claws. The roof starts 330 m into the lap and ends at 1,920 m. That leaves 1,590 m of the 2.12 km lap inside the dungeon.
+
+Dodge 4 descending pincers on the way down to the cistern. Take the dry sluice under a swinging sun (`Route 1 (dry sluice)`, 171 m against 211 m) or boost around the water. Another 3 pendulums guard the mural maze. Climb around the golden scorpion and follow the light through the broken sun gate. The aqueduct leads back to the village.
+
+## Forest
+
+The sawmill feeds logs across the road at the start of the 2.06 km lap. Drive between 5 giant roots and through 2 hollow redwoods. The open stream bed (`Route 1 (stream bed)`) takes 170 m against 212 m on the dry ridge. Watch the swinging acorn by the cabin if you stay on the ridge.
+
+The climb takes you 36.5 m above the mill. Keep to the centre as the logs roll in from either side. Jump the 7.5 m break in the trestle, then ride 4 alternating currents down the log flume.
+
+## The Junction
+
+The station stands on a broken slab of rock in the void. Jump 7.5 m between the floating islands, then drive through the first gate to the Sun Court. Watch for the beetles above the aqueduct. Back among the ruins, cut through the ribs of the sky serpent (`Route 1 (sky serpent)`, 170 m against 218 m) or climb the steps.
+
+Follow the rays under the reef and drive into the clockworks. The longer route (`Route 2 (high gear)`, 207 m against 185 m) avoids both hammers. Catch both boosts to make up the distance. The last gate brings you to the broken spiral above the station.
+
+The full line measures 5,831 m. The 5 portals skip 160 m apiece. You drive 5,031 m. Each crossing switches the minimap to the next stretch. There are 11 rows of item boxes.
 
 ## Water
 
@@ -102,7 +134,7 @@ A track module describes its features with small specs from `trackgen/track.py`:
 | `WaterSpec` | Canal, river, lake or dry gully dug into the terrain, with bridges where roads cross it, fords where it is fordable (`ford`) and a surface that can run downhill (`sloped`) |
 | `RailSpec` | A railway loop with its bed, rails set into the roads it runs along (a railroad where the road's surface is one of `Track.rail_surfaces`), trestles, and the number of trains and where they start |
 
-A track also names its open zones (`open_zones`, no barriers and the reset ground that far from the road), the zones whose road lies flush in the ground, the ground being the road there (`flush_zones`), holes in the ground to fall through (`ground_holes`), the zones built as decks over the ground (`deck_zones`) or on stilts (`stilt_zones`), the physics of the bare ground per material (`ground_physics`) and of the run-off per zone (`runoff_zone_physics`), the width of the racing line where it differs from the road's (`line_widths`), the dust colour of its surfaces (`dust_colours`) and the ground materials whose texture is projected in world space with the SDK's `MHK/Lit` world projection, so cliffs and steep slopes keep its proportions (`ground_tiles`). `Track.size` scales the roads, props and foliage in the layout's units, `Track.scale` the whole track on export.
+A track also names its open zones (`open_zones`, no barriers and the reset ground that far from the road), the zones whose road lies flush in the ground, the ground being the road there (`flush_zones`), holes in the ground to fall through (`ground_holes`), the zones built as decks over the ground (`deck_zones`) or on stilts (`stilt_zones`), the physics of the bare ground per material (`ground_physics`) and of the run-off per zone (`runoff_zone_physics`), the width of the racing line where it differs from the road's (`line_widths`), the dust colour of its surfaces (`dust_colours`) and the ground materials whose texture is projected in world space by `MHK/Lit` to prevent stretching on cliffs (`ground_tiles`). `Track.size` scales the road and the scenery in the layout's units, `Track.scale` the whole track on export.
 
 Where the road surface changes, for example from asphalt to cobbles, a strip of cut-out decals lays one surface over the other. The decal textures have per-stone or blob alpha, and the vertex alpha fades from 1 to 0.5 along the strip, so the patches thin out over 7 m. Ground materials listed in a track's `ground_fades` fade over their neighbours the same way, with blob-alpha copies of their textures on the terrain tiles where 2 materials meet.
 
@@ -114,22 +146,24 @@ Where the road surface changes, for example from asphalt to cobbles, a strip of 
 | --- | --- |
 | `assets` | Imports the textures, creates the materials named in the FBX files and the prop prefabs with their colliders. Each material takes a built-in recipe or one from the track's `recipes/<track>.json` (texture, flags such as `tint`, `cutout`, `nofog`, `add`, `alpha0.4` or `scroll0,-1.25`), which also lists the track's collider shapes and texture import settings |
 | `scene` | Builds the track scene from the layout. It places the models and props, the collisions with each surface's dust and sound, the racing line, routes, checkpoints, grid and item boxes, the trains with their animation clip (a `PropAnimator` on the race clock), their running sound and whistles, the campfires, the sky and the lights |
-| `extras` | Adds moving parts on the race clock, moving walls and hazards, trigger zones and their effects, linked portals, regional skies, sound loops, particles and the lighting profile entry |
+| `extras` | Sets up moving objects and hazards on the race clock. Adds triggers, linked portals, regional skies, sound loops, particles and the lighting profile entry |
 | `shots` | Renders review shots of a lap and of the layout to `/tmp/tvshots/<track>` |
-| `preview` | Renders the track preview and sets it as the track's preview and icon |
-| `cup` | Creates the Grand Tour Cup and the Special Cup and adds them to the pack |
+| `preview` | Renders the track preview and icon. A recipe's optional `preview` gives path distances `from` and `aim`, camera `height` and lateral `offset`, target `lift` (all in game metres) and vertical `fov` in degrees |
+| `cup` | Creates the 3 cup assets and adds them to the pack |
 
 The `extras` step groups moving parts by period and whether they move a collider. Each group loops on the race clock. Keep all the parts of a player in sync by giving them the same period and a key at time 0.
 
-Stadium uses the MHK 2 driver mesh. `Source/blender/stadium_player.npz` holds the pose and mesh parts. Both teams share `Textures/sd_player.jpg`. To extract them again, run `python3 Source/blender/stadium_player.py ../mhk-os-mhk2-mod` from this project with NumPy, SciPy and Pillow installed. A normal track build needs neither MHK 2 nor those Python packages.
+Stadium uses the MHK 2 driver mesh. `Source/blender/stadium_player.npz` holds the pose and mesh parts. Both teams share `Textures/sd_player.jpg`. To extract them again, run `python3 Source/blender/stadium_player.py ../mhk-os-mhk2-mod` from this project. The script needs Pillow plus the NumPy and SciPy libraries. A normal track build needs neither MHK 2 nor those Python packages.
 
 A `Boost` zone without its own effect uses `moretracks.buff.speed_pad`. This uses the MHK3 and TINcan sound and raises both top speed and acceleration by 25% for 3 seconds. Set `effect` on a zone to tune a pad independently of its painted surface.
+
+For a route with long portal crossings, set `ctx.layout["itemRows"]` to the row positions along the full main line. Use design metres from the finish, including the distance inside each gate. The exporter applies the track scale. `scene` moves boxes past transfers and jump landings.
 
 After the scenes, `MHK.Editor.Tracks.CoreVariantSetup.Run` with `Source/variants.json` makes the variant overlay scenes listed there, and `MHK.Editor.Lighting.TrackLightBaker.BakeTrack` bakes each scene. The lighting profile is `Tracks/Shared/moretracks_lighting.asset`. Barriers, foliage, mountains and the sea stay out of the bake, and the colour lightmaps are capped at 512 pixels. The bake moves the cut-out parts of a model, such as the fading decals on the terrain, into child renderers. The models are FBX files, which the bake leaves as they are, so it stores the split meshes in `<scene>/<scene>_CutoutSplits.asset` next to the lighting data.
 
 ### Props
 
-The props were generated with the Meshy CLI (`Source/meshy`). Each prop got a concept image (text-to-image) and then a low-poly textured model made from it (image-to-3d with smart topology). `Source/meshy/pipeline.py` keeps every task id in `state.json`, so a rerun downloads instead of generating again. `Source/blender/optimize_props.py` brings each GLB to its triangle budget in `Source/blender/props.json`. It decimates the model 4 ways (welded, as imported, remeshed first, inside faces removed first) and keeps the try closest to the original's surface, then lays out new UVs and copies the original's colours onto them. Props within budget keep their own UVs and texture. It scales each prop from the original model, puts its origin at the bottom centre and exports an FBX and a JPEG texture into the track that uses it (`optimize_props.py <project> <prop>...` redoes only those props). The steam locomotive is a Meshy model too. Its tender and wagons, the hoodoos, the boulders and the other track furniture are built by the generator.
+The imported props come from the Meshy CLI (`Source/meshy`). Each got a concept image (text-to-image) and then a low-poly textured model made from it (image-to-3d with smart topology). `Source/meshy/pipeline.py` keeps every task id in `state.json`, so a rerun downloads instead of generating again. `Source/blender/optimize_props.py` brings each GLB to its triangle budget in `Source/blender/props.json`. It decimates the model 4 ways (welded, as imported, remeshed first, inside faces removed first) and keeps the try closest to the original's surface, then lays out new UVs and copies the original's colours onto them. Props within budget keep their own UVs and texture. It scales each prop from the original model, puts its origin at the bottom centre and exports an FBX and a JPEG texture into the track that uses it (`optimize_props.py <project> <prop>...` redoes only those props). The steam locomotive is a Meshy model too. Its tender and wagons, the hoodoos, the boulders and the other track furniture are built by the generator.
 
 For repairs that need more than a few faces, the `source` field in `props.json` names an alternate GLB in `Source/meshy/models`. `tracks/dusty_cactus.py` closes the cactus trunk and removes the broken ribs. The hut roof in Coconut Cove uses the planar repairs in `props.json`. Blender builds the larger structures, including the temples and the moving cranes.
 
@@ -137,15 +171,19 @@ For repairs that need more than a few faces, the `source` field in `props.json` 
 
 Most ground, road, rock, snow, sand and sky textures are Meshy concept images. The newer ones (canyon walls and tops, the dirt, snow, sand and jungle road surfaces without wheel ruts, ice, the cave's ice, bark, planks, the avalanche gallery, the barn, the railway bed and the waterfall) were made with an image model, and `Source/textures/generated` holds them with their prompts in `prompts.json`. `Source/textures/process_textures.py` makes them tile, draws the kerb, checker, wood, rail and rope textures, lays the railway bed into the trail for the railroad surface, cuts the alpha of the decal textures, makes the blob-alpha copies of the fading ground textures and derives from each day sky its night sky and a sky for each weather the track offers. A night sky is twice the size of its day sky, so each star is a single faint texel instead of a white dot, and a snow sky has no painted flakes because the snowfall draws them. The pine and jungle tree bands and the single pine card are rendered from the prop models by `Source/blender/render_bands.py`. A mod build ships each texture's pixels as a loose file. Opaque textures are therefore JPEG files and cut-outs are palette PNG files. Only the decal textures are RGBA PNG files.
 
-Each track of the Special Cup has a texture module of its own (`Source/textures/tracks/<track>.py`), which paints the textures that track needs, for example the friezes and pediments of the temples, the pitch with its mowing stripes and markings, the factory's sign and the space panorama above the lunar plain. `process_textures.py <project> shared` processes the shared textures and `process_textures.py <project> <track>...` the named tracks.
+Each track of the Special Cup and the Worlds Apart Cup has a texture module of its own (`Source/textures/tracks/<track>.py`), which paints the textures that track needs, for example the friezes and pediments of the temples, the pitch with its mowing stripes and markings, the factory's sign and the space panorama above the lunar plain. `process_textures.py <project> shared` processes the shared textures and `process_textures.py <project> <track>...` the named tracks.
 
 ### Music
 
-The music is instrumental songs made with Suno (model v6), each about 1 minute long. Tulip Valley has a Dutch street-organ polka, Alpine Pass an Alpine Ländler, Dusty Gulch a Wild West train-beat shuffle and Coconut Cove a steel-pan calypso. Ancient Greece has a Greek folk dance on bouzouki and lyre, Stadium a stadium-rock anthem with brass and handclaps, North Pole festive orchestral pop with sleigh bells and To Moon and Back a synthwave space disco. `Source/music/suno` holds each song's lossless source and `songs.json` its style tags and Suno clip id. `Source/music/songs.py` trims the silence at the ends, fades out the takes that stop abruptly and writes them to `Music` as Ogg Vorbis at -16 LUFS like the music of the other mods. The game plays a track's song again from the start when it ends.
+The 8 original scores in `Source/music/scores` loop after about a minute. Alpine Pass pairs clarinet with accordion. Stadium answers the drumline with brass. North Pole plays a clockwork tune on celesta with sleigh bells, while To Moon and Back switches from city breakbeats to a glassy synth melody.
+
+In Cakelandia the vibraphone swings over a walking bass. Marimbas trade phrases above the drums in Scorpion Dungeon. Listen for bird calls between the flute and fiddle in Forest. The Junction passes its tune from the strings to saloon piano and harpsichord, then arcade synth and brass.
+
+From `Source/music`, run `python3 render.py /path/to/GeneralUser-GS.sf2 <track>` to render a MIDI score. The renderer uses GeneralUser GS 2.0.3 and wraps the echoes and release tails into the start of the loop. The other 4 tracks use instrumental Suno v6 takes. `suno/songs.json` lists the score and tempo or the Suno clip ID for each track. `python3 songs.py <track>` masters the FLAC in `suno` to Ogg Vorbis at −16 LUFS in the pack's `Music` folder.
 
 ### Sounds
 
-The scripts in `Source/audio` synthesise looping mono effects with NumPy and SciPy, then master them to Ogg Vorbis. Each track has local sounds, from the crossing bell in Dusty Gulch to the sleigh bells on the frozen sea. All plank surfaces use `Tracks/Shared/Audio/mt_wood_rumble.ogg`.
+The scripts in `Source/audio` synthesise looping mono effects with NumPy and SciPy, then master them to Ogg Vorbis. Each track has local sounds, from the crossing bell in Dusty Gulch to the sleigh bells on the frozen sea. All plank surfaces use `Tracks/Shared/Audio/mt_wood_rumble.ogg`. On a mover, set `soundAt` to the time in seconds when a sound should start in each cycle. Leave it out for a continuous loop that follows the mover.
 
 ### Triangles
 
@@ -163,22 +201,36 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 
 | Part | Ancient Greece | Stadium | North Pole | To Moon and Back |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 102,162 | 95,216 | 82,186 | 168,074 |
-| Foliage cards | 9,436 | 4,604 | 17,868 | 576 |
+| Terrain and roads | 102,162 | 95,216 | 83,216 | 168,074 |
+| Foliage cards | 9,436 | 4,604 | 17,872 | 576 |
 | Barriers and bridge decks | 13,150 | 12,562 | 18,988 | 27,596 |
-| Details | 39,710 | 67,942 | 66,065 | 60,844 |
-| Mountains | 20,918 | 20,890 | 24,428 | 23,924 |
+| Details | 39,710 | 67,942 | 68,209 | 60,844 |
+| Mountains | 20,918 | 20,890 | 24,672 | 23,924 |
 | Sky dome | 1,152 | 1,152 | 1,152 | 3,840 |
 | Regional sky | | | | 3,840 |
 | Moving parts | 440 | 11,592 | 2,952 | |
-| Props | 285,981 (582) | 170,779 (300) | 420,961 (619) | 171,438 (285) |
+| Props | 285,981 (582) | 170,779 (300) | 430,985 (630) | 171,438 (285) |
 
-The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track’s recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
+| Part | Cakelandia | Scorpion Dungeon | Forest | The Junction |
+| --- | --- | --- | --- | --- |
+| Terrain and roads | 128,590 | 73,140 | 93,104 | 71,576 |
+| Foliage cards | 5,426 | 4,452 | 17,818 | 300 |
+| Barriers and bridge decks | 16,484 | 15,512 | 17,220 | 53,120 |
+| Details | 161,160 | 113,588 | 102,104 | 125,916 |
+| Mountains | 25,552 | 27,342 | 24,568 |  |
+| Sky dome | 1,152 | 1,152 | 1,152 | 2,944 |
+| Moving parts | 1,300 | 1,526 | 1,612 | 1,590 |
+| Props |  | 20,405 (35) |  |  |
+
+The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track's recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
+
+`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 96 m so that the camera at the far end of each portal can skip distant islands. The sky and the collision surfaces stay in place.
 
 An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 111.3 MB of asset bundles and 67.8 MB of loose textures and music.
+The StandaloneOSX build has 169.0 MB of asset bundles and 96.0 MB of loose textures and music.
 
 ## License
 
-MIT. Game assets belong to their respective owners. If there is a problem with any of them, message me and I will remove it.
+MIT. The game assets belong to their respective owners. Contact me if any asset needs to come down.
+

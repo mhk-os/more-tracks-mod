@@ -59,6 +59,23 @@ var foliage = model(p + "_foliage", visual, "Foliage");
 foreach (var r in foliage.GetComponentsInChildren<MeshRenderer>())
     if (!r.name.StartsWith("Reeds_") && !r.name.StartsWith("TulipRows_")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+// Hide distant clusters behind the haze in long, open worlds. Keep their full bounds in view
+// until the nearest edge clears the draw radius. Never cull the sky or the collision meshes.
+var drawDistance = layout["unity"]["drawDistance"];
+if (drawDistance != null)
+{
+    foreach (var r in visual.GetComponentsInChildren<MeshRenderer>())
+    {
+        var lod = r.gameObject.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(0.1f, new Renderer[] { r }) });
+        lod.localReferencePoint = r.transform.InverseTransformPoint(r.bounds.center);
+        var scale = r.transform.lossyScale;
+        // A 60-degree camera occupies 2*tan(30 degrees) units of height per metre.
+        lod.size = (2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f) * ((float)drawDistance + r.bounds.extents.magnitude)
+            / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+    }
+}
+
 foreach (var file in new[] { p + "_collision", p + "_collision_terrain" })
 {
     var col = model(file, collision, file.EndsWith("terrain") ? "Terrain" : "Roads");
@@ -241,11 +258,12 @@ System.Func<float, float> clearOfObstacles = d =>
     }
     return d;
 };
-// A row of boxes about every 450 m, set across the road's own width (narrow on a railroad's bed).
-var rows = Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f));
+// Discontinuous tracks can space their rows by distance driven rather than the length of the portal gaps.
+var rowDistances = layout["itemRows"] as Newtonsoft.Json.Linq.JArray;
+var rows = rowDistances == null ? Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f)) : rowDistances.Count;
 for (var row = 0; row < rows; row++)
 {
-    var d = clearOfObstacles(path.Length * (row + 0.15f) / rows);
+    var d = clearOfObstacles(rowDistances == null ? path.Length * (row + 0.15f) / rows : (float)rowDistances[row]);
     var fwd = path.GetTangent(d);
     var side = Vector3.Cross(Vector3.up, fwd).normalized;
     var spread = Mathf.Min(1f, (path.GetWidth(d) - 1f) / 10.4f);
@@ -253,7 +271,9 @@ for (var row = 0; row < rows; row++)
 }
 foreach (var route in routes) addBox(specialBox, route.GetPoint(route.Length * 0.5f), route.GetTangent(route.Length * 0.5f));
 // One special box on the main road too, about half a lap in and halfway between 2 rows.
-var ds = clearOfObstacles(path.Length * (rows / 2 + 0.65f) / rows);
+var mid = rows / 2;
+var ds = clearOfObstacles(rowDistances == null ? path.Length * (mid + 0.65f) / rows :
+    ((float)rowDistances[mid - 1] + (float)rowDistances[mid]) * 0.5f);
 addBox(specialBox, path.GetPoint(ds) + Vector3.Cross(Vector3.up, path.GetTangent(ds)).normalized * Mathf.Min(3.6f, path.GetWidth(ds) * 0.3f), path.GetTangent(ds));
 
 // The trains' cars run round the railway on one looping clip (a PropAnimator on the race clock), the trains evenly
