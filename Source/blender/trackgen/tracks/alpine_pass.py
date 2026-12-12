@@ -113,15 +113,15 @@ class AlpinePass(Track):
     waters = (WaterSpec("GlacierRift", [(-229, 0, 245), (-216, 0, 216), (-203, 0, 187)], 8.5, 6, 46, 54, material=""),
               WaterSpec("RunRift", [(-381, 0, 12), (-358, 0, -9), (-335, 0, -30)], 9, 6, 10, 18, material=""))
     deck_zones = ("bridge", "ramp")
-    surfaces = {"country": "Road", "village": "Cobble", "snow": "SnowRoad", "cave": "SnowRoad", "ski": "SnowRoad",
+    surfaces = {"country": "Road", "village": "Cobble", "snow": "SnowRoad", "cave": "GlacierSnow", "ski": "SnowRoad",
                 "lift": "SnowRoad", "mill": "Planks", "forest": "Road", "ice": "Ice", "bridge": "Road", "ramp": "SnowRoad", "bridge_deck": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Ice": 9.0, "Planks": 3.0}
-    surface_across = {"Road": 14.0, "SnowRoad": 16.0}
-    surface_physics = {"SnowRoad": "Snow", "Ice": "Ice"}
+    surface_across = {"Road": 14.0, "SnowRoad": 16.0, "GlacierSnow": 23.0}
+    surface_physics = {"SnowRoad": "Snow", "GlacierSnow": "Snow", "Ice": "Ice"}
     runoff_physics = "DeepSnow"
     ground_physics = {"Ice": "Ice"}
     fade_surfaces = ("SnowRoad", "Cobble", "Road")
-    soft_edges = ("SnowRoad",)
+    soft_edges = ("SnowRoad", "GlacierSnow")
     barrier_styles = {"country": "rail", "village": "fence", "snow": "snowbank", "cave": "none", "ski": "woodrail",
                       "forest": "woodrail", "bridge": "rail", "ramp": "snowbank", "lift": "snowbank", "mill": "woodrail"}
     runoff_zones = {"bridge": 0.9, "village": 2.5, "snow": 3.0, "cave": 1.0, "ski": 1.2, "ice": 0.0}
@@ -134,7 +134,7 @@ class AlpinePass(Track):
     curb_zones = ("country",)
     shoulder_zones = ("country", "forest")
     gutter_zones = ("village",)
-    tinted_surfaces = ("Cobble", "SnowRoad")
+    tinted_surfaces = ("Cobble", "SnowRoad", "GlacierSnow")
     bridge_piers = "wood"
     gantry_post = "Wood"
     ground_materials = ("Snow", "Rock", "Ice")
@@ -212,6 +212,11 @@ EAST = np.array([1., 0., 0.])
 NORTH = np.array([0., 0., 1.])
 
 
+# Unity groups all cosmetic movers in one clip. Four complete crane cycles fit one gondola circuit.
+LIFT_PERIOD = 50.4
+CRANE_PERIOD = LIFT_PERIOD / 4
+
+
 def cableway(ctx) -> None:
     """Six timber gondolas pass the uphill racers twice, on both traverses of the snowy spur."""
     t, terrain = ctx.world.track, ctx.terrain
@@ -241,9 +246,9 @@ def cableway(ctx) -> None:
         station.box(1, mid + UP * 3, EAST * 18, UP * 0.6, NORTH * 7, uv_scale=6)
     for k in range(6):
         pts = path[7*k:] + path[:7*k]
-        keys = [[i * 1.2, *map(float, q), 0, 0, 0, 1] for i, q in enumerate(pts)]
+        keys = [[i * LIFT_PERIOD / len(pts), *map(float, q), 0, 0, 0, 1] for i, q in enumerate(pts)]
         ctx.layout.setdefault("movers", []).append({"name": f"Gondola{k}", "model": "al_lift", "object": "CableCar",
-                                                   "period": len(keys) * 1.2, "keys": keys, "hazard": None})
+                                                   "period": LIFT_PERIOD, "keys": keys, "hazard": None})
     ctx.details.append(station)
 
 
@@ -262,17 +267,35 @@ def log_run(ctx) -> None:
                 mesh.beam(0, last, q, 2.0, 2.7, 0.6, 3, ends=False)
             last = q
     load = MeshData("TimberLoad", [t.mat("Wood"), t.mat("Rope")])
+    trolley = MeshData("Trolley", [t.mat("Wood"), t.mat("Banner")])
+    cables = MeshData("Hoist", [t.mat("Rope")])
+    slide = MeshData("DropHoist", [t.mat("Rope")])
     for x, y in ((-1.6, -3.2), (1.6, -3.2), (0, -0.4)):
         for angle in np.linspace(0, np.pi, 4, endpoint=False):
             radial = EAST * np.cos(angle) + UP * np.sin(angle)
             load.box(0, EAST * x + UP * y, radial * 1.46, np.cross(NORTH, radial) * 0.56, NORTH * 8, uv_scale=5)
+    lift, stroke = 6.2, 10.4
+    trolley.box(0, -UP * 1.7, EAST * 1.25, UP * 0.7, NORTH * 6.4, uv_scale=4)
     for z in (-5, 5):
-        load.box(1, NORTH * z + UP * 1.6, EAST * 0.25, UP * 4.6, NORTH * 0.25)
-    sling = MeshData("SlidingSling", [t.mat("Rope"), t.mat("Wood")])
+        # Sling follows the convex hull of all three logs, from the ferrule down both sides and under the bundle.
+        strap = [NORTH * z + EAST * x + UP * y for x, y in
+                 ((0, 1.55), (1.35, 0.45), (3.15, -2.8), (2.9, -4.1), (2.2, -4.78),
+                  (-2.2, -4.78), (-2.9, -4.1), (-3.15, -2.8), (-1.35, 0.45), (0, 1.55))]
+        for start, end in zip(strap, strap[1:]):
+            axis = (end - start) / 2
+            unit = axis / np.linalg.norm(axis)
+            load.box(1, start + axis, axis + unit * 0.1, np.cross(NORTH, unit) * 0.15, NORTH * 0.45, uv_scale=2)
+        load.box(1, strap[0], EAST * 0.5, UP * 0.4, NORTH * 0.5)
+        trolley.box(1, NORTH * z - UP * 2, EAST * 1.6, UP * 0.9, NORTH * 1, uv_scale=3)
+        # Both sets of cables start inside the ferrules. The longer pair reels through the trolley into its tower.
+        for pair, travel in ((cables, 0), (slide, stroke)):
+            length = lift + travel - 3
+            pair.box(0, strap[0] + UP * (length / 2 - 0.25), EAST * 0.24, UP * (length / 2), NORTH * 0.24)
+    tower = MeshData("WinchTower", trolley.materials.copy())
+    tower.merge(trolley)
     for z in (-5, 5):
-        sling.box(0, NORTH * z + UP * 11.8, EAST * 0.21, UP * 5.9, NORTH * 0.21)
-    sling.box(1, UP * 17.7, EAST * 0.65, UP * 0.65, NORTH * 5.5, uv_scale=3)
-    ctx.models["al_logs"] = [load, sling]
+        tower.box(0, NORTH * z + UP * 5, EAST * 0.9, UP * 6.4, NORTH * 0.9, uv_scale=4)
+    ctx.models["al_logs"] = [load, trolley, tower, cables, slide]
     for j, fraction in enumerate((0.16, 0.62, 0.9)):
         d = a + (b - a) * fraction
         c, r, f = s.point(d), s.right(d), s.tangent(d)
@@ -288,19 +311,27 @@ def log_run(ctx) -> None:
                 mesh.box(0, top + r * sign * 24 + UP * 6, r * 1.2, UP * 7, f * 1.2, uv_scale=5)
             mesh.box(0, top + UP * 13, r * 25.2, UP * 1.3, f * 6, uv_scale=6)
         yaw = np.arctan2(f[0], f[2]) / 2
-        keys = []
+        rotation = (0, float(np.sin(yaw)), 0, float(np.cos(yaw)))
+        keys, trolley_keys = [], []
         for i in range(24):
             phase = np.cos(i * np.pi / 12 + j)
             offset = 11 * phase - 3 if j == 1 else 15 * phase
-            lower = 11 * smooth(np.clip((phase - 0.6) / 0.35, 0, 1)) if j == 1 else 0
-            q = top + r * offset - UP * (6.2 + lower)
-            keys.append([i / 2, *map(float, q), 0, float(np.sin(yaw)), 0, float(np.cos(yaw))])
-        mover = {"name": f"Crane{j}", "model": "al_logs", "object": "TimberLoad", "period": 12., "keys": keys}
-        if j == 1:
-            mover.update(hazard="Stomp", aiAvoids=True, collider=[5.7, 10.4, 15.8], sound="al_winch.ogg", soundRange=[5, 54])
-            ctx.layout.setdefault("movers", []).append({"model": "al_logs", "object": "SlidingSling", "name": "WinchCable",
-                                                       "period": 12., "keys": keys, "hazard": None})
-        ctx.layout.setdefault("movers", []).append(mover)
+            lower = stroke * smooth((phase - 0.6) / 0.35) if j == 1 else 0
+            carriage = top + r * offset
+            time = i * CRANE_PERIOD / 24
+            trolley_keys.append([time, *map(float, carriage), *rotation])
+            keys.append([time, *map(float, carriage - UP * (lift + lower)), *rotation])
+        movers = ctx.layout.setdefault("movers", [])
+        carriage_part, rope_part = ("WinchTower", "DropHoist") if j == 1 else ("Trolley", "Hoist")
+        for part, motion in ((carriage_part, trolley_keys), (rope_part, keys), ("TimberLoad", keys)):
+            stomp = j == 1 and part == "TimberLoad"
+            cycles = 1 if stomp else 4
+            mover = {"name": f"Crane{j}" if part == "TimberLoad" else f"{part}{j}", "model": "al_logs",
+                     "object": part, "period": cycles * CRANE_PERIOD,
+                     "keys": [[time + cycle * CRANE_PERIOD, *pose] for cycle in range(cycles) for time, *pose in motion]}
+            if stomp:
+                mover.update(hazard="Stomp", aiAvoids=True, collider=[5.7, 6.6, 15.8], sound="al_winch.ogg", soundRange=[5, 54])
+            movers.append(mover)
     ctx.details.append(mesh)
 
 

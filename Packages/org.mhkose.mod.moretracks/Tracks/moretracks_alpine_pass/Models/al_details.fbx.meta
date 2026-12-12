@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_CaveSnow
+    second: {fileID: 2100000, guid: 9b4b7d7beada3422cbabedea48c2593c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Checker
     second: {fileID: 2100000, guid: eb39c6253c2df4ca6ae8379d1bb5f212, type: 2}
   - first:
@@ -34,6 +39,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AL_Gallery
     second: {fileID: 2100000, guid: cdfa670f410274e55afb38c8d6ac3dcc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_GlacierSnow_Fade
+    second: {fileID: 2100000, guid: 8220ed2c9183440ffa794d7577697274, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

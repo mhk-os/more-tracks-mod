@@ -15,6 +15,10 @@
     "Ceiling": ["np_ceiling", ""],
     "Runway": ["np_runway", "tint"],
     "Runway_Fade": ["np_runway", "cutout tint fade"],
+    "FrostSnow": ["np_frostsnow", "tint emit0.18"],
+    "FrostSnow_Fade": ["np_frostsnow", "cutout tint fade emit0.18"],
+    "CaveIce": ["np_iceberg", "tint emit0.43"],
+    "CaveSnow": ["np_snow", "tint emit0.26"],
     "PostRoad": ["np_postroad", "tint"],
     "PostRoad_Fade": ["np_postroad", "cutout tint fade"],
     "PostSign": ["np_post", "emit0.35"],
@@ -45,7 +49,7 @@
   "shapes": {"np_tree": "trunk", "np_lamp": "trunk", "np_nutcracker": "trunk", "np_elf": "trunk", "np_gifts": "low"},
   "textures": {
     "cut": ["np_bulbs", "np_wreath", "np_channel"],
-    "fade": ["np_floor", "np_runway", "np_postroad"],
+    "fade": ["np_floor", "np_runway", "np_postroad", "np_frostsnow"],
     "strip": ["np_cut_litpines"],
     "sky": [],
     "aniso": ["np_belt", "np_seaice", "np_floor", "np_runway", "np_candy", "np_hallfloor", "np_ceiling"]

@@ -16,7 +16,7 @@ The barn lane (`Route 1 (barn)`) takes 86 m against 98 m on the road. The dairy 
 
 ## Alpine Pass
 
-The 1.89 km lap climbs 34 m from the lakeside village. After the first hairpins, swing out onto the snow under 6 moving gondolas. An avalanche gallery leads into the glacier. Ice spikes narrow the chambers on the way to the first jump. Slalom between pines on the ski run and jump onto the wide runout before the forest bends. In the sawmill chute, listen for the winch and watch the centre crane. It lowers a load of timber into the right lane.
+The 1.89 km lap climbs 34 m from the lakeside village. After the first hairpins, swing out onto the snow under 6 moving gondolas. An avalanche gallery leads into the glacier. The 197 m cave narrows between ice ribs. Follow the packed snow under the overhangs to the first jump. Slalom between pines on the ski run and jump onto the wide runout before the forest bends. In the sawmill chute, listen for the winch and watch the centre crane. It lowers a sling of logs into the right lane while logs swing across the road on the other 2 trolleys.
 
 The frozen lake (`Route 1 (frozen lake)`) is level open ice without barriers. Its straight line across is 169 m against 186 m of road round it, the lake's own ice without lines along it, and karts slide on `Ice` anywhere on the lake. 3 holes in the ice south of the line drop a kart that strays into them into dark water, which resets it. The packed snow of the summit, the cave and the ski run is `Snow`, the snow beyond the barriers is deep snow (offroad). The forest is single 3D pines near the road and single pine cards further off, each standing on the slope.
 
@@ -34,13 +34,13 @@ The lagoon route (`Route 1 (lagoon ford)`) fords straight through the shallow la
 
 ## Ancient Greece
 
-The 2.18 km lap starts among the market stalls of the Agora. Pass under the Stoa and time the run through the potters' yard in Plaka, where 3 kiln carts cross the cobbles. Drive through the Odeon and climb the Acropolis past the Propylaea. Turn between the Erechtheion and the Parthenon and jump the trench in the broken wall. Beyond the vineyards, aim for the gold diamonds over the 4 alternating boost lanes of the Panathenaic Stadium. Hadrian's Arch leads back to the Agora.
+The 2.18 km lap starts among the market stalls of the Agora. Pass under the Stoa and time the run through the potters' yard in Plaka, where 3 carts of pottery cross the cobbles. A hit flattens the kart. The carts leave 3.8 m clear down the middle. Drive through the Odeon and climb the Acropolis past the Propylaea. Turn between the Erechtheion and the Parthenon and jump the trench in the broken wall. Beyond the vineyards, aim for the gold diamonds over the 4 alternating boost lanes of the Panathenaic Stadium. Hadrian's Arch leads back to the Agora.
 
-The olive grove route (`Route 1 (olive grove)`) is a grassy lane of 221 m between old olive trees, against 269 m of vineyard road round it. The Agora and the Odeon are open ground, where the ground resets a kart only beyond the open area. The generator builds the temples, the Stoa, the Odeon, the stadium and the arch (`tracks/ancient_greece_buildings.py`) with columns of all 3 orders and painted friezes and pediments. Triremes row slow loops on the sea to the south, braziers burn at the start, the Odeon, the Propylaea, the stadium gate and Hadrian's Arch, and cicadas sing in the olive grove.
+Turn off the vineyard road onto the limestone path through the olive grove (`Route 1 (olive grove)`). It runs 153 m against 293 m on the main road, saving 140 m before the stadium. The Agora and Odeon have room to drive beyond the road. The generator builds the temples and the stadium in `tracks/ancient_greece_buildings.py`. Look out to sea from the hilltop to see the triremes rowing below.
 
 ## Stadium
 
-A 1.94 km city circuit round the cup final in a big football stadium. The grid stands on the fan mile, a plaza of red tiles with fan tents, food trucks, team buses, the cup trophy and the home club's lion mascot. The road climbs the ramp of the multi-storey car park and jumps from its top deck onto the stadium's concourse, a deck on stilts round the outside of the bowl, under the big STADIUM letters. It spirals down along the bowl and comes out of the players' tunnel onto the running track round the pitch while the match is on, under 12 rows of red and blue fans and the roof ring with its floodlights. A big screen at each end shows the score. The players and the referee run their loops on the pitch, and the goalkeepers shuffle in their goals. They are solid, so a kart bounces off them. Now and then the giant ball rolls across the pitch and flattens a kart it touches, and the computer drivers steer round it. A crowd loop of chants and air horns plays in the bowl.
+The 1.94 km city circuit starts on the fan mile. Pass the food trucks and team buses, climb the car park and jump from the top deck onto the stadium concourse. Follow the spiral down into the players' tunnel. When you emerge onto the running track, look for the hens in red and blue dresses. They kick and flap their wings as they run. The keepers shuffle across the goalmouths. A collision with a player knocks you aside. The giant ball flattens you.
 
 Beyond the trophy plaza, each goalkeeper guards a boost pad. Time your run or take the open lane on the other side. Share the boulevard with the tram before turning onto the riverside promenade. Cross under the red steel arches and dive beneath the tram station. In the old town, drive under a ball lobbed across the cobbles or dodge it as it lands. Chase the alternating fan gates on the way home. There are 5 boost pads on the lap.
 
@@ -48,15 +48,15 @@ The pitch route (`Route 1 (pitch)`) crosses the grass behind the west goal, 99 m
 
 ## North Pole
 
-This 1.94 km snow circuit starts at the village Christmas tree. The stables lead into the toy factory, a 155 by 70 m hall with elves at their benches and moving brass gears. Jump the crevasse at the end of the runway. At the striped lighthouse, follow the amber lanterns on the main line or the blue ones through the ice arch by the igloos (`Route 2 (lantern channel)`, 261 m against 254 m). The 209 m postal run through the candy woods has 4 loading bays. Listen for 2 sleighs coming the other way. A 140 m ice tunnel leads back into the village.
+This 1.94 km snow circuit starts at the village Christmas tree. The stables lead into the toy factory, a 155 by 70 m hall with elves at their benches and moving brass gears. Jump the crevasse at the end of the runway. At the striped lighthouse, follow the amber lanterns on the main line or the blue ones through the ice arch by the igloos (`Route 2 (lantern channel)`, 261 m against 254 m). The 209 m postal run through the candy woods has 4 loading bays. Listen for 2 sleighs coming the other way. On the way back to the village, drive through a 138 m ice tunnel. Look for snowflakes under the wheels and bands of coloured ice along the walls.
 
 The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a rubber belt that pushes the karts forward at 6 m/s, 321 m against 335 m of main road. The belt is a `Push` zone with its texture scrolling at the same speed. 4 gift-wrapping presses stamp down every 3.2 s, one after the other, each over 40% of the belt from alternate sides, and a press that lands on a kart flattens it. The frozen sea is open ice without barriers where karts slide anywhere, with 5 holes beside the road that drop a kart into the water. The factory hums with machines, the presses thump, and the hall's lamps light the bake.
 
 ## To Moon and Back
 
-Drive 2.16 km per lap, including 1.09 km on the Moon. Leave the starting grid between glass towers. Air taxis drop into marked bays along Skyline Boulevard. Climb through the glass tube on the skyway, cross Portal Plaza and drive through the blue gate. The crater floor (`Route 1 (crater floor)`) takes 220 m against 201 m on the rim. Jump the impact pit and pass under the solar collectors. Watch for supply rovers on the descent to the landing pad. The amber gate brings you back to the neon arcade and the canal park.
+Drive 2.22 km per lap, including 1.15 km on the Moon. Leave the starting grid between glass towers. Air taxis drop into marked bays along Skyline Boulevard. Climb through the glass tube on the skyway and cross Portal Plaza. Look through the blue gate to see the racers ahead on the Moon. Cut across the crater floor (`Route 1 (crater floor)`) to save 65 m, 160 m against 225 m on the rim. Jump the impact pit and pass under the solar collectors. Watch for supply rovers on the descent to the landing pad. The amber gate brings you back to the neon arcade and the canal park.
 
-Each gate takes the kart 88 m along a straight transfer lane. The racing line measures 2,333 m including both lanes. On an older game without `TrackZoneKind.Portal`, drive through the lanes. The current game preserves lateral position and velocity in either direction. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m. The lunar plain has a separate sky and stays dry in rain.
+The full racing line measures 2,393 m. Each gate skips 88 m without changing speed or lateral position. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
 
 ## Water
 
@@ -68,7 +68,7 @@ The Unity project has no C# scripts. Each track is a scene, FBX models, prefabs,
 
 ### Track geometry
 
-`Source/blender/trackgen` generates the track geometry. The shared modules build the roads, kerbs, barriers, terrain, water, mountains, sky dome and foliage cards, and place the props. Each track is a module in `trackgen/tracks/` that sets the road centre lines as Catmull-Rom control points with their heights and widths, the zones and their surfaces, the terrain shape and the decorations. Modules of its own next to it (`<track>_*.py`) hold a long prop list or the track's buildings and machines, such as the temples of Ancient Greece, the stadium bowl, the toy factory or the Moon's dome. Build a track with:
+`Source/blender/trackgen` generates the track geometry. The shared modules build the roads, kerbs, barriers, terrain, water, mountains, sky dome and foliage cards, and place the props. Each track is a module in `trackgen/tracks/` that sets the road centre lines as Catmull-Rom control points with their heights and widths, the zones and their surfaces, the terrain shape and the decorations. Modules of its own next to it (`<track>_*.py`) hold a long prop list or the track's buildings and machines, such as the temples of Ancient Greece, the stadium bowl, the toy factory or the Moon's solar farm. Build a track with:
 
 ```
 blender -b --factory-startup -P Source/blender/trackgen/build.py -- <project folder> <track>
@@ -86,7 +86,7 @@ The script writes `Source/blender/<track>.blend`, the FBX files and `Source/blen
 | `<prefix>_sky` | Sky dome |
 | `<prefix>_collision`, `<prefix>_collision_terrain` | Collision meshes per driving surface, barrier walls, the fall zones under jumps and the reset curtains and ground beyond the barriers |
 | `<prefix>_movers` | Meshes of the track's own moving parts, such as the Stadium's ball and tram or the North Pole's presses and gears |
-| `al_lift`, `al_logs` | Cable cars and the sawmill crane loads |
+| `al_lift`, `al_logs` | Cable cars and the working hoists with their slings of logs |
 | `mb_orbit` | Lunar sky panorama |
 | `dg_train` | The trains' tenders and wagons |
 
@@ -117,6 +117,10 @@ Where the road surface changes, for example from asphalt to cobbles, a strip of 
 | `preview` | Renders the track preview and sets it as the track's preview and icon |
 | `cup` | Creates the Grand Tour Cup and the Special Cup and adds them to the pack |
 
+The `extras` step groups moving parts by period and whether they move a collider. Each group loops on the race clock. Keep all the parts of a player in sync by giving them the same period and a key at time 0.
+
+A `Boost` zone without its own effect uses `moretracks.buff.speed_pad`. This uses the MHK3 and TINcan sound and raises both top speed and acceleration by 25% for 3 seconds. Set `effect` on a zone to tune a pad independently of its painted surface.
+
 After the scenes, `MHK.Editor.Tracks.CoreVariantSetup.Run` with `Source/variants.json` makes the variant overlay scenes listed there, and `MHK.Editor.Lighting.TrackLightBaker.BakeTrack` bakes each scene. The lighting profile is `Tracks/Shared/moretracks_lighting.asset`. Barriers, foliage, mountains and the sea stay out of the bake, and the colour lightmaps are capped at 512 pixels. The bake moves the cut-out parts of a model, such as the fading decals on the terrain, into child renderers. The models are FBX files, which the bake leaves as they are, so it stores the split meshes in `<scene>/<scene>_CutoutSplits.asset` next to the lighting data.
 
 ### Props
@@ -146,28 +150,30 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 | Terrain and roads | 100,416 | 85,256 | 116,966 | 90,892 |
 | Foliage cards | 141,156 | 22,400 | 26,248 | 58,412 |
 | Barriers and bridge decks | 26,184 | 18,186 | 32,080 | 18,626 |
-| Details | 22,084 | 53,588 | 82,646 | 25,962 |
+| Details | 22,084 | 34,574 | 82,646 | 25,962 |
 | Mountains | 20,674 | 24,260 | 19,074 | 20,796 |
 | Sky dome | 1,152 | 1,152 | 1,152 | 1,152 |
 | Trains | | | 1,176 | |
-| Moving parts | 1,464 | 312 | 336 | |
+| Moving parts | 1,464 | 636 | 336 | |
 | Props | 402,799 (1,101) | 284,154 (623) | 252,763 (584) | 421,980 (754) |
 
 | Part | Ancient Greece | Stadium | North Pole | To Moon and Back |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 103,122 | 95,216 | 82,186 | 148,792 |
-| Foliage cards | 9,700 | 4,604 | 17,868 | 52 |
-| Barriers and bridge decks | 14,016 | 12,562 | 18,988 | 16,190 |
-| Details | 40,166 | 67,942 | 79,210 | 38,306 |
-| Mountains | 20,728 | 20,890 | 24,428 | 24,782 |
-| Sky dome | 1,152 | 1,152 | 1,152 | 1,152 |
-| Regional sky | | | | 1,920 |
-| Moving parts | 440 | 756 | 2,952 | |
-| Props | 291,503 (604) | 188,899 (321) | 420,961 (619) | 171,694 (289) |
+| Terrain and roads | 102,162 | 95,216 | 82,186 | 148,104 |
+| Foliage cards | 9,436 | 4,604 | 17,868 | 54 |
+| Barriers and bridge decks | 13,150 | 12,562 | 18,988 | 16,106 |
+| Details | 39,710 | 67,942 | 66,065 | 40,132 |
+| Mountains | 20,918 | 20,890 | 24,428 | 24,880 |
+| Sky dome | 1,152 | 1,152 | 1,152 | 3,840 |
+| Regional sky | | | | 3,840 |
+| Moving parts | 440 | 5,096 | 2,952 | |
+| Props | 285,981 (582) | 170,779 (300) | 420,961 (619) | 172,344 (287) |
 
-The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track’s recipe set the screen height below which Unity hides small props. A value of `0.023` means 2.3% of the screen. The city sky and the lunar panorama never draw together. `preview` renders the 4 portal windows once after the light bake.
+The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track’s recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 45,424 triangles across all their instances.
 
-The StandaloneOSX build has 108.6 MB of asset bundles and 66.6 MB of loose textures and music.
+The city and Moon each have a separate sky shell. They meet between the gates, so neither landscape shows through the other sky. A second camera draws only the part of the destination visible through each opening. It follows the driving camera and clips at the exit plane. A kart that straddles the opening appears on both sides. The editor and older clients use the view baked by `preview`. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the baked view.
+
+The StandaloneOSX build has 108.0 MB of asset bundles and 67.4 MB of loose textures and music.
 
 ## License
 

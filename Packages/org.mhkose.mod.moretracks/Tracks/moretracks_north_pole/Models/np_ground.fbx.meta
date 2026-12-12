@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: NP_FrostSnow
+    second: {fileID: 2100000, guid: ef04c9b091579458c9cf61104e6a9158, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: NP_Glacier
     second: {fileID: 2100000, guid: c7c1b633abb9d47f2b778f4fb71c3049, type: 2}
   - first:

@@ -15,12 +15,13 @@ PLAIN = (165, -460, 986, 423)
 def build(ctx) -> None:
     ctx.shade.update(SHADE)
     launch_pads(ctx)
+    runway(ctx)
     relay(ctx)
     base(ctx)
+    rovers(ctx)
     crater_scenery(ctx)
     scatter(ctx)
     boulders(ctx)
-    rovers(ctx)
 
 
 def _local(t, x: float, z: float) -> tuple[float, float]:
@@ -83,6 +84,30 @@ def base(ctx) -> None:
             p.place(prop, "Base Outskirts", q[0], q[2], p.face_road(q[0], q[2]), p.r(0.9, 1.15), 1.0)
 
 
+def runway(ctx) -> None:
+    """Paired lights count down to the pit from either end of the straight."""
+    t, road = ctx.world.track, ctx.world.main
+    mesh = MeshData("Runway", [t.mat(m) for m in ("Steel", "PadStripe", "Neon_Cyan")])
+    up = np.array([0., 1., 0.])
+    s = road.spline
+    jump, = ctx.world.jumps
+    for lip, direction in ((jump.a, -1), (jump.b, 1)):
+        for distance in (6, 28, 62, 108, 166):
+            d = lip + direction * distance
+            right, along = s.right(d), s.tangent(d)
+            for sign in (-1, 1):
+                q = s.point(d) + sign * right * (road.barrier_at(d) + 2.5)
+                y = float(ctx.terrain.surface(q[[0, 2]][None])[0]) - 1
+                top = q[1] + 5.0
+                q[1] = (y + top) / 2
+                mesh.box(0, q, right * 0.38, up * (top - y) / 2, along * 0.38)
+                q[1] = top
+                mesh.box(1, q - up, right * 0.65, up, along * 0.65, uv_scale=2)
+                mesh.box(2, q + up * 0.5, right * 0.75, up * 0.5, along * 0.75)
+                ctx.props.occupied.append((q[0], q[2], 2.0))
+    ctx.details.append(mesh)
+
+
 def relay(ctx) -> None:
     """Race under the solar collectors, then slipstream a pair of rolling supply rovers."""
     road, t = ctx.world.main, ctx.world.track
@@ -130,7 +155,7 @@ def crater_scenery(ctx) -> None:
     t, p = ctx.world.track, ctx.props
     cx, cz, cr = t.CRATER
     x, z = _local(t, cx, cz)
-    p.place("mb_lander", "Crater Floor", x + 26.0, z - 30.0, p.r(0, 360), 1.3, 1.0)
+    p.place("mb_lander", "Crater Floor", x + 26.0, z + 49.0, p.r(0, 360), 1.3, 1.0)
     for k in range(6):
         a = p.r(0, 2 * np.pi)
         r = p.r(30.0, cr * 0.65)
@@ -223,14 +248,15 @@ def rovers(ctx) -> None:
     ground."""
     t, terrain = ctx.world.track, ctx.terrain
     cx, cz, _ = t.CRATER
-    loops = (((cx - 4.0, cz - 10.0), (46.0, 34.0), 1.0, 0.0), ((cx - 4.0, cz - 10.0), (46.0, 34.0), 1.0, 0.5),
-             ((cx + 10.0, cz - 20.0), (62.0, 42.0), -1.0, 0.2))
+    loops = (((46.0, 34.0), 1.0, 0.0), ((46.0, 34.0), 1.0, 0.5), ((66.0, 52.0), -1.0, 0.2))
+    x0, z0 = _local(t, cx, cz - 20.0)
     movers = ctx.layout.setdefault("movers", [])
     speed = 8.0  # layout metres a second
-    for k, ((lx, lz), (rx, rz), turn, phase) in enumerate(loops):
-        x0, z0 = _local(t, lx, lz)
+    for k, ((rx, rz), turn, phase) in enumerate(loops):
         a = turn * 2 * np.pi * (np.linspace(0.0, 1.0, 33) + phase)
         pts = np.stack([x0 + np.cos(a) * rx, z0 + np.sin(a) * rz], 1)
+        if phase != 0.5:  # The second rover shares the inner orbit.
+            ctx.props.occupied.extend((x, z, 9.0) for x, z in pts[:-1])
         ys = terrain.surface(pts)
         seg = np.hypot(*np.diff(pts, axis=0).T)
         times = np.concatenate([[0.0], np.cumsum(seg)]) / speed

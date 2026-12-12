@@ -10,6 +10,7 @@ from ..props import along_x
 from . import stadium_plan as sd
 from . import stadium_streets as st
 from .stadium_bowl import UP, both, quad
+from .stadium_movers import hen, yaw_quat
 
 
 def build(ctx) -> None:
@@ -253,10 +254,17 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
     for j in range(8):
         _cone(mesh, np.array([cx + (j % 2 * 2 - 1) * 3.0, sd.GROUND, cz - hh + 22.0 + j * 5.0]))
     for j in range(6):
-        prop = ("sd_player_red", "sd_player_blue")[(j + k) % 2]
-        x, z = cx + p.r(-hw + 6, hw - 6), cz + p.r(-hh + 16, hh - 16)
-        p.place(prop, "Training", x, z, p.r(0, 360), 1.8, 0.0, force=True)
-    p.place("sd_goalkeeper", "Training", cx + p.r(-2, 2), cz + hh - 3.0, 180.0, 1.8, 0.0, force=True)
+        # Warm up in pairs facing each other across the cone lane.
+        side = 1 if j % 2 else -1
+        x, z = cx + side * p.r(12, hw - 6), cz + (j // 2 - 1) * 22 + p.r(-5, 5)
+        face = yaw_quat(-side * np.pi / 2 + p.r(-0.2, 0.2))
+        hen(ctx, f"Practice{k}_{j}", ("Red", "Blue")[(j + k) % 2], "Practice",
+            [[0, x, sd.GROUND, z, *face]], 0.66 + 0.03 * j)
+        p.occupied.append((x, z, 2.6))
+    x, z = cx + p.r(-0.6, 0.6), cz + hh - 3
+    keys = [[t, x + dx, sd.GROUND, z, *yaw_quat(np.pi)] for t, dx in ((0, -2), (1.2, 2))]
+    hen(ctx, f"PracticeKeeper{k}", ("Red", "Blue")[k % 2], "Practice", keys, 2.4, keeper=True)
+    p.occupied.append((x, z, 4.6))
 
 
 def _cone(mesh: MeshData, base: np.ndarray) -> None:

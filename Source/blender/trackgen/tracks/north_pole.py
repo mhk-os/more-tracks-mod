@@ -131,22 +131,24 @@ class NorthPole(Track):
     # Off the end of the sleigh runway over the ice crevasse. The fall zone lies over the crevasse's uneven floor, so the
     # ground under the gap is the fall zone and the computer drivers know it for a jump (TrackGaps) instead of braking
     # at its edge. The runway is packed snow with road grip and speed, and the gap of 7 is one the slowest AI karts clear.
-    jumps = (JumpSpec("Main", JUMP_AT, gap=7.0, lip=1.4, ramp=12.0, drop=JUMP_TOP - 3.5),)
+    jumps = (JumpSpec("Main", JUMP_AT, gap=7.0, lip=1.4, ramp=12.0, drop=JUMP_TOP - 1.5),)
     waters = (WaterSpec("Crevasse", CREVASSE, 6.5, 6.0, JUMP_TOP - 8.0, JUMP_TOP - 1.7, material=""),)
     surfaces = {"country": "SnowRoad", "village": "Cobble", "stables": "SnowRoad", "factory": "Floor", "runway": "Runway",
                 "sea": "SeaIce", "channel": "SeaIce", "forest": "SnowRoad", "dispatch": "PostRoad",
-                "tunnel": "SnowRoad", "beltway": "SnowRoad", "belt": "Belt",
+                "tunnel": "FrostSnow", "beltway": "SnowRoad", "belt": "Belt",
                 "bridge": "Runway", "ramp": "Runway", "bridge_deck": "Planks", "bridge_walk": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Floor": 5.0}
-    surface_across = {"SnowRoad": 16.0, "PostRoad": 18.0, "Runway": 14.0, "Belt": 6.0}
-    surface_physics = {"SnowRoad": "Snow", "PostRoad": "Snow", "SeaIce": "Ice", "Runway": "Road"}
+    surface_across = {"SnowRoad": 16.0, "PostRoad": 18.0, "FrostSnow": 20.0, "Runway": 14.0, "Belt": 6.0}
+    surface_physics = {"SnowRoad": "Snow", "PostRoad": "Snow", "FrostSnow": "Snow", "SeaIce": "Ice", "Runway": "Road"}
     runoff_physics = "DeepSnow"
     # The hall's floor beside the aisle and the belt is wooden floor like the aisle.
     runoff_zone_physics = {"factory": "Road", "belt": "Road"}
+    # Keep racing traffic near the seam between the alternating left and right press heads.
+    line_widths = {"belt": 5.0}
     ground_physics = {"SeaIce": "Ice", "HallFloor": "Road"}
     dust_colours = {"Snow": (0.94, 0.96, 1.0, 1.0), "DeepSnow": (0.95, 0.97, 1.0, 1.0)}
     fade_surfaces = ("SnowRoad", "Cobble", "Floor", "Runway")
-    soft_edges = ("SnowRoad", "PostRoad")
+    soft_edges = ("SnowRoad", "PostRoad", "FrostSnow")
     barrier_styles = {"country": "snowbank", "village": "fence", "stables": "woodrail", "factory": "rail",
                       "beltway": "snowbank", "belt": "rail", "runway": "rail", "forest": "snowbank", "tunnel": "none",
                       "dispatch": "woodrail", "bridge": "rail", "ramp": "rail"}

@@ -66,11 +66,7 @@
   },
   "shapes": {
     "sd_trophy": "trunk",
-    "sd_mascot": "trunk",
-    "sd_player_red": "trunk",
-    "sd_player_blue": "trunk",
-    "sd_goalkeeper": "trunk",
-    "sd_referee": "trunk"
+    "sd_mascot": "trunk"
   },
   "textures": {
     "cut": ["sd_sign", "sd_bunting", "sd_fanfence"],

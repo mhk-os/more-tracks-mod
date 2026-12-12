@@ -1,0 +1,11 @@
+{
+  "cullBelow": {
+    "al_pine": 0.04, "al_boulder": 0.022, "al_snowman": 0.02, "tires": 0.016
+  },
+  "materials": {
+    "CaveSnow": ["mt_snow", "tint emit0.26"],
+    "GlacierSnow": ["al_glaciersnow", "tint emit0.16"],
+    "GlacierSnow_Fade": ["al_glaciersnow", "cutout tint fade emit0.16"]
+  },
+  "textures": {"fade": ["al_glaciersnow"]}
+}

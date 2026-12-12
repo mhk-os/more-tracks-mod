@@ -17,8 +17,7 @@ cam.nearClipPlane = 0.3f;
 cam.farClipPlane = 2000f;
 cam.clearFlags = CameraClearFlags.SolidColor;
 cam.backgroundColor = RenderSettings.fogColor;
-// Photograph the far side of each directional aperture after baking, including its own sky. A fixed
-// projection avoids a second view render per frame on mobile. Its optical axis is level with the road.
+// Capture a fallback for editor previews and players without linked cameras. The race replaces this material.
 var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
 var sky = GameObject.Find("Shared/Environment/Sky").GetComponent<MHK.Race.WorldSkyDome>();
 if (layout["zones"] != null)

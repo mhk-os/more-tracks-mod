@@ -187,6 +187,7 @@ def pottery(ctx) -> None:
     yard = slots(ctx, "PottersYard")
     cart = MeshData("KilnCart", [])
     bld.kiln_cart(bld.Slots(cart, ctx.world.track.mat))
+    collider = np.ptp(cart.v, axis=0).tolist()
     ctx.models["ag_movers"] = [cart]
     for i, z in enumerate((84, 6, -72)):
         side = 1 if i % 2 == 0 else -1
@@ -194,14 +195,14 @@ def pottery(ctx) -> None:
         bld.kiln(yard, bld.Basis(foot, (-side, 0, 0)))
         ctx.props.occupied.append((foot[0], z, 7.5))
         for dz in (-1.6, 1.6):
-            yard.mesh.box(yard.get("Glaze"), (-565 + side * 7.8, 3.31, z + dz),
-                          (8.8, 0, 0), (0, 0.02, 0), (0, 0, 0.14))
-        # Fixed orientation on the return stroke. Keep the centre line free for traffic in either direction.
+            yard.mesh.box(yard.get("Glaze"), (-565 + side * 9, 3.31, z + dz),
+                          (7, 0, 0), (0, 0.02, 0), (0, 0, 0.14))
+        # Keep a 3.8 m passing lane between the inner edges of the alternating cart sweeps.
         keys = [[t, -565 + side * offset, 3.33, z, 0, 0, 0, 1]
-                for t, offset in ((0, 4), (0.8, 4), (2.8, 12), (3.8, 12), (5.8, 4))]
+                for t, offset in ((0, 6.6), (0.8, 6.6), (2.8, 12), (3.8, 12), (5.8, 6.6))]
         ctx.layout["movers"].append({
             "name": f"KilnCart{i + 1}", "model": "ag_movers", "object": cart.name,
-            "period": 5.8, "keys": keys, "hazard": "Solid", "collider": [5.4, 6.6, 4.6],
+            "period": 5.8, "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": collider,
             "sound": "ag_cart.ogg", "soundVolume": 0.6, "soundRange": [3, 28],
         })
 
@@ -342,7 +343,7 @@ def vineyards(ctx) -> None:
     world, p, g = ctx.world, ctx.props, ctx.world.track.size
     grove = world.road("Grove")
     gs = grove.spline
-    p.along_road(grove, "ag_olive", "Olive Grove Lane", 9.0 * g, 0.4 * g, (0.8, 1.1), 0.3, start=4.0 * g,
+    p.along_road(grove, "ag_olive", "Olive Grove Lane", 9.0 * g, 1.8 * g, (0.8, 1.1), 1.5, start=4.0 * g,
                  end=gs.length - 4.0 * g, face=False)
 
     def in_grove(x: float, z: float) -> bool:
@@ -515,9 +516,10 @@ def plants(ctx) -> None:
     pts = np.stack([rng.uniform(x0 + 20, x0 + w - 20, 9000), rng.uniform(z0 + 20, z0 + h - 20, 9000)], 1)
     clear = world.clearance(pts)
     dry = terrain.surface(pts) > 1.5
-    near = pts[(clear > 1.0) & (clear < 14.0) & dry]
+    scrub = (2.4, 3.6)
+    near = pts[(clear > scrub[1] * world.track.size / 2 + 1.0) & (clear < 14.0) & dry]
     near = near[[ctx.props.free(x, z, 1.5) for x, z in near]][:900]
-    foliage.clumps("Scrub", "Scrub", near, (2.4, 3.6), (1.8, 3.0))
+    foliage.clumps("Scrub", "Scrub", near, scrub, (1.8, 3.0))
     far = pts[(clear > 14.0) & dry][:1600]
     far = far[[ctx.props.free(x, z, 1.0) for x, z in far]]
     foliage.clumps("Tufts", "Tuft", far, (1.4, 2.2), (0.8, 1.3))
@@ -531,11 +533,12 @@ def plants(ctx) -> None:
     p.scatter("ag_olive", "Olives", 60, (x0 + 40, z0 + 40, x0 + w - 40, z0 + h - 40), (0.8, 1.2), 3.0, open_ground)
     hx, hz = w / 2 - 50.0, h / 2 - 40.0
 
-    def above_sea(q: np.ndarray) -> np.ndarray:
-        return terrain.surface(q) > 4.0
+    def distant_grove(across: np.ndarray) -> np.ndarray:
+        # The eastern bands cross the vineyard bend. Keep the full card, including its tips, beyond the rails.
+        return (terrain.surface(across) > 4.0) & (world.bound_clearance(across) > 20.0)
 
     foliage.tree_bands(
-        "Grove", ((hx + 30.0, hz + 26.0, 12.0), (hx, hz, 11.0), (hx - 30.0, hz - 26.0, 9.0)), GROVE_ASPECT, above_sea
+        "Grove", ((hx + 30.0, hz + 26.0, 12.0), (hx, hz, 11.0), (hx - 30.0, hz - 26.0, 9.0)), GROVE_ASPECT, distant_grove
     )
 
     def hillside(x: float, z: float) -> bool:

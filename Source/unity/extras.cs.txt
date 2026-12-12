@@ -27,8 +27,32 @@ System.Func<GameObject, string, GameObject> child = (parent, name) =>
 var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
 var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
 
-// Status effects of the zones, each a pack definition with the id moretracks.<name> (the Moon's low gravity).
+// TrackZone snaps to the kart's top speed after applying the effect. Use MHK3's pad settings and
+// the sound shared by MHK3 and TINcan, without requiring either pack to be installed.
+var zones = layout["zones"] as Newtonsoft.Json.Linq.JArray;
 var effects = layout["effects"] as Newtonsoft.Json.Linq.JObject;
+const string padEffect = "buff.speed_pad";
+if (zones != null)
+    foreach (var z in zones)
+    {
+        if ((string)z["kind"] != "Boost" || z["effect"] != null) continue;
+        z["effect"] = padEffect;
+        if (effects == null) effects = new Newtonsoft.Json.Linq.JObject();
+        if (effects[padEffect] != null) continue;
+        const float speed = 1.25f;
+        effects[padEffect] = new Newtonsoft.Json.Linq.JObject
+        {
+            ["name"] = "Speed pad",
+            ["duration"] = 3f,
+            ["maxSpeedMultiplier"] = speed,
+            ["accelerationMultiplier"] = speed,
+            ["gravityMultiplier"] = speed * speed,
+            ["cameraFovBoost"] = 10f,
+            ["applySound"] = "Tracks/Shared/Audio/mt_speedup.wav"
+        };
+    }
+
+// Status effects of the zones, each a pack definition with the id moretracks.<name>.
 if (effects != null)
 {
     System.IO.Directory.CreateDirectory(Pack + "/Effects");
@@ -46,8 +70,15 @@ if (effects != null)
         // A zone's effect changes how karts drive there and plays no character animation. The default animation is a
         // knock-out pose, which holds the kart in place for as long as the effect lasts.
         so.FindProperty("useCharacterAnimation").boolValue = false;
-        foreach (var field in new[] { "duration", "gravityMultiplier", "gripMultiplier", "steeringMultiplier", "accelerationMultiplier", "maxSpeedMultiplier" })
+        foreach (var field in new[] { "duration", "gravityMultiplier", "gripMultiplier", "steeringMultiplier", "accelerationMultiplier", "maxSpeedMultiplier", "cameraFovBoost" })
             if (kv.Value[field] != null) so.FindProperty(field).floatValue = (float)kv.Value[field];
+        if (kv.Value["applySound"] != null)
+        {
+            var soundPath = Pack + "/" + (string)kv.Value["applySound"];
+            var sound = AssetDatabase.LoadAssetAtPath<AudioClip>(soundPath);
+            if (sound == null) throw new System.IO.FileNotFoundException("Missing zone effect sound", soundPath);
+            so.FindProperty("applySound").objectReferenceValue = sound;
+        }
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(def);
         if (!pack.content.Contains(def)) { pack.content.Add(def); EditorUtility.SetDirty(pack); }
@@ -55,7 +86,6 @@ if (effects != null)
 }
 
 // Trigger boxes: conveyor belts (Push), effect areas (Effect), speed pads (Boost) and kill zones (Kill).
-var zones = layout["zones"] as Newtonsoft.Json.Linq.JArray;
 var zoneRoot = child(track, "Zones");
 var zoneCount = 0;
 if (zones != null)
@@ -80,11 +110,21 @@ if (zones != null)
             var exit = child(go, "Exit").transform;
             exit.SetPositionAndRotation(V(z["exit"]), Quaternion.Euler(0f, (float)z["exitYaw"], 0f));
             zone.respawnPoint = exit;
+            if (z["window"] != null)
+            {
+                var window = (string)z["window"];
+                foreach (var r in visual.transform.Find("Details").GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (r.sharedMaterial == null || r.sharedMaterial.name != window) continue;
+                    zone.portalWindow = r;
+                    break;
+                }
+                if (zone.portalWindow == null) throw new System.InvalidOperationException("Missing portal window " + window);
+            }
         }
     }
 
-// Moving objects play one looping clip on the race clock. The ones karts hit are kinematic bodies (TrackHazard for
-// "Touch" and "Stomp", a plain solid body for "Solid"), cosmetic ones such as hover cars have no physics.
+// A clip loops at its longest curve. Group movers by period so a quick kick never waits for a full lap of the ball.
 var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
 var moverRoot = child(track, "Movers");
 var cosmeticRoot = child(visual, "MoversCosmetic");
@@ -92,12 +132,17 @@ if (movers != null && movers.Count > 0)
 {
     var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
     var clips = new System.Collections.Generic.Dictionary<GameObject, AnimationClip>();
-    var bodies = new System.Collections.Generic.List<Rigidbody>();
+    var groups = new System.Collections.Generic.Dictionary<string, GameObject>();
+    var bodyCount = 0;
     var index = 0;
     foreach (var m in movers)
     {
         var physical = m["hazard"] != null && m["hazard"].Type != Newtonsoft.Json.Linq.JTokenType.Null;
-        var root = physical ? moverRoot : cosmeticRoot;
+        var parent = physical ? moverRoot : cosmeticRoot;
+        var period = (float)m["period"];
+        var key = parent.name + "_" + Mathf.RoundToInt(period * 1000f);
+        GameObject root;
+        if (!groups.TryGetValue(key, out root)) groups.Add(key, root = child(parent, key));
         var name = "Mover" + index++ + "_" + (string)m["name"];
         var go = new GameObject(name);
         go.transform.SetParent(root.transform, false);
@@ -153,7 +198,7 @@ if (movers != null && movers.Count > 0)
                 box.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
                 go.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
             }
-            bodies.Add(rb);
+            bodyCount++;
         }
         else
         {
@@ -168,7 +213,6 @@ if (movers != null && movers.Count > 0)
         // The keys as (time, position, rotation), the rotation facing along the motion where a key gives none. The clip
         // ends with the first key again at the period, so the loop has no jump.
         var keys = m["keys"] as Newtonsoft.Json.Linq.JArray;
-        var period = (float)m["period"];
         var times = new System.Collections.Generic.List<float>();
         var positions = new System.Collections.Generic.List<Vector3>();
         var rotations = new System.Collections.Generic.List<Quaternion?>();
@@ -210,22 +254,29 @@ if (movers != null && movers.Count > 0)
         if (!clips.TryGetValue(root, out clip)) { clip = new AnimationClip(); clip.frameRate = 30f; clips[root] = clip; }
         for (var c = 0; c < 7; c++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(name, typeof(Transform), curveNames[c]), curves[c]);
     }
+    var libraries = new System.Collections.Generic.Dictionary<Transform, AnimationClip>();
     foreach (var kv in clips)
     {
         var clip = kv.Value;
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = true;
         AnimationUtility.SetAnimationClipSettings(clip, settings);
-        var clipPath = Root + "/moretracks_" + Track + "_" + kv.Key.name.ToLowerInvariant() + ".anim";
-        AssetDatabase.DeleteAsset(clipPath);
-        AssetDatabase.CreateAsset(clip, clipPath);
+        var parent = kv.Key.transform.parent;
+        clip.name = kv.Key.name;
+        if (!libraries.ContainsKey(parent))
+        {
+            var clipPath = Root + "/moretracks_" + Track + "_" + parent.name.ToLowerInvariant() + ".anim";
+            AssetDatabase.CreateAsset(clip, clipPath);
+            libraries.Add(parent, clip);
+        }
+        else AssetDatabase.AddObjectToAsset(clip, libraries[parent]);
         kv.Key.AddComponent<Animator>();
         var animator = kv.Key.AddComponent<MHK.Race.PropAnimator>();
         animator.clip = clip;
         animator.randomizeStart = false;
-        if (kv.Key == moverRoot) animator.bodies = bodies.ToArray();
+        if (parent == moverRoot.transform) animator.bodies = kv.Key.GetComponentsInChildren<Rigidbody>();
     }
-    log.AppendLine("movers " + movers.Count + ", " + bodies.Count + " with bodies");
+    log.AppendLine("movers " + movers.Count + ", " + bodyCount + " with bodies, " + clips.Count + " periods");
 }
 
 // Loops played at fixed spots (a stadium's crowd, a factory's machines).

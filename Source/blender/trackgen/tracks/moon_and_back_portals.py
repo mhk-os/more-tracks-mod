@@ -1,7 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""Two bidirectional links. Each window looks along the exit lane and only has a front face.
-The bake renders those four views from the far gates. No extra cameras run during the race.
-"""
+"""Separate sky shells meet in the unused space between the linked gates."""
 import numpy as np
 
 from ..meshdata import MeshData
@@ -18,7 +16,9 @@ def build(ctx) -> None:
     volumes = {"centre": [575., 80., -60.], "size": [1050., 260., 1200.]}
     ctx.layout["skyRegion"] = {**volumes, "model": "mb_orbit", "hide": ["Towers", "Skyline", "HoloSigns", "Mountains"],
                                "sheltered": True}
-    ctx.models["mb_orbit"] = [_panorama(t)]
+    divide = volumes["centre"][0] - volumes["size"][0] / 2
+    ctx.models["mb_sky"] = [_panorama(t, divide, False)]
+    ctx.models["mb_orbit"] = [_panorama(t, divide, True)]
     zones.append({**volumes, "kind": "Effect", "effect": "moon_gravity"})
     ctx.layout.setdefault("effects", {})["moon_gravity"] = {"name": "Moon gravity", "duration": 0.18,
                                                             "gravityMultiplier": 0.45, "gripMultiplier": 1.5}
@@ -58,14 +58,23 @@ def _facing(mesh: MeshData, slot: int, ids: list, want: np.ndarray) -> None:
         mesh.tri(slot, a, b, c)
 
 
-def _panorama(t) -> MeshData:
-    """The regular world sky at the map horizon, with one full orbit of the star texture."""
-    mesh = MeshData("SpaceSky", [t.mat("Space")])
+def _panorama(t, divide: float, lunar: bool) -> MeshData:
+    """Stop each depth-writing sky at the divide. The other world lies outside its shell."""
+    mesh = MeshData("SpaceSky" if lunar else "Sky", [t.mat("Space" if lunar else "Sky")])
+    # Each eye stays inside its half, even on the highest bridge and in the crater. The sky's parent
+    # sits at the centre of the entire map, so both offsets below are relative to that parent.
+    centre_x = 480.0 if lunar else -340.0
+    origin = np.array([centre_x - t.centre[0], 0., 0.])
     grid = {}
     for i, a in enumerate(np.linspace(0, 2 * np.pi, 65)):
-        for j, e in enumerate(np.radians(np.linspace(-15, 90, 16))):
+        for j, e in enumerate(np.radians(np.linspace(-90, 90, 31))):
             d = np.array([np.cos(e) * np.cos(a), np.sin(e), np.cos(e) * np.sin(a)])
-            grid[i, j] = mesh.vertex(d * t.sky_radius, -d, (i / 64, max(0., e * 2 / np.pi)))
+            radius = t.sky_radius
+            if d[0] * (divide - centre_x) > 0:
+                radius = min(radius, (divide - centre_x) / d[0])
+            uv = ((i / 64, max(0., e * 2 / np.pi)) if lunar else
+                  (3 * (0.25 - i / 64), np.clip((np.degrees(e) + 4) / 66, 0.02, 0.985)))
+            grid[i, j] = mesh.vertex(origin + d * radius, -d, uv)
             if i and j:
                 _facing(mesh, 0, [grid[i-1, j-1], grid[i, j-1], grid[i, j], grid[i-1, j]], -d)
     return mesh
@@ -76,7 +85,7 @@ def _window(t, name: str, frame: _Frame) -> MeshData:
     disc = []
     for a in np.linspace(0, 2 * np.pi, 64, endpoint=False):
         u, v = np.cos(a), np.sin(a)
-        disc.append(mesh.vertex(frame.at(FILM * u, FILM * v, 0.2), -frame.n, (0.5 + u * 0.5, 0.5 + v * 0.5)))
+        disc.append(mesh.vertex(frame.at(FILM * u, FILM * v), -frame.n, (0.5 + u * 0.5, 0.5 + v * 0.5)))
     _facing(mesh, 0, disc, -frame.n)
     return mesh
 
@@ -127,7 +136,7 @@ def _film(t, name: str, f: _Frame) -> MeshData:
         r = FILM * (0.74 + 0.26 * j / rings)
         for i in range(segs + 1):
             a = 2 * np.pi * i / segs
-            p = f.at(np.cos(a) * r, np.sin(a) * r)
+            p = f.at(np.cos(a) * r, np.sin(a) * r, -0.08)
             ids[(i, j)] = (mesh.vertex(p, f.n, (i / segs * 3.0, j / rings)), p)
     floor = f.road_y - 0.6
     for i in range(segs):

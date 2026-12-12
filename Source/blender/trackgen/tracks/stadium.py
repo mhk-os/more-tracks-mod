@@ -10,7 +10,7 @@ ground. Through the players' tunnel under the south-east stand it comes out onto
 in the middle of the match, and runs round the south straight and the west bend. The pitch route cuts across the grass
 between the players instead, where the giant ball rolls across now and then. Out through the tunnel under the west
 stand, the road passes the giant trophy on its island in the trophy plaza and runs on a green tartan path through the
-training ground through a pair of goals defended by sliding keepers, round the clubhouse and past the club museum.
+training ground through a pair of goals defended by flapping keepers, round the clubhouse and past the club museum.
 A shuttle shares the boulevard's fast lane. The road crosses the river on the red arch bridge by the TV tower,
 dives under the tram station, dodges a stray ball on the old town's cobbles and comes back
 to the fan mile through alternating team boost gates between fan fences and crowds.

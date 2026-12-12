@@ -5,9 +5,10 @@ inflatable mascot on the fan mile. Positions are in the layout's metres, times i
 import numpy as np
 
 from ..meshdata import MeshData
+from . import stadium_hens
 from . import stadium_plan as sd
 
-PLAYER_SCALE = 1.84
+SCALES = {"Match": 1.84, "Drill": 3.2, "Practice": 2.88}
 PLAYER_COLLIDER = [1.4, 3.5, 1.4]
 RUN = 7.0          # running speed of the players
 TURN = 0.4         # time a player takes to turn at a corner of its loop
@@ -15,15 +16,15 @@ BALL_RADIUS = 3.2
 # Each player's loop on the pitch as its corners. Those in the south-west quarter cross the pitch route one at a time,
 # each a narrow post in its 22 m wide lane, the others play in the rest of the pitch.
 PLAYERS = (
-    ("sd_player_red", ((-56, -46), (-26, -46), (-26, -16), (-56, -16))),
-    ("sd_player_blue", ((-82, -50), (-70, -6))),
-    ("sd_player_red", ((-8, -52), (8, -30), (-22, -32))),
-    ("sd_player_blue", ((-98, -42), (-104, -6), (-92, -24))),
-    ("sd_player_red", ((20, 20), (52, 36), (32, 4))),
-    ("sd_player_blue", ((62, -10), (40, -32), (72, -38))),
-    ("sd_player_red", ((-32, 30), (0, 46), (-10, 10))),
-    ("sd_player_blue", ((12, -4), (-14, 12))),
-    ("sd_referee", ((-24, 2), (8, -18), (30, 12), (0, 24))),
+    ("Red", ((-56, -46), (-26, -46), (-26, -16), (-56, -16))),
+    ("Blue", ((-82, -50), (-70, -6))),
+    ("Red", ((-8, -52), (8, -30), (-22, -32))),
+    ("Blue", ((-98, -42), (-104, -6), (-92, -24))),
+    ("Red", ((20, 20), (52, 36), (32, 4))),
+    ("Blue", ((62, -10), (40, -32), (72, -38))),
+    ("Red", ((-32, 30), (0, 46), (-10, 10))),
+    ("Blue", ((12, -4), (-14, 12))),
+    ("Ref", ((-24, 2), (8, -18), (30, 12), (0, 24))),
 )
 BALL_PATH = ((-18.0, 48.0), (-72.0, -50.0))
 BALL_TIMES = (4.0, 5.0, 4.0, 5.0)   # waits at the north end, rolls south, waits, rolls back
@@ -64,24 +65,70 @@ def loop_keys(corners, y: float, speed: float) -> tuple[list, float]:
 
 def build(ctx) -> None:
     movers = ctx.layout.setdefault("movers", [])
-    players(ctx, movers)
+    for size, scale in SCALES.items():
+        stadium_hens.models(ctx, size, scale)
+    players(ctx)
     ball(ctx)
     tram(ctx, movers)
     mascot(ctx, movers)
 
 
-def players(ctx, movers: list) -> None:
+def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keeper: bool = False) -> None:
+    """Bake the joint tracks in world space with the same linear keys and race clock as the dress."""
+    scale = SCALES[size]
+    movers = ctx.layout["movers"]
+    dress = {"name": name, "model": "sd_movers", "object": size + kit, "period": period, "keys": keys, "hazard": None}
+    if size != "Practice":
+        dress.update(hazard="Solid", aiAvoids=False, collider=[3.4, 5.7, 2.0] if size == "Drill" else PLAYER_COLLIDER)
+    movers.append(dress)
+    parts = {}
+    for label in ("Head", "WingL", "WingR", "BootL", "BootR"):
+        parts[label] = []
+        movers.append({"name": name + label, "model": "sd_movers", "object": size + label.rstrip("LR"),
+                       "period": period, "keys": parts[label], "hazard": None})
+
+    cycle = round(period / (0.8 if keeper else 0.66))
+    path = np.array([*keys, [period, *keys[0][1:]]])
+    x_axis, z_axis = np.array([1., 0., 0.]), np.array([0., 0., 1.])
+    for a, b in zip(path, path[1:]):
+        duration = b[0] - a[0]
+        samples = int(np.ceil(duration * cycle * 8 / period))
+        for i in range(samples):
+            u = i / samples
+            t, x, y, z = a[:4] + (b[:4] - a[:4]) * u
+            # Unity interpolates the nearest quaternion, including the 180 degree turns.
+            facing = a[4:] * (1 - u) + b[4:] * (u if a[4:] @ b[4:] >= 0 else -u)
+            facing /= np.linalg.norm(facing)
+            yaw = 2 * np.arctan2(facing[1], facing[3])
+            right = np.array([np.cos(yaw), 0, -np.sin(yaw)])
+            phase = t / period * 2 * np.pi
+            step = np.sin(cycle * phase)
+            save = np.cos(phase) ** 6 if keeper else 0
+            nod = 0.046 * step ** 2 + 0.055 * save
+            head = quat_mul(facing, axis_quat(x_axis, 0.15 - nod * 2.6))
+            parts["Head"].append([t, x, y + scale * (1.39 + nod), z, *head])
+            for side, suffix in ((-1, "L"), (1, "R")):
+                swing = side * step
+                wing = axis_quat(z_axis, side * (0.97 + 1.43 * save if keeper else 0.52))
+                flap = quat_mul(axis_quat(x_axis, 0.26 if keeper else 1.03 * swing), wing)
+                kick = axis_quat(z_axis, 0.48 * step + side * 0.15) if keeper else axis_quat(x_axis, -0.91 * swing)
+                for label, offset, height, rotation in (("Wing", 0.29, 1.052, flap), ("Boot", 0.158, 0.56, kick)):
+                    pivot = np.array([x, y + scale * height, z]) + right * (side * scale * offset)
+                    parts[label + suffix].append([t, *pivot, *quat_mul(facing, rotation)])
+    for frames in parts.values():
+        frames[:] = np.round(frames, 5).tolist()
+
+
+def players(ctx) -> None:
     y = sd.GROUND
-    for k, (prefab, corners) in enumerate(PLAYERS):
+    for k, (kit, corners) in enumerate(PLAYERS):
         keys, period = loop_keys(corners, y, RUN * (0.85 + 0.05 * (k % 4)))
-        movers.append({"name": f"Player{k + 1}", "prefab": prefab, "scale": PLAYER_SCALE, "period": round(period, 3),
-                       "keys": keys, "hazard": "Solid", "aiAvoids": False, "collider": PLAYER_COLLIDER})
+        hen(ctx, f"Player{k + 1}", kit, "Match", keys, round(period, 3))
     for k, sign in enumerate((-1.0, 1.0)):
         x = sign * 85.5
         face = yaw_quat(np.arctan2(-sign, 0.0))
-        keys = [[0.0, x, y, -4.5, *face], [1.6, x, y, 4.5, *face], [3.2, x, y, -4.5, *face]]
-        movers.append({"name": f"Goalkeeper{k + 1}", "prefab": "sd_goalkeeper", "scale": PLAYER_SCALE, "period": 3.2,
-                       "keys": keys, "hazard": "Solid", "aiAvoids": False, "collider": PLAYER_COLLIDER})
+        keys = [[0.0, x, y, -4.5, *face], [1.6, x, y, 4.5, *face]]
+        hen(ctx, f"Goalkeeper{k + 1}", ("Red", "Blue")[k], "Match", keys, 3.2, keeper=True)
 
 
 def _sphere(name: str, material: str, radius: float, segs: int = 16, rings: int = 10) -> MeshData:

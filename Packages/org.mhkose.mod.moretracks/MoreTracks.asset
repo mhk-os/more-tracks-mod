@@ -99,6 +99,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2b4462ec726b742b492ab3a2ad9df3c3, type: 2}
   - {fileID: 11400000, guid: cf4cadd9ed0cd44459fb4461f3ebc4a2, type: 2}
   - {fileID: 11400000, guid: b13ca9bc420ed4e70864be1a4f99d1f5, type: 2}
+  - {fileID: 11400000, guid: dd484a5a8eae44eff95879544fcacabb, type: 2}
   sdkApi: 0
   sdkVersion: 
   unityVersion: 

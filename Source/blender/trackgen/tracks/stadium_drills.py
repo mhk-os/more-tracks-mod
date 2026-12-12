@@ -4,7 +4,7 @@ import numpy as np
 
 from ..meshdata import MeshData
 from .stadium_bowl import UP, quad
-from .stadium_movers import crossing_ball, yaw_quat
+from .stadium_movers import crossing_ball, hen, yaw_quat
 from .stadium_streets import spans
 
 RED = (0.92, 0.045, 0.04)
@@ -66,9 +66,8 @@ def _goal(ctx, mesh: MeshData, d: float, side: int, period: float) -> None:
     face = yaw_quat(np.arctan2(side * f[0], side * f[2]))
     # Guard the sprint pad, but leave the opposite wing open. Don't pin a kart against the side net.
     keys = [[t * period, *(c + r * x * side), *face] for t, x in ((0, -1), (0.45, 6), (0.5, 6), (0.95, -1))]
-    ctx.layout["movers"].append({"name": "TrainingRed" if side < 0 else "TrainingBlue", "prefab": "sd_goalkeeper",
-                                 "scale": 3.2, "period": period, "keys": keys, "hazard": "Solid",
-                                 "aiAvoids": False, "collider": [3.4, 5.7, 2.0]})
+    kit = "Red" if side < 0 else "Blue"
+    hen(ctx, "Training" + kit, kit, "Drill", keys, period, keeper=True)
 
 
 def _shuttle(ctx, mesh: MeshData, a: float, b: float) -> None:

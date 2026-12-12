@@ -31,6 +31,11 @@ def build(ctx) -> None:
     city.plaza()
     city.blocks()
     city.backdrop()
+    # The return plaza faces the edge of town in reverse. Leave room between the pylons for the hoop.
+    for z in t.CROSSINGS:
+        for side in (-1, 1):
+            for offset, height in ((48, 62), (82, 91), (116, 72)):
+                city.tower(0, z + side * offset, 24, 22, height, 0, 6)
     street_lamps(ctx)
     park(ctx)
     street_props(ctx)

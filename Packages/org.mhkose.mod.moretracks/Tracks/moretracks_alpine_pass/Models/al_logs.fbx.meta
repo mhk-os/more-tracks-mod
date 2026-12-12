@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Banner
+    second: {fileID: 2100000, guid: f2109ebc3437d4e949d3941ed8973a6a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Rope
     second: {fileID: 2100000, guid: 15a14122719bf458fbf92014a5e24782, type: 2}
   - first:

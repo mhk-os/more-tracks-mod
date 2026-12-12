@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 826912523900353573}
-  - component: {fileID: 4064952966560452327}
+  - component: {fileID: 3538810086485361546}
   - component: {fileID: 7311901619885852822}
   m_Layer: 9
   m_Name: Collider
@@ -123,8 +123,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9045088301825960548}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!136 &4064952966560452327
-CapsuleCollider:
+--- !u!65 &3538810086485361546
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -141,11 +141,9 @@ CapsuleCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.25
-  m_Height: 1.8500053
-  m_Direction: 1
-  m_Center: {x: 0, y: 0.92500263, z: 0}
+  serializedVersion: 3
+  m_Size: {x: 0.7653821, y: 1.6650047, z: 1.6351254}
+  m_Center: {x: 0, y: 0.83250237, z: 0}
 --- !u!114 &7311901619885852822
 MonoBehaviour:
   m_ObjectHideFlags: 0

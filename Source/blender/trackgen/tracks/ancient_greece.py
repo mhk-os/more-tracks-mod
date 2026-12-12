@@ -10,7 +10,7 @@ passage cut through the marble seating. A ladder of hairpins climbs the west fac
 cliffs to the Propylaea, the gateway onto the summit. The road crosses the plateau between the Erechtheion with its
 Caryatid porch and the Parthenon, past the bronze Athena Promachos, and goes down the north-east slope, jumping the
 excavation trench where the city wall lies broken. It runs through the vineyards on a dirt road (the olive grove route
-takes the lane between the old trees instead), chases boost pads around the Panathenaic Stadium's marble horseshoe and
+cuts across on limestone between the old trees), chases boost pads around the Panathenaic Stadium's marble horseshoe and
 comes back west between the giant Corinthian columns of the Temple of Olympian Zeus and under Hadrian's Arch to the
 Agora. The sea with its triremes lies to the south, Lycabettus and Hymettus rise to the north-east and east.
 """
@@ -139,17 +139,21 @@ LAYOUT = (
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
 ROAD_SPLINE = Spline(MAIN, True)
-# The olive grove route, the lane between the old trees east of the vineyards.
+# One sweep inside the vineyard bend. Its first and last chords follow the main road in both directions.
 GROVE = [
-    (488, 5.0, 238),
-    (530, 5.0, 266),
-    (585, 5.0, 280),
-    (640, 5.0, 306),
-    (590, 5.0, 338),
-    (640, 5.0, 368),
-    (590, 5.0, 396),
-    (545, 4.8, 421),
-    (505, 4.4, 438),
+    (493, 5.0, 241.5),
+    (516.8, 5.0, 250.3),
+    (537.6, 5.0, 265),
+    (553.8, 4.95, 284.5),
+    (564.4, 4.9, 307.6),
+    (568.7, 4.8, 332.6),
+    (566.4, 4.7, 357.9),
+    (557.6, 4.6, 381.7),
+    (542.9, 4.5, 402.5),
+    (523.4, 4.4, 418.7),
+    (500.3, 4.3, 429.3),
+    (475.3, 4.25, 433.6),
+    (450, 4.17, 431.3),
 ]
 
 # Zone ends along the main road.
@@ -217,7 +221,7 @@ class AncientGreece(Track):
     road_blend = 16.0
     roads = (
         RoadSpec("Main", MAIN, 7.0, 4.0, zone="city", widths=WIDTHS),
-        RoadSpec("Grove", GROVE, 5.6, 1.6, zone="olives", route="Route 1 (olive grove)"),
+        RoadSpec("Grove", GROVE, 6.5, 1.6, zone="olives", route="Route 1 (olive grove)"),
     )
     finish_at = (-120.0, 331.0)
     zones = (
@@ -237,9 +241,9 @@ class AncientGreece(Track):
         ("Main", STADIUM_ZONE[1], ARCH[0], "zeus"),
         ("Main", ARCH[0], ARCH[1], "arch"),
     )
-    line_widths = {"plaka": 7.0}
+    line_widths = {"plaka": 5.0}
     # The excavators' plank ramps over the trench, on timber trestles.
-    jumps = (JumpSpec("Main", JUMP_AT, gap=7.5, lip=1.3, ramp=12.0, drop=1.2),)
+    jumps = (JumpSpec("Main", JUMP_AT, gap=7.5, lip=1.3, ramp=12.0, drop=4.0),)
     deck_zones = ("bridge", "ramp")
     surfaces = {
         "city": "Flagstones",
@@ -257,19 +261,21 @@ class AncientGreece(Track):
         "bridge_deck": "Planks",
         "bridge_walk": "Planks",
         "vines": "Dirt",
-        "olives": "GrovePath",
+        "olives": "Path",
         "stadium": "StadiumSand",
         "zeus": "Flagstones",
         "arch": "Flagstones",
         "bridge": "Flagstones",
     }
     surface_tiles = {"Flagstones": 7.0, "Cobble": 2.6, "MarbleFloor": 6.0, "Dirt": 6.0, "Planks": 3.0}
-    surface_across = {"Path": 16.0, "GrovePath": 16.0, "StadiumSand": 14.0}
-    surface_physics = {"Dirt": "Dirt", "GrovePath": "Dirt", "StadiumSand": "Dirt"}
+    surface_across = {"Path": 16.0, "StadiumSand": 14.0}
+    surface_physics = {"Dirt": "Dirt", "StadiumSand": "Dirt"}
     runoff_physics = "Grass"
+    # The vineyard shoulder crosses the limestone at both forks. Keep the whole apron on packed dirt.
+    runoff_zone_physics = {"vines": "Dirt"}
     dust_colours = {"Dirt": (0.72, 0.5, 0.32, 1.0), "Grass": (0.66, 0.56, 0.36, 0.8)}
-    fade_surfaces = ("Flagstones", "MarbleFloor", "Cobble", "Path", "StadiumSand", "Dirt", "GrovePath")
-    soft_edges = ("Path", "Dirt", "GrovePath")
+    fade_surfaces = ("Flagstones", "MarbleFloor", "Cobble", "Path", "StadiumSand", "Dirt")
+    soft_edges = ("Path", "Dirt")
     barrier_styles = {
         "city": "wall",
         "agora": "none",
@@ -317,12 +323,13 @@ class AncientGreece(Track):
         "passage": "Plaza",
         "propylaea": "Plaza",
         "summit": "Plaza",
+        "olives": "GrovePath",
         "stadium": "StadiumSand",
         "zeus": "Plaza",
         "arch": "Plaza",
         "city": "Plaza",
     }
-    tinted_surfaces = ("Flagstones", "Path", "Dirt", "GrovePath", "StadiumSand")
+    tinted_surfaces = ("Flagstones", "Path", "Dirt", "StadiumSand")
     bridge_piers = "wood"
     gantry_post = "MarbleBlock"
     waters = (WaterSpec("Trench", TRENCH, 7.0, 6.0, 0.6, 3.3, material=""),)

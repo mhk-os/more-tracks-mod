@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
+import cave_snow
 import texlib as tx
 
 BLENDS = ("np_snow",)
@@ -39,7 +40,8 @@ def make(img, bands: Path, out: Path) -> None:
     tx.save(tx.mirror_tile(tx.load(img("tex_np_wrap"), 512)), out / "np_wrap.jpg")
     packed = tx.vertical_tile(tx.load(img("al_snowroad"), 512))
     runway = runway_surface(packed)
-    tx.save(np.dstack([runway, tx.blob_alpha(512, 512, 14)]), out / "np_runway.png")
+    alpha = tx.blob_alpha(512, 512, 14)
+    tx.save(np.dstack([runway, alpha]), out / "np_runway.png")
     tx.save(candy(), out / "np_candy.jpg")
     tx.save(window(), out / "np_window.jpg")
     tx.save(enamel(), out / "np_iron.jpg")
@@ -55,6 +57,8 @@ def make(img, bands: Path, out: Path) -> None:
     tx.save(np.dstack([post_road(packed), tx.blob_alpha(512, 512, 14)]), out / "np_postroad.png")
     tx.save(sign("NORTH POLE POST"), out / "np_post.jpg")
     tx.cutout(channel_arrows(), out / "np_channel.png")
+    frost = cave_snow.polar(packed, tx.crossfade_tile(tx.load(img("tex_np_ice"), 512)))
+    tx.save(np.dstack([frost, alpha]), out / "np_frostsnow.png")
 
 
 def post_road(packed: np.ndarray) -> np.ndarray:
