@@ -9,7 +9,7 @@ import numpy as np
 from ..meshdata import MeshData
 from ..props import along_x
 from . import stadium_plan as sd
-from .stadium_bowl import UP, both, quad
+from .stadium_bowl import UP, quad
 
 STOREY = 4.8
 # Facade material, metres of frontage per texture tile (None for one tile over the frontage), shops on the ground floor
@@ -366,7 +366,7 @@ def quay(ctx) -> None:
             quad(mesh, 0, (o0 + UP * (sd.GROUND - 0.4), o0 + UP * top, o1 + UP * top, o1 + UP * (sd.GROUND - 0.4)),
                  ((u0, 0), (u0, 0.1), (u1, 0.1), (u1, 0)), -toward)
             for h in (0.6, 1.15):
-                both(mesh, 2, (a0 + UP * (top + h) - toward * 0.4, a0 + UP * (top + h + 0.08) - toward * 0.4,
+                mesh.flat_quad(2, (a0 + UP * (top + h) - toward * 0.4, a0 + UP * (top + h + 0.08) - toward * 0.4,
                                a1 + UP * (top + h + 0.08) - toward * 0.4, a1 + UP * (top + h) - toward * 0.4), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
             mesh.box(2, a0 + UP * (top + 0.6) - toward * 0.4, toward * 0.05, UP * 0.6, rs.tangent(d0) * 0.05, uv_scale=1.0)
             if k % 6 == 0:
@@ -403,7 +403,7 @@ def _railing(mesh: MeshData, road, d0: float, d1: float, side: float) -> None:
     s = road.spline
     q0, q1 = barrier_line(road, d0, side), barrier_line(road, d1, side)
     for h in (0.55, 1.1):
-        both(mesh, 0, (q0 + UP * h, q0 + UP * (h + 0.1), q1 + UP * (h + 0.1), q1 + UP * h), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
+        mesh.flat_quad(0, (q0 + UP * h, q0 + UP * (h + 0.1), q1 + UP * (h + 0.1), q1 + UP * h), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
     mesh.box(0, q0 + UP * 0.6, s.right(d0) * 0.07, UP * 0.65, s.tangent(d0) * 0.07, uv_scale=1.0)
 
 
@@ -519,7 +519,7 @@ def fan_street(ctx, houses: Houses) -> None:
             for k, (d0, d1) in enumerate(zip(ds[:-1], ds[1:])):
                 q0, q1 = barrier_line(road, d0, side, 0.2), barrier_line(road, d1, side, 0.2)
                 q0[1] = q1[1] = sd.GROUND
-                both(mesh, 0, (q0, q0 + UP * 1.3, q1 + UP * 1.3, q1), ((0, 0), (0, 1), (1, 1), (1, 0)))
+                mesh.flat_quad(0, (q0, q0 + UP * 1.3, q1 + UP * 1.3, q1), ((0, 0), (0, 1), (1, 1), (1, 0)))
                 mesh.box(1, q0 + UP * 0.05 + s.right(d0) * side * 0.2, s.right(d0) * 0.5, UP * 0.05, s.tangent(d0) * 0.08, uv_scale=1.0)
                 if k in gaps:
                     stall = barrier_line(road, d0, side, 4.5)
@@ -534,7 +534,7 @@ def fan_street(ctx, houses: Houses) -> None:
                 u0, u1 = d0 / 5.6, d1 / 5.6
                 slot = 0 if side > 0 else 1
                 shade = 0.88 + 0.12 * np.sin(k * 1.3)
-                both(crowd, slot, (c0, c0 + UP * 3.2, c1 + UP * 3.2, c1), ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
+                crowd.flat_quad(slot, (c0, c0 + UP * 3.2, c1 + UP * 3.2, c1), ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
         for d in np.arange(a + 8.0, b - 4.0, 16.0):
             _bunting(mesh, road, d, 7.0)
     for c, f, toward, half_f, half_r, height in fronts:
@@ -558,7 +558,7 @@ def _bunting(mesh: MeshData, road, d: float, setback: float) -> None:
     length = 0.0
     for p0, p1 in zip(pts[:-1], pts[1:]):
         seg = float(np.linalg.norm(p1 - p0))
-        both(mesh, 2, (p0 - UP * 1.3, p0, p1, p1 - UP * 1.3), ((length / 3.0, 0), (length / 3.0, 1), ((length + seg) / 3.0, 1),
+        mesh.flat_quad(2, (p0 - UP * 1.3, p0, p1, p1 - UP * 1.3), ((length / 3.0, 0), (length / 3.0, 1), ((length + seg) / 3.0, 1),
                                                            ((length + seg) / 3.0, 0)))
         length += seg
 
@@ -598,7 +598,7 @@ def lamps(ctx) -> None:
         mesh.box(1, arm - r * side * 1.4 - UP * 0.25, r * 0.6, UP * 0.15, f * 0.35, uv_scale=1.0)
         if zone == "fanstreet":
             u = 0.0 if int(d / 32.0) % 2 else 0.5
-            both(mesh, 2, (q + UP * 5.5 + f * 0.2, q + UP * 8.5 + f * 0.2, q + UP * 8.4 - r * side * 1.8, q + UP * 5.6 - r * side * 1.8),
+            mesh.flat_quad(2, (q + UP * 5.5 + f * 0.2, q + UP * 8.5 + f * 0.2, q + UP * 8.4 - r * side * 1.8, q + UP * 5.6 - r * side * 1.8),
                  ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
     ctx.details.append(mesh)
     ctx.walls.append(poles)

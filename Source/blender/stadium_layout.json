@@ -7856,8 +7856,8 @@
  },
  "triangles": {
   "sd_ground": 95280,
-  "sd_details": 66730,
-  "sd_barriers": 11872,
+  "sd_details": 62928,
+  "sd_barriers": 11904,
   "sd_foliage": 4612,
   "sd_sky": 1152,
   "sd_collision": 95686,
@@ -8294,8 +8294,8 @@
  ],
  "jumps": [
   {
-   "from": 328.46297543453363,
-   "to": 353.6629754345337
+   "from": 328.64616346745527,
+   "to": 353.9572511301037
   }
  ],
  "movers": [
@@ -8546,12 +8546,12 @@
      6.123233995736766e-17
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -22332,12 +22332,12 @@
      0.9911518100769761
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.6560000000000001
    ],
    "scale": 0.8
   },
@@ -33628,12 +33628,12 @@
      0.3006393848790936
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -41974,12 +41974,12 @@
      0.16018224300696726
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -49870,12 +49870,12 @@
      0.9486832980505139
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -60566,12 +60566,12 @@
      0.9853278417853719
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -70712,12 +70712,12 @@
      1.0
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.6560000000000001
    ],
    "scale": 0.8
   },
@@ -81998,12 +81998,12 @@
      0.48780250836566286
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -88004,12 +88004,12 @@
      0.40266324111014506
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.2696,
+    2.2816,
+    1.4168
    ],
    "scale": 0.8
   },
@@ -103390,12 +103390,12 @@
      0.7071067811865476
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.3984,
+    2.2816,
+    1.1960000000000002
    ],
    "scale": 0.8
   },
@@ -105076,12 +105076,12 @@
      0.7071067811865476
     ]
    ],
-   "hazard": "Solid",
-   "aiAvoids": false,
+   "hazard": "Touch",
+   "aiAvoids": true,
    "collider": [
-    0.7,
-    1.75,
-    0.7
+    1.3984,
+    2.2816,
+    1.1960000000000002
    ],
    "scale": 0.8
   },
@@ -120284,12 +120284,12 @@
      0.9967543790271689
     ]
    ],
-   "hazard": "Solid",
+   "hazard": "Touch",
    "aiAvoids": true,
    "collider": [
-    1.7,
-    2.85,
-    1.0
+    2.4320000000000004,
+    3.968,
+    2.08
    ],
    "scale": 0.8
   },
@@ -123290,12 +123290,12 @@
      0.584464963809172
     ]
    ],
-   "hazard": "Solid",
+   "hazard": "Touch",
    "aiAvoids": true,
    "collider": [
-    1.7,
-    2.85,
-    1.0
+    2.4320000000000004,
+    3.968,
+    2.08
    ],
    "scale": 0.8
   },

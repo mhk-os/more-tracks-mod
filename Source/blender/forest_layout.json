@@ -4765,8 +4765,8 @@
  },
  "triangles": {
   "fr_ground": 93202,
-  "fr_details": 103794,
-  "fr_barriers": 16488,
+  "fr_details": 103810,
+  "fr_barriers": 16520,
   "fr_foliage": 17648,
   "fr_sky": 1152,
   "fr_collision": 98882,
@@ -5269,8 +5269,8 @@
  ],
  "jumps": [
   {
-   "from": 1597.2001660702551,
-   "to": 1623.900166070255
+   "from": 1598.8255018819582,
+   "to": 1625.7317314239358
   }
  ],
  "movers": [

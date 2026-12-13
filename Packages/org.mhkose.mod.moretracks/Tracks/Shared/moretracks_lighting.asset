@@ -265,7 +265,7 @@ MonoBehaviour:
     sunRotation: {x: 0, y: 0, z: 0}
     sunIntensity: -1
     fillIntensity: -1
-    unbakedObjects: Barriers|Foliage|Mountains|Sea|PortalFilm*|PortalWindow*|GlassTube*|HoloSigns*|Towers*|Skyline*|SpaceSky*
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|PortalFilm*|PortalWindow*|GlassTube*|HoloSigns*|Towers*|Skyline*|SpaceSky*|FlyoverPiers*
     emitters:
     - label: Neon
       objectPattern: Arcade*
@@ -535,9 +535,9 @@ MonoBehaviour:
       shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: 4693b8397f1804222b7fce17b91df691, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 0.72
-    minimum: 0.105
-    sunShadowStrength: 0.94
+    indirectIntensity: 0.62
+    minimum: 0.045
+    sunShadowStrength: 1
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -552,7 +552,7 @@ MonoBehaviour:
       materialPattern: SP_AmberLamp*
       glow: 1
       glowColor: {r: 1, g: 0.48, b: 0.09, a: 1}
-      glowBake: 1.7
+      glowBake: 2.6
       glowMap: {fileID: 0}
       lights: 0
       lightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -569,7 +569,7 @@ MonoBehaviour:
       materialPattern: SP_BlueLamp*
       glow: 1
       glowColor: {r: 0.05, g: 0.83, b: 1, a: 1}
-      glowBake: 1.7
+      glowBake: 2.6
       glowMap: {fileID: 0}
       lights: 0
       lightColor: {r: 1, g: 1, b: 1, a: 1}
@@ -658,7 +658,7 @@ MonoBehaviour:
     sunRotation: {x: 0, y: 0, z: 0}
     sunIntensity: -1
     fillIntensity: -1
-    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|ReefFault*|Scarp*|WorldAxis*|ClockTower*
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*
     emitters:
     - label: Gate corona
       objectPattern: Astrolabe*

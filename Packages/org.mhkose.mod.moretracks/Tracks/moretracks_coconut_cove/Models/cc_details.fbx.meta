@@ -42,6 +42,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CC_KapokLeaves
+    second: {fileID: 2100000, guid: b9de87ececedf4215882910dd5a513f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CC_Lantern
     second: {fileID: 2100000, guid: a697ae6bc6cb547efb8787636a716f73, type: 2}
   - first:

@@ -142,7 +142,7 @@ def colouring(world: World, ctx: Context):
     return colour
 
 
-def paths(world: World) -> tuple[list, list]:
+def paths(world: World) -> tuple[list, list, list]:
     """Racing line nodes, closer in bends and on the edges of each jump's gap and kickers, and the routes' nodes."""
     s, road = world.main.spline, world.main
     ts, t = [], 0.0
@@ -168,7 +168,7 @@ def paths(world: World) -> tuple[list, list]:
         count = int(np.ceil(sc.spline.length / 7))
         ds = sc.spline.length * np.arange(count + 1) / count
         routes.append({"name": sc.spec.route, "nodes": [{"pos": sc.spline.point(d).tolist(), "width": width(sc, d)} for d in ds]})
-    return nodes, routes
+    return nodes, routes, jump_spans(world, nodes, ts)
 
 
 def closeups(world: World) -> list:
@@ -221,11 +221,17 @@ def keep_clear_of_rail(world: World, props: Props) -> None:
         props.occupied.append((float(q[0]), float(q[2]), 4.0 * world.track.size))
 
 
-def jump_spans(world: World) -> list:
-    """Each main-road jump as distances along the racing line (from the finish) where its first kicker starts and its
-    second one ends."""
-    s = world.main.spline
-    return [{"from": float((j.a - j.spec.ramp - world.finish) % s.length), "to": float((j.b + j.spec.ramp - world.finish) % s.length)}
+def jump_spans(world: World, nodes: list, ts: np.ndarray) -> list:
+    """Use the same 3D chords as TrackPath for box exclusions, even after long climbs or portal links."""
+    positions = np.array([n["pos"] for n in nodes])
+    length = np.linalg.norm(np.roll(positions, -1, axis=0) - positions, axis=1)
+    distance = np.r_[0, np.cumsum(length)]
+    horizontal = np.r_[ts, world.main.spline.length]
+
+    def at(d: float) -> float:
+        return float(np.interp((d - world.finish) % horizontal[-1], horizontal, distance))
+
+    return [{"from": at(j.a - j.spec.ramp), "to": at(j.b + j.spec.ramp)}
             for j in world.jumps if j.road is world.main]
 
 
@@ -288,11 +294,16 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
         z["centre"], z["size"] = pts(z["centre"]), pts(z["size"])
         if "exit" in z:
             z["exit"] = pts(z["exit"])
+    regions = layout.get("skyRegions", [])
     if "skyRegion" in layout:
-        region = layout["skyRegion"]
+        regions = [layout["skyRegion"], *regions]
+    for region in regions:
         region["centre"], region["size"] = pts(region["centre"]), pts(region["size"])
     for item in layout.get("sounds", []) + layout.get("fx", []) + layout.get("bakedLights", []):
         item["pos"] = pts(item["pos"])
+    for effect in layout.get("fx", []):
+        if "width" in effect:
+            effect["width"] *= s
     layout["scale"] = s
     layout["objectScale"] = s * size
 
@@ -368,12 +379,12 @@ def main() -> None:
         stats[name] = sum(len(m) for m in meshes)
         print(f"TV {name}: {len(col.objects)} objects, {stats[name]} triangles")
 
-    racing, routes = paths(world)
+    racing, routes, jumps = paths(world)
     layout = {
         "track": track.name, "prefix": track.prefix, "props": props.items, "racingLine": racing, "routes": routes,
         "gantryPosts": [q.tolist() for q in posts], "gantryForward": world.main.spline.tangent(world.finish).tolist(),
         "centre": list(track.centre), "title": track.title, "unity": track.unity, "triangles": stats,
-        "collision": roads.physics(), "closeups": closeups(world), "jumps": jump_spans(world), **ctx.layout,
+        "collision": roads.physics(), "closeups": closeups(world), "jumps": jumps, **ctx.layout,
         "worldTextures": {track.mat(m): tile * track.size * track.scale for m, tile in track.ground_tiles.items()},
     }
     scale_layout(layout, track.scale, track.size)

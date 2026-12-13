@@ -7,6 +7,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: JX_Bitumen
+    second: {fileID: 2100000, guid: 683f300eee40d4c12b5398f6a75572c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Brass
+    second: {fileID: 2100000, guid: eda5d956ba0824aee9b1820f8ec30738, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: JX_Chalk
     second: {fileID: 2100000, guid: 63235c2afa6204d7cb410f4287360224, type: 2}
   - first:
@@ -17,13 +27,48 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: JX_Dune
+    second: {fileID: 2100000, guid: 4cd8b6b7ce2d24fc486a09e86a599f0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Foundry
+    second: {fileID: 2100000, guid: ef02caa7bcd10434faa6bb97070e315d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Grate
+    second: {fileID: 2100000, guid: e25e4f3f303c34f80a771db351fe5ba3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Ivory
+    second: {fileID: 2100000, guid: 00e877cda51354cffbfd03594c32656b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: JX_Lagoon
     second: {fileID: 2100000, guid: 4dfaa14deb61243a384ba2c49b86526b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: JX_Marble
+    second: {fileID: 2100000, guid: f81978cd55c494904bb0d30518e037de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: JX_Mosaic
     second: {fileID: 2100000, guid: 286bf32fe744040a197e77f3579aa262, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Ochre
+    second: {fileID: 2100000, guid: 0075434a4cfdd4b76ba133e6e4692940, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Patina
+    second: {fileID: 2100000, guid: 0feb60a5bf3cf48d888d2a8fb198a633, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,13 +87,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: JX_Shoal_Blend
-    second: {fileID: 2100000, guid: b3863a193bec34bb7b4c2658d42ed67c, type: 2}
+      name: JX_Silt
+    second: {fileID: 2100000, guid: 67b77acb6b2f9414aace3237fb24af34, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: JX_Slab
     second: {fileID: 2100000, guid: fc6375442d6984f2a881d52a2c648180, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Sulphur
+    second: {fileID: 2100000, guid: 0295dac4195fa40cfa6cf3b7f68dd602, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

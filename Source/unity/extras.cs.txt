@@ -161,11 +161,12 @@ if (layout["events"] != null)
         switches.Add(timeline, new System.Collections.Generic.List<MHK.Race.TrackEvent.Change>());
     }
 var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
+var eventDistance = layout["unity"]["drawDistance"];
 var moverRoot = child(track, "Movers");
 var cosmeticRoot = child(visual, "MoversCosmetic");
 if (movers != null && movers.Count > 0)
 {
-    var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+    var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w", "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" };
     var clips = new System.Collections.Generic.Dictionary<GameObject, AnimationClip>();
     var groups = new System.Collections.Generic.Dictionary<string, GameObject>();
     var bodyCount = 0;
@@ -218,6 +219,17 @@ if (movers != null && movers.Count > 0)
             body.transform.localRotation = Quaternion.identity;
         }
         if (m["yaw"] != null) body.transform.localRotation = Quaternion.Euler(0f, (float)m["yaw"], 0f) * body.transform.localRotation;
+        // Apply the scenery radius before scale keys hide the model. The static platform copy inherits
+        // the same LOD. Only the renderers are culled, never the hazard, event clock or collision floor.
+        if (timeline != null && eventDistance != null && m["model"] != null)
+        {
+            var lod = body.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.1f, body.GetComponentsInChildren<Renderer>()) });
+            lod.RecalculateBounds();
+            var scale = body.transform.lossyScale;
+            lod.size += 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f * (float)eventDistance
+                / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+        }
         if (physical)
         {
             var bounds = new Bounds(go.transform.position, Vector3.zero);
@@ -234,14 +246,10 @@ if (movers != null && movers.Count > 0)
             rb.isKinematic = true;
             rb.useGravity = false;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
-            var kind = (string)m["hazard"];
-            if (kind != "Solid")
-            {
-                var hazard = go.AddComponent<MHK.Race.TrackHazard>();
-                hazard.kind = (MHK.Race.HazardKind)System.Enum.Parse(typeof(MHK.Race.HazardKind), kind);
-                hazard.aiAvoids = m["aiAvoids"] != null && (bool)m["aiAvoids"];
-            }
-            else
+            var hazard = go.AddComponent<MHK.Race.TrackHazard>();
+            hazard.kind = (MHK.Race.HazardKind)System.Enum.Parse(typeof(MHK.Race.HazardKind), (string)m["hazard"]);
+            hazard.aiAvoids = (bool?)m["aiAvoids"] == true;
+            if (hazard.kind == MHK.Race.HazardKind.Solid)
             {
                 go.layer = 9;
                 box.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
@@ -294,8 +302,9 @@ if (movers != null && movers.Count > 0)
             int end = once ? times.Count - 1 : 0;
             times.Add(period); positions.Add(positions[end]); rotations.Add(rotations[end]);
         }
-        var curves = new AnimationCurve[7];
-        for (var c = 0; c < 7; c++) curves[c] = new AnimationCurve();
+        var scaled = ((Newtonsoft.Json.Linq.JArray)keys[0]).Count == 9;
+        var curves = new AnimationCurve[scaled ? 10 : 7];
+        for (var c = 0; c < curves.Length; c++) curves[c] = new AnimationCurve();
         var last = Quaternion.identity;
         for (var i = 0; i < times.Count; i++)
         {
@@ -311,7 +320,13 @@ if (movers != null && movers.Count > 0)
             if (i > 0 && Quaternion.Dot(rot, last) < 0f) rot = new Quaternion(-rot.x, -rot.y, -rot.z, -rot.w);
             last = rot;
             var values = new[] { positions[i].x, positions[i].y, positions[i].z, rot.x, rot.y, rot.z, rot.w };
-            for (var c = 0; c < 7; c++) curves[c].AddKey(new Keyframe(times[i], values[c]));
+            for (var c = 0; c < values.Length; c++) curves[c].AddKey(new Keyframe(times[i], values[c]));
+            if (scaled)
+            {
+                var size = (float)keys[i < keys.Count ? i : once ? keys.Count - 1 : 0][8];
+                for (var c = values.Length; c < curves.Length; c++) curves[c].AddKey(new Keyframe(times[i], size));
+                if (i == 0) go.transform.localScale = Vector3.one * size;
+            }
             if (i == 0) { go.transform.localPosition = positions[i]; go.transform.localRotation = rot; }
         }
         // Keep the walkable pose independent of the animation. The stationary copy carries the exact
@@ -338,7 +353,7 @@ if (movers != null && movers.Count > 0)
             switches[timeline].Add(new MHK.Race.TrackEvent.Change { target = ground, active = false, delay = (float)m["platformUntil"] });
         }
         // Straight lines between the keys, so a stomper falls and a ball rolls at the speed the keys give.
-        for (var c = 0; c < 7; c++)
+        for (var c = 0; c < curves.Length; c++)
             for (var i = 0; i < curves[c].length; i++)
             {
                 AnimationUtility.SetKeyLeftTangentMode(curves[c], i, AnimationUtility.TangentMode.Linear);
@@ -346,7 +361,7 @@ if (movers != null && movers.Count > 0)
             }
         AnimationClip clip;
         if (!clips.TryGetValue(root, out clip)) { clip = new AnimationClip(); clip.frameRate = 30f; clips[root] = clip; }
-        for (var c = 0; c < 7; c++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(name, typeof(Transform), curveNames[c]), curves[c]);
+        for (var c = 0; c < curves.Length; c++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(name, typeof(Transform), curveNames[c]), curves[c]);
     }
     var libraries = new System.Collections.Generic.Dictionary<Transform, AnimationClip>();
     foreach (var kv in clips)
@@ -422,9 +437,51 @@ if (fx != null)
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, fxRoot.transform);
         go.transform.position = V(e["pos"]);
         go.transform.localScale *= F(e["scale"], 1f);
+        if (e["width"] != null)
+        {
+            go.transform.rotation = Quaternion.Euler(0, F(e["yaw"], 0), 0);
+            foreach (var ps in go.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                var shape = ps.shape;
+                shape.enabled = true;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = new Vector3((float)e["width"] / ps.transform.lossyScale.x, 0.6f, 0.4f);
+            }
+        }
     }
 
 // Only switch the view. Physics, drivers and moving hazards keep running on both sides.
+var worlds = layout["skyRegions"] as Newtonsoft.Json.Linq.JArray;
+if (worlds != null)
+{
+    var sky = environment.transform.Find("Sky").GetComponent<MHK.Race.WorldSkyDome>();
+    var group = child(sky.gameObject, "Panoramas");
+    var shell = sky.GetComponentInChildren<MeshRenderer>();
+    sky.defaultSky = shell;
+    sky.exteriorPanorama = new Vector4(-1f, 0.5f, 0.25f, 0.5f);
+    sky.regions = new MHK.Race.WorldSkyDome.Region[worlds.Count];
+    for (var i = 0; i < worlds.Count; i++)
+    {
+        var spec = worlds[i];
+        var label = (string)spec["material"];
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + label + ".mat");
+        if (mat == null) return "Missing panorama " + label;
+        var go = child(group, label);
+        go.transform.SetPositionAndRotation(shell.transform.position, shell.transform.rotation);
+        go.transform.localScale = shell.transform.localScale;
+        go.AddComponent<MeshFilter>().sharedMesh = shell.GetComponent<MeshFilter>().sharedMesh;
+        var view = go.AddComponent<MeshRenderer>();
+        view.sharedMaterial = mat;
+        view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        view.receiveShadows = false;
+        view.enabled = false;
+        sky.regions[i] = new MHK.Race.WorldSkyDome.Region {
+            bounds = new Bounds(V(spec["centre"]), V(spec["size"])), sky = view, sheltered = (bool?)spec["sheltered"] == true
+        };
+    }
+}
 var region = layout["skyRegion"];
 if (region != null)
 {

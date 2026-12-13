@@ -37,7 +37,8 @@ def build(ctx) -> None:
                 zones[-1]["legacyDeck"] = {"centre": [52, 1, z], "size": [40, 1, 28.8], "material": t.mat("Boulevard")}
             ctx.layout.setdefault("sounds", []).append({"clip": "mb_portal.ogg", "pos": frame.c.tolist(),
                                                         "volume": 0.85, "full": 12.0, "fade": 80.0})
-            ctx.layout.setdefault("fx", []).append({"prefab": "VFX_Sparkle", "pos": frame.at(0, 15).tolist(), "scale": 3.0})
+            ctx.layout.setdefault("fx", []).append({"prefab": "VFX_Sparkle", "pos": frame.at(0, 7).tolist(),
+                                                   "scale": 1.6, "width": 40.0, "yaw": yaw})
     ctx.layout.setdefault("noShadow", []).extend(["PortalFilm", "PortalWindow"])
 
 

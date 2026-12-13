@@ -1,11 +1,11 @@
 # myoo-ignore: comments-in-file-header
-"""The salt pan, fossil gallery and the broken escapement on the far side."""
+"""Solar scarabs, the Vitriol refinery, underwater nursery and winding house."""
 from math import atan2, cos, pi, sin, tau
 
 import numpy as np
 
-from .the_junction_stone import GOLD, ICE, MINT, O, ROSE, UP, UV, VIOLET, WHITE, X, Z, arc, foot, mesh, polygon, pool, turn
-from .the_junction_worlds import add_sound, frame, mover
+from .the_junction_stone import ACID, GOLD, ICE, MINT, O, ROSE, UP, UV, VIOLET, WHITE, X, Z, arc, foot, mesh, polygon, pool, turn, yaw
+from .the_junction_worlds import add_sound, frame, mover, pad
 
 
 def sun_wings(ctx, marks) -> None:
@@ -32,6 +32,63 @@ def sun_wings(ctx, marks) -> None:
             keys.append([j / 8, *q, sin(y) * sin(bank), sin(y) * cos(bank), cos(y) * sin(bank), cos(y) * cos(bank)])
         mover(ctx, f"Scarab{i}", "SunBeetle", keys, 5, hazard="Touch", aiAvoids=True, collider=[8, 7, 9],
               sound="jx_chime.ogg", soundVolume=.72, soundRange=[6, 53])
+
+
+def refinery(ctx, marks) -> None:
+    """Blacktop between stills. Cross the sump on the dry side of each spouting drain."""
+    rd = ctx.world.main
+    for i, d in enumerate((marks[3], marks[6], marks[9], marks[12], marks[25], marks[29],
+                           marks[31], marks[34], marks[36], marks[39], marks[42])):
+        c, r, f = frame(rd, d)
+        m = mesh(f"Vitriol{i}", "Grate", "Lamp", "Bitumen")
+        side = -1 if i % 2 else 1
+        p = c + r * side * 43
+        if ctx.world.clearance(p[[0, 2]])[0] < 16:
+            continue
+        foot(ctx, p, 12, 24)
+        h = 32 + 11 * (i % 4)
+        # Pinched cooling towers and paired elbow pipes.
+        turn(m, 0, p, UP, ((-13, 14), (3, 12), (.65 * h, 7), (h - 3, 10), (h, 11)), 10, tile=10)
+        turn(m, 1, p, UP, ((h - 4, 10.1), (h - 2, 10.7)), 10, ACID)
+        turn(m, 2, p, UP, ((h, 9.5), (h + .3, 9.5)), 10)
+        for j in (-1, 1):
+            q = p + f * j * 16
+            turn(m, 2, q, UP, ((-10, 4), (0, 4), (18, 3)), 7)
+            turn(m, 1, q, UP, ((5, 4.1), (8, 3.9)), 7, ACID)
+            turn(m, 0, q + UP * 17, -j * f, ((-2, 3), (12, 3)), 7)
+            foot(ctx, q, 4, 16)
+        if i % 3 == 1:
+            turn(m, 0, p + 21 * UP, -r * side, ((5, 3), (86, 3)), 8)
+            q = p - r * side * 82
+            turn(m, 0, q, UP, ((-16, 5), (18, 3), (24, 4)), 7)
+            foot(ctx, q, 4, 22)
+            for x in (-17, 0, 17):
+                turn(m, 1, c + x * r, UP, ((17, 2), (20, 2)), 5, ACID)
+        pool(ctx, p - r * side * 14 + UP * 8, ACID, 5, 19)
+        ctx.details.append(m)
+    spray = mesh("Effluent", "Sludge", "Lamp")
+    turn(spray, 0, O, UP, ((-6, 3.3), (1, 2.8), (4, 4), (6, 2)), 7)
+    for i in range(6):
+        a = i * tau / 6
+        axis = (X * cos(a) + Z * sin(a)) * .6 + UP * .8
+        turn(spray, 1, O, axis, ((1, 1), (5, 1.3), (7, .35)), 5, ACID)
+    ctx.models["jx_movers"].append(spray)
+    for i, (k, side) in enumerate(((8, 1), (10, -1), (31, -1), (33, 1), (35, -1))):
+        c, r, f = frame(rd, marks[k])
+        p = c + r * side * 9.5
+        drain = mesh(f"SumpDrain{i}", "Sludge", "Grate", "Lamp")
+        turn(drain, 0, p, UP, ((-.8, 5), (.14, 5)), 12)
+        arc(drain, 2, p + UP * .21, r, f, 4.7, .65, .15, steps=12, col=ACID)
+        for j in (-2, -1, 0, 1, 2):
+            drain.box(1, p + r * j * 1.9 + UP * .19, r * .26, UP * .065, f * (4.7 - .44 * j * j))
+        ctx.details.append(drain)
+        pool(ctx, p + UP * 2, ACID, 3, 8)
+        phase = .26 * (i % 3)
+        keys = [[t + phase, *(p + UP * h), 0, 0, 0, 1] for t, h in
+                ((0, -8), (1.1, -8), (1.55, -5.7), (1.8, 5), (2.4, 5), (2.95, -8))]
+        keys[0][0] = 0
+        mover(ctx, f"Drain{i}", "Effluent", keys, 4, hazard="Touch", aiAvoids=True, collider=[7, 11, 7],
+              sound="jx_surge.ogg", soundAt=1.46 + phase, soundRange=[5, 47], soundVolume=.72)
 
 
 def _manta(ctx, d: float, index: int) -> None:
@@ -65,34 +122,8 @@ def _manta(ctx, d: float, index: int) -> None:
     mover(ctx, f"Tidewing{index}", "Manta", keys, 11, sound="jx_tide.ogg", soundRange=[7, 68], soundVolume=.6)
 
 
-def _salt_pan(ctx) -> None:
-    """Level salt bridges both lines. Cut the rim back before the downhill."""
-    t = ctx.terrain
-    x, z = t.centres.T
-    noise = np.sin(x / 17 + z / 32) + .5 * np.cos(x / 9 - z / 13)
-    outside = ((x - 55) / 212) ** 2 + ((z - 1084) / 179) ** 2 > 1 + .09 * noise
-    outside |= (z < 957 + noise * 6) | (x > 248 + 14 * noise)
-    # Never leave deadly terrain on the level crown.
-    outside |= ctx.world.bound_clearance(t.centres) > -3
-    t.hole |= outside.reshape(t.hole.shape)
-    skirt = mesh("ReefFault", "Lagoon")
-    for i, j in zip(*np.where(~t.hole)):
-        for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
-            if 0 <= i + dx < t.nx and 0 <= j + dz < t.nz and not t.hole[i + dx, j + dz]:
-                continue
-            rim = []
-            for s in (-1, 1):
-                a = i + (1 + dx + dz * s) // 2
-                b = j + (1 + dz - dx * s) // 2
-                rim.append(np.array([t.min[0] + a * t.cell, t.h[a, b], t.min[1] + b * t.cell]))
-            foot = [q * [1, 0, 1] - UP * 72 for q in rim]
-            polygon(skirt, 0, (*rim, *reversed(foot)), X * dx + Z * dz)
-    ctx.details.append(skirt)
-
-
-def reef(ctx, marks) -> None:
-    _salt_pan(ctx)
-    rd, rng, t = ctx.world.main, ctx.rng, ctx.terrain
+def reef(ctx, marks, ground, origin) -> None:
+    rd, rng = ctx.world.main, ctx.rng
     cave = mesh("PearlVault", "Lagoon", "Enamel", "Lamp")
     # The cross section follows the grade. A continuous inner surface under
     # the basalt ribs keeps the rain out of the sheltered pass.
@@ -135,19 +166,19 @@ def reef(ctx, marks) -> None:
                 arc(flow, 1, bead, r, UP, rng.uniform(.32, 1), .16, .15, steps=7, col=ICE)
         last = edges
     ctx.details.append(flow)
-    # Wind-scoured remnants of coral on the salt pan. The low fan bases are
-    # solid. The sparse cut-outs behind them are suspended, translucent ghosts.
+    # Pink coral fans across the salt flats, below drifting jellyfish.
     fans = mesh("CoralGardens", "Enamel", "Lamp")
     cards = mesh("ReefLife", "Coral", "Jelly")
     for i, (x, z) in enumerate(((201, 1050), (93, 1095), (41, 1128), (-110, 1081), (12, 978))):
-        q = np.array([x, t.surface(np.array([x, z]))[0], z])
+        x, z = x + origin[0], z + origin[1]
+        q = np.array([x, ground.surface(np.array([x, z]))[0], z])
         foot(ctx, q, 4)
         turn(fans, 0, q, UP, ((-4, 5), (3, 4), (7, 2)), 7, (.58, .54, .61))
         for j in range(5):
             h = rng.uniform(12, 23)
             u = (j - 2) * .27
             v = UP * cos(u) + Z * sin(u)
-            turn(fans, 0, q, v, ((2, 1), (h - 3, 2.4), (h, 2)), 6, (.68, .69, .76))
+            turn(fans, 0, q, v, ((2, 1), (h - 3, 2.4), (h, 2)), 6, (1, .41, .47))
             turn(fans, 1, q, v, ((h, 1.6), (h + .1, 1.3)), 6, ICE)
         cards.card(0, q + UP * 5, 12, 23, pi / 2)
         cards.card(1, q + UP * rng.uniform(27, 38), 8, 16, pi / 2)
@@ -155,8 +186,48 @@ def reef(ctx, marks) -> None:
             pool(ctx, q + UP * 14 + X * 4, ICE, 4, 20)
     ctx.foliage.meshes["ReefLife"] = cards
     ctx.details.append(fans)
-    for j, k in enumerate((4, 13, 23, 31)):
+    for j, k in enumerate((4, 13, 23, 31, 37, 41)):
         _manta(ctx, marks[k], j)
+    _nursery(ctx, marks, ground)
+
+
+def _nursery(ctx, marks, ground) -> None:
+    """Follow the current through forests of kelp, or pick a line around the clutch of eggs."""
+    rd = ctx.world.main
+    rng = ctx.rng
+    for i, d in enumerate(np.arange(marks[11], marks[-1] - 140, 62)):
+        if marks[16] - 25 < d < marks[21] + 25:
+            continue
+        c, r, f = frame(rd, d)
+        m = mesh(f"Kelp{i}", "Enamel", "Lamp")
+        cards = mesh(f"SeaFans{i}", "Coral", "Jelly")
+        for side in (-1, 1):
+            q = c + r * side * rng.uniform(27, 55)
+            if ctx.world.clearance(q[[0, 2]])[0] < 9:
+                continue
+            q[1] = ground.surface(q[[0, 2]])[0]
+            foot(ctx, q, 3.7)
+            turn(m, 0, q, UP, ((-5, 5), (2, 4), (5, 2)), 6, (.16, .43, .52))
+            for j in range(4):
+                axis = UP * cos(.18 * j) + f * sin(.18 * j)
+                p = q + r * (j - 1.5) * 1.6
+                h = rng.uniform(11, 37)
+                turn(m, 0, p, axis, ((1, .65), (.7 * h, 1.6), (h, .2)), 4, (.12, .63, .49))
+            cards.card(0, q + UP, 8, 14, atan2(r[0], r[2]))
+            if i % 3 == 0:
+                cards.card(1, q + UP * 29, 7, 16, atan2(f[0], f[2]))
+            if marks[33] < d < marks[41] and side == 1:
+                nest = q + r * 9
+                nest[1] = ground.surface(nest[[0, 2]])[0]
+                foot(ctx, nest, 5)
+                for j in range(6):
+                    egg = nest + (r * cos(j) + f * sin(j)) * 3
+                    turn(m, 0, egg, UP, ((-1, 1), (1.3, 1.5), (3, 1), (3.4, .5)), 6, (.95, .87, .62))
+                turn(m, 1, nest, UP, ((1, 1.5), (3, 1.8), (4, .3)), 6, MINT)
+        if len(m):
+            ctx.details.append(m)
+            ctx.foliage.meshes[cards.name] = cards
+    pad(ctx, rd, marks[39], -1, shelf=True)
 
 
 def _gear(ctx) -> None:
@@ -177,12 +248,13 @@ def _gear(ctx) -> None:
 def clock(ctx, marks) -> None:
     rd = ctx.world.main
     _gear(ctx)
-    base = mesh("ClockTower", "Brass", "Basalt", "Clock", "Lamp")
-    for k, side in ((3, -1), (6, 1), (12, 1), (22, -1), (25, 1)):
+    for k, side in ((3, -1), (6, 1), (12, 1), (22, -1), (25, 1), (33, 1), (38, -1), (43, 1), (49, -1)):
         q, r, f = frame(rd, marks[k])
         p = q + r * side * 96
         if ctx.world.clearance(p[[0, 2]])[0] < 66:
             continue
+        base = mesh(f"ClockTower{k}", "Brass", "Patina", "Clock", "Lamp")
+        ctx.details.append(base)
         turn(base, 0, p, UP, ((-84, 5), (-33, 25), (-14, 20), (35, 18), (40, 23), (46, 22), (54, 4)), 8, tile=14)
         turn(base, 1, p, UP, ((4, 21), (37, 21)), 8)
         for i in range(4):
@@ -191,14 +263,16 @@ def clock(ctx, marks) -> None:
             point = p + axis * 21.3
             polygon(base, 2, (point + e, point + e + UP * 36, point - e + UP * 36, point - e), axis, uv=UV)
         turn(base, 3, p, UP, ((52, 4), (56, 6), (63, .3)), 8, GOLD)
-    ctx.details.append(base)
-    case = mesh("Escapement", "Brass", "Enamel", "Lamp")
-    for k, (p, angle) in enumerate(((3, 1), (6, -1), (17, -1), (18, -1), (21, 1), (25, -1), (27, 1))):
+    wheels = ((3, 1), (6, -1), (17, -1), (18, -1), (21, 1), (25, -1), (27, 1),
+              (32, -1), (37, 1), (42, -1), (44, -1), (48, 1), (51, 1))
+    for k, (p, angle) in enumerate(wheels):
         c, r, f = frame(rd, marks[p])
         axis = r * angle
         q = c + axis * 68 + UP * (31 if k % 2 else 24)
         if ctx.world.clearance(q[[0, 2]])[0] < 46 or ctx.world.clearance((q + axis * 12)[[0, 2]])[0] < 58:
             continue
+        case = mesh(f"Axle{k}", "Brass", "Enamel")
+        ctx.details.append(case)
         turn(case, 0, q, axis, ((-4, 2), (18, 2)), 8)
         turn(case, 1, q + axis * 12, UP, ((-73, 2), (-41, 10), (6, 6)), 6, (.45, .48, .58))
         half_yaw = atan2(axis[0], axis[2]) / 2
@@ -209,14 +283,15 @@ def clock(ctx, marks) -> None:
                          cos(half_yaw) * sin(a), cos(half_yaw) * cos(a)])
         mover(ctx, f"Escapement{k}", "Wheel", keys, 8, sound="jx_tick.ogg", soundVolume=.62, soundRange=[7, 53])
     # Independent bell and piston meshes keep the hazard box centred on the bell.
+    case = mesh("Escapement", "Brass", "Enamel", "Lamp")
     bell = mesh("Bell", "Brass", "Lamp")
     turn(bell, 0, O, UP, ((-5, 6), (-3, 6), (-1, 4.8), (3, 4), (5, 2)), 10)
     turn(bell, 1, O, UP, ((-2.9, 5.92), (-2, 5.7)), 10, ROSE)
     piston = mesh("Piston", "Brass")
     turn(piston, 0, O, UP, ((4, 1.5), (31, 1.5)), 6)
     ctx.models["jx_movers"].extend([bell, piston])
-    for i, (z, side) in enumerate(((579, -1), (462, 1))):
-        q = np.array([-1480., 48., float(z)])
+    for i, (d, side) in enumerate(((marks[17] - 29, -1), (marks[18] + 8, 1))):
+        q = rd.spline.point(d)
         axis = q + X * side * 10.5
         for sign in (-1, 1):
             foot(ctx, q + X * sign * 21, 3.7)
@@ -232,3 +307,75 @@ def clock(ctx, marks) -> None:
               sound="jx_bell.ogg", soundRange=[8, 71], soundVolume=.78)
         mover(ctx, f"Plunger{i}", "Piston", keys, 3.6)
     ctx.details.append(case)
+    _winding_house(ctx, marks)
+    _striking_hours(ctx, marks)
+
+
+def _striking_hours(ctx, marks) -> None:
+    """Twelve hours on the last climb. The lit tooth advances one mark at each arch."""
+    for i, d in enumerate(np.linspace(marks[43], marks[51], 12)):
+        c, r, f = frame(ctx.world.main, d)
+        face = mesh(f"Hour{i + 1}", "Brass", "Lamp", "Ivory")
+        for side in (-1, 1):
+            q = c + r * (26 * side)
+            foot(ctx, q, 4, 12)
+            turn(face, 0, q, UP, ((-7, 5), (1, 5), (3, 3), (10, 3)), 6)
+        centre = c + UP * 10
+        arc(face, 0, centre, r, UP, 26, 4.5, 6, 0, pi, steps=24)
+        for j in range(12):
+            angle = pi * (j + .5) / 12
+            out = r * cos(angle) + UP * sin(angle)
+            face.box(1 if i == j else 2, centre + out * 26, np.cross(f, out) * 1.6,
+                     out * (5 if i == j else 3), f * 3.4, uv_scale=6)
+        ctx.details.append(face)
+
+
+def _winding_house(ctx, marks) -> None:
+    """Pick a belt at the winding drums. Duck under the swinging regulator on the clock face."""
+    road = ctx.world.main
+    belt = mesh("WindingHouse", "Speed", "Brass", "Lamp")
+    for i, d in enumerate(np.linspace(marks[28] + 30, marks[31] - 30, 4)):
+        c, r, f = frame(road, d)
+        side = 1 if i < 2 else -1
+        q = c + r * side * 9
+        ctx.layout["zones"].append({"kind": "Push", "centre": (q + UP * 2).tolist(), "size": [12, 6, 49],
+                                    "yaw": yaw(f), "value": 6})
+        polygon(belt, 0, [q + r * x + f * y + UP * .16 for x, y in ((-6, -25), (-6, 25), (6, 25), (6, -25))],
+                UP, uv=((0, 0), (0, 3), (1, 3), (1, 0)))
+        for sign in (-1, 1):
+            p = c + r * sign * 31
+            foot(ctx, p, 7, 25)
+            turn(belt, 1, p, UP, ((-5, 10), (0, 8), (5, 6), (25, 6), (27, 9)), 9)
+            for h in (8, 12, 16, 20):
+                turn(belt, 2, p, UP, ((h, 6.3), (h + 1, 6.3)), 9, GOLD)
+        belt.box(1, c + UP * 27, r * 37, UP * 1.4, f * 5, uv_scale=10)
+    ctx.details.append(belt)
+    case = mesh("Regulator", "Brass", "Clock", "Lamp")
+    c, r, f = frame(road, marks[40])
+    pivot = c + UP * 34
+    for side in (-1, 1):
+        p = c + r * side * 27
+        foot(ctx, p, 5, 31)
+        turn(case, 0, p, UP, ((-6, 6), (3, 6), (6, 4), (34, 4), (38, 6)), 8)
+    case.box(0, pivot, r * 32, UP * 2, f * 4, uv_scale=8)
+    arc(case, 0, pivot, r, UP, 26, 4, 6, 0, pi, 18)
+    face = pivot + UP * 14
+    polygon(case, 1, [face + r * x + UP * y for x, y in ((-11, -13), (-11, 13), (11, 13), (11, -13))],
+            -f, uv=UV)
+    turn(case, 2, pivot, f, ((-5, 4), (5, 4)), 10, GOLD)
+    ctx.details.append(case)
+    weight, rod = mesh("Bob", "Brass", "Lamp"), mesh("Rod", "Brass")
+    turn(weight, 0, O, Z, ((-4, 3), (-2, 6), (2, 6), (4, 3)), 10)
+    turn(weight, 1, O, Z, ((-4.1, 2), (-4, 2)), 8, GOLD)
+    turn(rod, 0, O, UP, ((0, 1), (29, 1)), 6)
+    ctx.models["jx_movers"].extend((weight, rod))
+    y = atan2(f[0], f[2]) / 2
+    keys = []
+    for i in range(48):
+        angle = .76 * cos(tau * i / 48)
+        a = angle / 2
+        q = pivot - UP * (29 * cos(angle)) + r * (29 * sin(angle))
+        keys.append([i / 12, *q, sin(y) * sin(a), sin(y) * cos(a), cos(y) * sin(a), cos(y) * cos(a)])
+    mover(ctx, "Seconds", "Bob", keys, 4, hazard="Touch", collider=[10, 10, 7], aiAvoids=True,
+          sound="jx_tick.ogg", soundRange=[7, 55], soundVolume=.72)
+    mover(ctx, "SecondsRod", "Rod", keys, 4)

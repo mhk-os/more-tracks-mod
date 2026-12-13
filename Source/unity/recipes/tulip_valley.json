@@ -1,7 +1,7 @@
 {
   "cullBelow": {
-    "cow": 0.023, "sheep": 0.018, "bush": 0.028, "tulips": 0.022,
-    "tree_round": 0.042, "tree_poplar": 0.048, "willow": 0.04, "street_lamp": 0.028
+    "cow": 0.029, "sheep": 0.023, "bush": 0.035, "tulips": 0.025,
+    "tree_round": 0.055, "tree_poplar": 0.058, "willow": 0.052, "street_lamp": 0.032
   },
   "materials": {
     "Enamel": ["tv_enamel", ""],

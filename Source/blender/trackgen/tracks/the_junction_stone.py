@@ -14,7 +14,8 @@ ICE = (.61, .77, 1)
 ROSE = (1, .42, .22)
 VIOLET = (.71, .47, 1)
 MINT = (.62, .81, .81)
-COLORS = (GOLD, VIOLET, ICE, ROSE, VIOLET)
+ACID = (.69, 1, .075)
+COLORS = (GOLD, VIOLET, ACID, VIOLET, MINT, VIOLET, ROSE, VIOLET)
 UV = ((0, 0), (0, 1), (1, 1), (1, 0))
 
 
@@ -130,7 +131,7 @@ def sky(radius: float) -> MeshData:
             for j in (k, k + 1):
                 b = j * tau / 64
                 ray = cos(a) * (sin(b) * X + cos(b) * Z) + sin(a) * UP
-                ids.append(m.vertex(ray * radius, -ray, (j / 64, .5 + .5 * sin(a))))
+                ids.append(m.vertex(ray * radius, -ray, (j / 64, i / 24)))
             if last:
                 if i > 1:
                     m.tri(0, last[0], ids[1], last[1])

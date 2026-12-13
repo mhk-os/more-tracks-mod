@@ -98,7 +98,7 @@ class ScorpionDungeon(Track):
     ground_tiles = {'Rock': 16, 'Moss': 7, 'Wall': 6.5}
     ground_fades = ('Moss',)
     mountains = {'peak': (195, 335), 'hills': (77, 120), 'snow': 167, 'foot': 'Moss', 'rock': 'Rock',
-                 'snow_mat': 'Moss', 'forest': ('Palm', 1.0, 145, (11, 18), 1650),
+                 'snow_mat': 'Moss', 'forest': ('Palm', 1.0, 145, (11, 18), 1650, 1),
                  'falls': ((142, 35), (202, 25), (245, 42))}
     unity = {
         'sky': 'sp_sky', 'sun': [41, 132, 0], 'sunColor': [1, 0.88, 0.65], 'sunIntensity': 1.72,
@@ -138,11 +138,11 @@ class ScorpionDungeon(Track):
         halls.build(ctx)
         traps.build(ctx)
         ctx.layout['lighting'] = {
-            'minimum': 0.105, 'sunShadowStrength': 0.94, 'indirectIntensity': 0.72,
+            'minimum': 0.045, 'sunShadowStrength': 1.0, 'indirectIntensity': 0.62,
             'unbaked': 'Jungle*|Offerings*|Houses*|Sierra*|ReservoirWater*|CisternSpouts*',
             'emitters': [
                 {'label': f'{name} jewels', 'materialPattern': f'SP_{name}Lamp*', 'objectPattern': 'Shrine*',
-                 'glowColor': colour, 'glowBake': 1.7, 'lights': 'None'}
+                 'glowColor': colour, 'glowBake': 2.6, 'lights': 'None'}
                 for name, colour in (('Amber', [1, 0.48, 0.09]), ('Blue', [0.05, 0.83, 1]))
             ],
         }

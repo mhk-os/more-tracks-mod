@@ -21,6 +21,7 @@ def build(ctx) -> None:
     city = _City(ctx)
     glass_tube(ctx)
     arcade(ctx, city)
+    ctx.models["mb_movers"] = [_thrusters(city.t)]
     taxi_stops(ctx)
     _interchange(ctx)
     # Reserve the paired terminal sites and the airspace between them before filling the blocks.
@@ -29,6 +30,13 @@ def build(ctx) -> None:
     city.terminal("interchange", 0.52, 2)
     city.terminal("interchange", 0.84, 3)
     city.terminal("skyway", 0.21, 4)
+    city.terminal("spiral", 0.10, 5)
+    city.terminal("spiral", 0.49, 6)
+    city.terminal("spiral", 0.74, 7)
+    city.terminal("express", 0.13, 8)
+    city.terminal("express", 0.65, 9)
+    city.terminal("express", 0.85, 10)
+    _flyovers(ctx)
     for z in city.t.CROSSINGS:
         for side in (-1, 1):
             for offset, height in ((48, 86), (83, 163), (121, 104)):
@@ -42,7 +50,7 @@ def build(ctx) -> None:
     hover_traffic(ctx)
     ctx.details.extend(city.chunks.values())
     ctx.walls.append(city.walls)
-    ctx.layout.setdefault("noShadow", []).extend(["Skyline", "HoloSigns"])
+    ctx.layout.setdefault("noShadow", []).extend(["Skyline", "HoloSigns", "GlassTube", "IonThrusters"])
 
 
 def _yaw_of(direction: np.ndarray) -> float:
@@ -165,7 +173,7 @@ class _City:
         radius = np.hypot(30, 34) / 2
         for shift in (0, 16, -16, 32, -32, 48, -48, 64, -64):
             d = a + (b - a) * fraction + shift
-            if not a + 28 < d < b - 28:
+            if not a + 28 < d < b - 28 or road.zone(d).item() != zone:
                 continue
             c, r, f = s.point(d), s.right(d), s.tangent(d)
             span = max(float(road.barrier_at(d)), self.t.open_zones.get(zone, 0.)) + radius + 10
@@ -177,6 +185,9 @@ class _City:
         # Account for higher decks crossing the footprint. The shuttle turns between the shafts.
         nearby = np.sum((s.pts[:, [0, 2]] - c[[0, 2]]) ** 2, axis=1) < (span + 20) ** 2
         level = float(s.pts[nearby, 1].max())
+        # A platform on a lower level must not project its display through another deck.
+        if level > c[1] + 20:
+            return
         y = level + (32 if index % 2 else 25)
         for k, q in enumerate(ends):
             self.tower(q[0], q[2], 30, 34, y + 110 + 35 * k, _yaw_of(f), 4, terminal=True)
@@ -203,7 +214,7 @@ class _City:
         s, rng = road.spline, self.rng
         ds = np.arange(0, s.length, 32)
         for d, zone in zip(ds, road.zone(ds)):
-            if zone not in ("city", "boulevard", "interchange", "skyway", "plaza"):
+            if zone not in ("city", "boulevard", "interchange", "skyway", "plaza", "spiral", "express", "glass", "cityRamp"):
                 continue
             c = s.point(d)
             for side in (-1, 1):
@@ -213,7 +224,7 @@ class _City:
                 edge = max(float(road.barrier_at(d)), self.t.open_zones.get(zone, 0.))
                 reach = edge + setback + np.hypot(width, depth) / 2
                 q = c + out * reach
-                if zone == "interchange":
+                if zone in ("interchange", "spiral", "express", "glass", "cityRamp"):
                     # Rooftops below the high bends leave views through the canyon to the next tier.
                     if c[1] > 45 and side * s.curvature(d) > 0:
                         self.tower(q[0], q[2], width, depth, c[1] * 0.45, _yaw_of(s.tangent(d)), 4)
@@ -405,8 +416,7 @@ def glass_tube(ctx) -> None:
             frame.beam(0, row[k], row[k + 1], 0.5 * g, -0.25 * g, 0.5 * g, 2.0 * g)
         frame.beam(1, row[steps // 2] + UP * 0.1, row[steps // 2 + 1] + UP * 0.1, 0.3 * g, 0.2 * g, 0.12 * g, 1.0)
     for k in (0, steps):
-        for r0, r1 in zip(rows[:-1], rows[1:]):
-            frame.beam(0, r0[k], r1[k], 0.4 * g, -0.2 * g, 0.4 * g, 2.0 * g)
+        frame.wall_run(0, [row[k] for row in rows], 0.4 * g, -0.2 * g, 0.4 * g, 2.0 * g)
     ctx.details += [mesh, frame]
 
 
@@ -424,12 +434,15 @@ def arcade(ctx, city: _City) -> None:
     prev = None
     ds = np.linspace(a, b, int(np.ceil((b - a) / (2.5 * g))) + 1)
     shop_u = {-1: 0.0, 1: 0.5}
+    walls = {-1: [], 1: []}
     for k, d in enumerate(ds):
         c, right = s.point(d), s.right(d)
         front = float(road.barrier_at(d)) + 2.2 * g
         y = c[1]
         left, rt = c - right * front, c + right * front
         row = (left, rt, y)
+        for sign in (-1, 1):
+            walls[sign].append(c + right * sign * (front + 4 * g + 0.25))
         if prev is not None:
             pl, pr, py = prev
             for side, (q0, q1) in ((-1.0, (pl, left)), (1.0, (pr, rt))):
@@ -441,9 +454,6 @@ def arcade(ctx, city: _City) -> None:
                 u1 = u0 - side * length / (30 * g)
                 shop_u[side] = u1
                 _face(mesh, 4, quad, ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), inward)
-                back0, back1 = q0 - inward * 8.0 * g, q1 - inward * 8.0 * g
-                mesh.beam(5, (q0 + back0) / 2 + UP * (py - q0[1] - 0.5), (q1 + back1) / 2 + UP * (y - q1[1] - 0.5), 8.0 * g - 0.2,
-                          0.0, roof_y + 0.6 * g, 3.0 * g, ends=False)
                 strip = [q0 + inward * 0.2 + UP * (py - q0[1] + roof_y * 0.72), q0 + inward * 0.2 + UP * (py - q0[1] + roof_y * 0.72 + 0.6 * g),
                          q1 + inward * 0.2 + UP * (y - q1[1] + roof_y * 0.72 + 0.6 * g), q1 + inward * 0.2 + UP * (y - q1[1] + roof_y * 0.72)]
                 _face(mesh, 3, strip, ((0, 0), (0, 1), (1, 1), (1, 0)), inward)
@@ -460,8 +470,10 @@ def arcade(ctx, city: _City) -> None:
             span = [left + UP * (y - left[1] + roof_y * 0.72), c + UP * (roof_y - 0.4 * g), rt + UP * (y - rt[1] + roof_y * 0.72)]
             mesh.beam(1, span[0], span[1], 0.6 * g, -0.6 * g, 0.6 * g, 2.0 * g)
             mesh.beam(1, span[1], span[2], 0.6 * g, -0.6 * g, 0.6 * g, 2.0 * g)
-            mesh.beam(2, span[0] - UP * 0.75 * g, span[1] - UP * 0.75 * g, 0.25 * g, 0.0, 0.18 * g, 1.0)
-            mesh.beam(2, span[1] - UP * 0.75 * g, span[2] - UP * 0.75 * g, 0.25 * g, 0.0, 0.18 * g, 1.0)
+            strip = np.asarray(span) - UP * 0.75 * g
+            strip[0] += right * 0.25
+            strip[2] -= right * 0.25
+            mesh.wall_run(2, strip, 0.25 * g, 0.0, 0.18 * g, 1.0)
             if k % 15 == 5:
                 source = span[1] - UP * 1.0 * g
                 ctx.layout.setdefault("bakedLights", []).append(
@@ -472,6 +484,8 @@ def arcade(ctx, city: _City) -> None:
         for side in (-1.0, 1.0):
             q = c + right * side * (float(road.barrier_at(d)) + 2.2 * g)
             p.occupied.append((float(q[0]), float(q[2]), 10.0 * g))
+    for points in walls.values():
+        mesh.wall_run(5, points, 8.0 * g, -0.5, roof_y + 0.6 * g, 3.0 * g)
     for d, sense in ((a, 1), (b, -1)):
         c, right, f = s.point(d), s.right(d) * sense, s.tangent(d) * sense
         front = float(road.barrier_at(d)) + 2.2 * g
@@ -565,11 +579,12 @@ def park(ctx) -> None:
         along = cs.tangent(d)
         ground = float(ctx.terrain.surface(np.array([(c + across * span)[[0, 2]], (c - across * span)[[0, 2]]])).max())
         pts = [c + across * span * u + UP * (ground + 0.2 + 2.6 * (1 - u * u) - c[1]) for u in np.linspace(-1, 1, 9)]
+        for side in (-1.0, 1.0):
+            edge = np.asarray(pts) + along * side * 2.2
+            mesh.wall_run(0, edge, 0.3, -0.4, 0.48, 2.0)
+            mesh.wall_run(1, edge, 0.12, 0.08, 1.12, 2.0)
+            mesh.wall_run(2, edge, 0.16, 1.2, 0.12, 1.0)
         for q0, q1 in zip(pts[:-1], pts[1:]):
-            for side in (-1.0, 1.0):
-                mesh.beam(0, q0 + along * side * 2.2, q1 + along * side * 2.2, 0.3, -0.4, 0.4, 2.0)
-                mesh.beam(1, q0 + along * side * 2.2, q1 + along * side * 2.2, 0.12, 0.0, 1.2, 2.0)
-                mesh.beam(2, q0 + along * side * 2.2 + UP * 1.2, q1 + along * side * 2.2 + UP * 1.2, 0.16, 0.0, 0.12, 1.0)
             _face(mesh, 0, [q0 - along * 2.2, q0 + along * 2.2, q1 + along * 2.2, q1 - along * 2.2],
                   ((0, 0), (1, 0), (1, 1), (0, 1)), UP)
         p.occupied.append((float(c[0]), float(c[2]), span))
@@ -629,6 +644,80 @@ def skyline_cards(ctx) -> None:
             ctx.details.append(mesh)
 
 
+def _flyovers(ctx) -> None:
+    """Hold the deck up on forks, leaving a clear span wherever another lane passes below it."""
+    world, t = ctx.world, ctx.world.track
+    props = ctx.props
+    supports = MeshData("FlyoverPiers", [t.mat("Roof"), t.mat("Steel"), t.mat("Neon_Cyan")])
+    # Nearest-in-plan alone can return the upper arm of the same road. Keep every lower sample,
+    # including the open shoulders of the boulevard and the tunnel under the arcade roof.
+    corridors = []
+    for road in world.roads:
+        ds = np.arange(0, road.spline.length, 5)
+        pts = road.spline.point(ds)
+        widths = np.maximum(road.barrier_at(ds) + 10, road.bound_at(ds) + 4)
+        widths[road.zone(ds) == "arcade"] += 17
+        city = pts[:, 0] < t.CITY_GATE
+        corridors.append(np.column_stack((pts[city], widths[city] ** 2)))
+    x, y, z, reach = np.vstack(corridors).T
+    for road in world.roads:
+        s = road.spline
+        for a, b, zone in road.zones:
+            if zone != "glass":
+                continue
+            # Open grating under the glass, carried on crossbars. The end rims cap the opaque decks.
+            for d in np.linspace(a, b, int(np.ceil((b - a) / 13)) + 1):
+                c, r, f = s.point(d), s.right(d), s.tangent(d)
+                w = road.barrier_at(d)
+                supports.box(1, c - UP * 0.79, r * w, UP * 0.63, f * 0.58, uv_scale=4)
+                supports.box(2, c - UP * 1.44, r * (w - 0.5), UP * 0.1, f * 0.4)
+        ds = np.arange(22, s.length - 10, 47)
+        for d in ds[np.isin(road.zone(ds), t.stilt_zones)]:
+            c, r, f = s.point(d), s.right(d), s.tangent(d)
+            top = c - UP * 1.65
+            ground = float(ctx.terrain.surface(c[[0, 2]][None])[0]) - 1
+            if top[1] - ground < 6 or not props.free(c[0], c[2], 7):
+                continue
+            lower = y < c[1] - 5
+            if np.any(lower & ((x - c[0]) ** 2 + (z - c[2]) ** 2 < reach)):
+                continue
+            height = top[1] - ground
+            supports.box(0, top - UP * height / 2, r * 2.3, UP * height / 2, f * 2.7, uv_scale=6)
+            supports.box(1, top - UP * 0.45, r * (road.barrier_at(d) - 0.5), UP * 0.85, f * 1.3, uv_scale=5)
+            supports.box(2, top - UP * 3, r * 2.45, UP * 0.45, f * 2.85, uv_scale=1)
+            props.occupied.append((c[0], c[2], 5))
+    ctx.details.append(supports)
+
+
+def _thrusters(t) -> MeshData:
+    """Four flared ion jets under the hover car. Scrolling the neon core down each bell pulses the exhaust."""
+    mesh = MeshData("IonThrusters", [t.mat("Steel"), t.mat("IonJet")])
+    angles = np.arange(9) * (np.pi / 4)
+    rim = np.column_stack((np.cos(angles), np.zeros_like(angles), np.sin(angles)))
+    for x in (-1.35, 1.35):
+        for z in (-1.65, 1.65):
+            c = np.array([x, 0., z])
+            for p, q in zip(rim, rim[1:]):
+                _face(mesh, 0, (c + p * .44 + UP * .78, c + p * .64, c + q * .64, c + q * .44 + UP * .78),
+                      ((0, 1), (0, 0), (1, 0), (1, 1)), p)
+                for radius, h, tint in ((.57, 1.75, (.08, .68, 1)), (.34, 1.25, (.72, .9, 1))):
+                    base = c - UP * h
+                    _face(mesh, 1, (c + p * radius, base + p * .09, base + q * .09, c + q * radius),
+                          ((0, .28), (0, 0), (1, 0), (1, .28)), p, tint)
+    return mesh
+
+
+def _shuttle(ctx, name: str, keys: list, period: float) -> None:
+    """Use the same clock, positions and rotations for the car and its non-colliding exhaust."""
+    t = ctx.world.track
+    ctx.layout["movers"].extend([
+        {"name": name, "prefab": "mb_hovercar", "scale": t.size, "yaw": t.HOVERCAR_YAW,
+         "keys": keys, "period": period, "hazard": "Touch", "aiAvoids": True,
+         "sound": "mb_drive.ogg", "soundRange": [4, 38], "soundVolume": 0.56},
+        {"name": f"{name}Jets", "model": "mb_movers", "object": "IonThrusters", "keys": keys, "period": period},
+    ])
+
+
 def taxi_stops(ctx) -> None:
     """Two taxis descend over marked bays on opposite sides of the boulevard, then lift clear of the race."""
     t, road = ctx.world.track, ctx.world.main
@@ -646,22 +735,18 @@ def taxi_stops(ctx) -> None:
             ctx.props.occupied.append((curb[0], curb[2], 1.7))
         yaw = _yaw_of(f) * 0.5
         keys = []
-        cycle = ((-22, 23), (-14, 14), (-9, 6), (-6, 1), (-1, 0.5), (5, 0.5), (9, 5), (14, 16), (22, 24), (0, 27))
+        cycle = ((-22, 23), (-14, 14), (-9, 6), (-6, 1), (-1, 0.8), (5, 0.8), (9, 5), (14, 16), (22, 24), (0, 27))
         for j in range(len(cycle)):
             along, rise = cycle[(j + 4*i) % len(cycle)]
             q = lane + f * along + UP * rise
             keys.append([j * 0.92, *map(float, q), 0, float(np.sin(yaw)), 0, float(np.cos(yaw))])
-        ctx.layout["movers"].append({"name": f"AirTaxi{i}", "prefab": "mb_hovercar", "scale": t.size, "yaw": t.HOVERCAR_YAW,
-            "keys": keys, "period": len(keys) * 0.92, "hazard": "Touch", "aiAvoids": True,
-            "sound": "mb_drive.ogg", "soundRange": [4, 38], "soundVolume": 0.56})
+        _shuttle(ctx, f"AirTaxi{i}", keys, len(keys) * 0.92)
     ctx.details.append(bays)
 
 
 def _interchange(ctx) -> None:
-    """A boost on each ramp. The shuttle lands in a marked bay on the right of the crest."""
-    t, road = ctx.world.track, ctx.world.main
-    a, b = _main_span(road, "interchange")
-    s = road.spline
+    """Neon diamonds mark the boost lane in either direction. Amber beacons mark the shuttle stops."""
+    t = ctx.world.track
     mesh = MeshData("TowersExpress", [t.mat(m) for m in ("Steel", "Neon_Cyan", "Neon_Pink", "PadStripe", "PortalAmber")])
 
     def paint(slot, d, lat, half, length, lift=0.075):
@@ -673,20 +758,30 @@ def _interchange(ctx) -> None:
                 _face(mesh, slot, (last[0], pair[0], pair[1], last[1]), ((0, 0), (0, 1), (1, 1), (1, 0)), UP)
             last = pair
 
-    for fraction, side in ((0.21, 1), (0.49, 0), (0.78, -1)):
-        d = a + (b - a) * fraction
+    # Anchor each signal to its own route, away from sharp bends, forks and shuttle bays.
+    pads = ((-576, 100, 1), (-841, 34, -1), (-556, 383, 1), (-805, 480, -1), (-1030, 480, 1),
+            (-1303, 554, -1), (-1090, 580, 1), (-770, 195, -1), (-323, 289, 1),
+            (-304, -16, -1), (-539, 10, 1), (-1000, -251, 1), (-1212, -251, -1),
+            (-1170, -400, 1), (-948, -410, -1), (-400, -359, 1))
+    stops = ((-769, -114, 1, "CrestShuttle"), (-1016, 268, -1, "SpiralShuttle"),
+             (-863, -80, 1, "RoofShuttle"), (-673, -313, -1, "CanalShuttle"))
+    signals = [(ctx.world.main, x, z, side, None) for x, z, side in pads]
+    signals.extend((ctx.world.main, *stop) for stop in stops)
+    signals.append((ctx.world.road("Canal"), -739, -511, -1, None))
+    for road, x, z, side, stop in signals:
+        s = road.spline
+        d = float(s.nearest(np.array([x, z]))[0][0])
         c, r, f = s.point(d), s.right(d), s.tangent(d)
         lat = side * float(road.half_at(d)) * 0.46
-        colour = 4 if not side else (1 if side > 0 else 2)
+        colour = 4 if stop else (1 if side > 0 else 2)
         for end in (-1, 1):
-            for edge in ((side,) if side else (-1, 1)):
-                at = d + end * 14
-                out, along = s.right(at) * edge, s.tangent(at)
-                post = s.point(at) + out * (road.barrier_at(at) + 0.25)
-                mesh.box(0, post + UP * 3.7, out * 0.35, UP * 4.1, along * 0.44, uv_scale=3)
-                for y in (4.6, 6.2, 7.8):
-                    mesh.box(colour, post + UP * y, out * 0.48, UP * 0.54, along * 0.58, uv_scale=1.1)
-        if side:
+            at = d + end * 14
+            out, along = s.right(at) * side, s.tangent(at)
+            post = s.point(at) + out * (road.barrier_at(at) + 0.25)
+            mesh.box(0, post + UP * 3.7, out * 0.35, UP * 4.1, along * 0.44, uv_scale=3)
+            for y in (4.6, 6.2, 7.8):
+                mesh.box(colour, post + UP * y, out * 0.48, UP * 0.54, along * 0.58, uv_scale=1.1)
+        if not stop:
             ctx.layout["zones"].append({"kind": "Boost", "centre": (c + r * lat + UP * 1.25).tolist(),
                                         "size": [7, 5, 10], "yaw": float(np.degrees(_yaw_of(f)))})
             paint(0, d, lat, 3.5, 10)
@@ -700,10 +795,10 @@ def _interchange(ctx) -> None:
                     diamond = np.array([q, mid, c + r * (lat + 1.3 * sign), inside]) + UP * 0.13
                     _face(mesh, colour, diamond, ((0, 0), (1, 0), (1, 1), (0, 1)), UP)
             continue
-        bay = 6.5
+        bay = side * 6.5
         for sign in (-1, 1):
             paint(3, d, bay + sign * 3.6, 0.6, 26)
-            paint(3, d + sign * 12, bay, 3.45, 2)
+            paint(3, d + sign * 12, bay, 3.0, 2)
         keys = []
         for j in range(24):
             phase = np.pi * j / 12
@@ -712,9 +807,19 @@ def _interchange(ctx) -> None:
             rise = 0.7 + 8 * max(0, np.cos(phase)) ** 2
             q = s.point(at) + s.right(at) * (bay + 1.25 * np.sin(phase)) + UP * rise
             keys.append([j / 3, *map(float, q), 0, float(np.sin(yaw)), 0, float(np.cos(yaw))])
-        ctx.layout["movers"].append({"name": "CrestShuttle", "prefab": "mb_hovercar", "scale": t.size,
-                                     "yaw": t.HOVERCAR_YAW, "keys": keys, "period": 8, "hazard": "Touch",
-                                     "aiAvoids": True, "sound": "mb_drive.ogg", "soundRange": [4, 38], "soundVolume": 0.56})
+        _shuttle(ctx, stop, keys, 8)
+    for jump in ctx.world.jumps:
+        if jump.spec.ramp_zone != "cityRamp":
+            continue
+        s, road = jump.road.spline, jump.road
+        for lip, sign in ((jump.a, -1), (jump.b, 1)):
+            for offset, height in ((3, 6), (11, 5), (24, 4), (42, 3)):
+                at = lip + sign * offset
+                for edge in (-1, 1):
+                    out = s.right(at) * edge
+                    post = s.point(at) + out * road.barrier_at(at)
+                    mesh.box(0, post + UP * height / 2, out * .45, UP * height / 2, s.tangent(at) * .5)
+                    mesh.box(4, post + UP * height, out * .66, UP * .6, s.tangent(at) * .7)
     ctx.details.append(mesh)
 
 
@@ -733,8 +838,9 @@ def hover_traffic(ctx) -> None:
     """Longitudinal express lanes above the cross-town shuttles, with separate low local service over the park."""
     road = ctx.world.main
     s = road.spline
-    for zone, altitude, count, period in (("boulevard", 48, 3, 24), ("interchange", 62, 6, 48),
-                                          ("skyway", 62, 3, 24), ("park", 21, 2, 18), ("park", 41, 2, 24)):
+    for zone, altitude, count, period in (("boulevard", 44, 3, 24), ("interchange", 72, 4, 36),
+                                          ("spiral", 62, 6, 84), ("express", 82, 6, 96),
+                                          ("skyway", 62, 2, 18), ("park", 21, 2, 18), ("park", 41, 2, 24)):
         a, b = _main_span(road, zone)
         ds = np.linspace(a + 22, b - 22, int((b - a) / 12))
         path = s.point(ds)

@@ -4352,7 +4352,7 @@
  "triangles": {
   "ck_ground": 128602,
   "ck_details": 163388,
-  "ck_barriers": 15512,
+  "ck_barriers": 15592,
   "ck_foliage": 5426,
   "ck_sky": 1152,
   "ck_collision": 128380,
@@ -4796,8 +4796,8 @@
  ],
  "jumps": [
   {
-   "from": 1304.8145206790953,
-   "to": 1326.7145206790954
+   "from": 1306.8330166281685,
+   "to": 1329.0500868406505
   }
  ],
  "bakedLights": [

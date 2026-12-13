@@ -226,11 +226,11 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
         for gx in (cx - 4.0, cx + 4.0):
             mesh.box(1, (gx, sd.GROUND + 1.4, gz), (0.15, 0, 0), (0, 1.4, 0), (0, 0, 0.15), uv_scale=1.0)
         mesh.box(1, (cx, sd.GROUND + 2.8, gz), (4.15, 0, 0), (0, 0.15, 0), (0, 0, 0.15), uv_scale=1.0)
-        both(mesh, 2, ((cx - 4.0, sd.GROUND, gz + s * 2.2), (cx - 4.0, sd.GROUND + 2.8, gz), (cx + 4.0, sd.GROUND + 2.8, gz),
+        mesh.flat_quad(2, ((cx - 4.0, sd.GROUND, gz + s * 2.2), (cx - 4.0, sd.GROUND + 2.8, gz), (cx + 4.0, sd.GROUND + 2.8, gz),
                        (cx + 4.0, sd.GROUND, gz + s * 2.2)), ((0, 0), (0, 1.5), (4, 1.5), (4, 0)))
         # The tall catch net behind the goal.
         nz = gz + s * 5.0
-        both(mesh, 2, ((cx - 14.0, sd.GROUND, nz), (cx - 14.0, sd.GROUND + 9.0, nz), (cx + 14.0, sd.GROUND + 9.0, nz),
+        mesh.flat_quad(2, ((cx - 14.0, sd.GROUND, nz), (cx - 14.0, sd.GROUND + 9.0, nz), (cx + 14.0, sd.GROUND + 9.0, nz),
                        (cx + 14.0, sd.GROUND, nz)), ((0, 0), (0, 4.5), (14, 4.5), (14, 0)))
         for nx in (cx - 14.0, cx, cx + 14.0):
             mesh.box(3, (nx, sd.GROUND + 4.6, nz), (0.12, 0, 0), (0, 4.6, 0), (0, 0, 0.12), uv_scale=1.0)
@@ -244,9 +244,9 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
         ctx.walls.append(wall)
     for a, b in zip(fence, fence[1:] + fence[:1]):
         length = float(np.hypot(b[0] - a[0], b[1] - a[1]))
-        both(mesh, 2, ((a[0], sd.GROUND, a[1]), (a[0], sd.GROUND + 1.4, a[1]), (b[0], sd.GROUND + 1.4, b[1]), (b[0], sd.GROUND, b[1])),
+        mesh.flat_quad(2, ((a[0], sd.GROUND, a[1]), (a[0], sd.GROUND + 1.35, a[1]), (b[0], sd.GROUND + 1.35, b[1]), (b[0], sd.GROUND, b[1])),
              ((0, 0), (0, 0.7), (length / 2.0, 0.7), (length / 2.0, 0)))
-        both(mesh, 3, ((a[0], sd.GROUND + 1.35, a[1]), (a[0], sd.GROUND + 1.5, a[1]), (b[0], sd.GROUND + 1.5, b[1]), (b[0], sd.GROUND + 1.35, b[1])),
+        mesh.flat_quad(3, ((a[0], sd.GROUND + 1.35, a[1]), (a[0], sd.GROUND + 1.5, a[1]), (b[0], sd.GROUND + 1.5, b[1]), (b[0], sd.GROUND + 1.35, b[1])),
              ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
     for sx, sz in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
         q = np.array([cx + sx * (fw + 1.0), 0.0, cz + sz * (fh - 18.0)])
@@ -305,7 +305,7 @@ def _stand(mesh: MeshData, x: float, z: float) -> None:
                    (x_back, sd.GROUND - 0.3, z + half)), ((0, 0), (0, 2), (10, 2), (10, 0)), np.array([1.0, 0.0, 0.0]))
     roof = ((x - 2.0, sd.GROUND + 10.0, z - half - 1.0), (x_back + 0.5, sd.GROUND + 11.5, z - half - 1.0),
             (x_back + 0.5, sd.GROUND + 11.5, z + half + 1.0), (x - 2.0, sd.GROUND + 10.0, z + half + 1.0))
-    both(mesh, 12, roof, ((0, 0), (1.5, 0), (1.5, 6), (0, 6)))
+    mesh.flat_quad(12, roof, ((0, 0), (1.5, 0), (1.5, 6), (0, 6)))
     for zz in np.linspace(z - half + 2.0, z + half - 2.0, 6):
         mesh.box(3, (x - 1.0, sd.GROUND + 5.0, zz), (0.15, 0, 0), (0, 5.0, 0), (0, 0, 0.15), uv_scale=1.0)
 
@@ -379,12 +379,13 @@ def plaza(ctx) -> None:
     c = np.array([x, sd.GROUND, z])
     ring = [c + np.array([np.cos(a), 0.0, np.sin(a)]) * rad for a in np.linspace(0, 2 * np.pi, 25)]
     inner = [c + (q - c) * 0.82 for q in ring]
+    mesh.wall_run(3, ring, 0.6, -0.2, 0.6, 2.0)
+    mesh.wall_run(1, inner, 1.4, 0.0, 1.8, 1.5)
+    walls.wall_run(0, inner, 1.4, -0.4, 2.2, 1.5)
     for a, b, ia, ib in zip(ring[:-1], ring[1:], inner[:-1], inner[1:]):
-        mesh.beam(3, a, b, 0.6, -0.2, 0.6, 2.0, ends=False)
-        mesh.beam(1, ia, ib, 1.4, 0.0, 1.8, 1.5, ends=False)
-        walls.beam(0, ia, ib, 1.4, -0.4, 2.2, 1.5, ends=False)
         st.tri(mesh, 2, (c + UP * 0.15, ib + UP * 0.15, ia + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
         st.tri(mesh, 2, (ia + UP * 0.15, ib + UP * 0.15, b + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
+        st.tri(mesh, 2, (ia + UP * 0.15, b + UP * 0.15, a + UP * 0.15), ((0, 0), (0, 1), (1, 1)), UP)
     mesh.box(0, c + UP * 3.5, np.array([5.0, 0, 0]), UP * 3.5, np.array([0, 0, 5.0]), uv_scale=3.0)
     mesh.box(0, c + UP * 7.3, np.array([5.6, 0, 0]), UP * 0.3, np.array([0, 0, 5.6]), uv_scale=3.0)
     ctx.walls.append(walls)
@@ -418,7 +419,7 @@ def _flag_pole(mesh: MeshData, wall: MeshData, q: np.ndarray, f: np.ndarray, hei
     """A flag pole at q with its flag flying along f, red (colour 0) or blue (1), and a thin wall for the karts."""
     mesh.box(0, q + UP * height / 2, np.array([0.12, 0, 0]), UP * height / 2, np.array([0, 0, 0.12]), uv_scale=2.0)
     u = 0.5 * colour
-    both(mesh, 1, (q + UP * (height - 3.2), q + UP * height, q + f * 5.0 + UP * (height - 0.1), q + f * 5.0 + UP * (height - 3.1)),
+    mesh.flat_quad(1, (q + UP * (height - 3.2), q + UP * height, q + f * 5.0 + UP * (height - 0.1), q + f * 5.0 + UP * (height - 3.1)),
          ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
     r = np.cross(UP, f)
     for side in (f, r):
@@ -457,7 +458,7 @@ def fan_mile(ctx) -> None:
             both(wall, 0, (q - f * 0.6 - UP * 0.5, q - f * 0.6 + UP * 3.0, q + f * 0.6 + UP * 3.0, q + f * 0.6 - UP * 0.5), ((0, 0),) * 4)
             both(wall, 0, (q - r * 0.6 - UP * 0.5, q - r * 0.6 + UP * 3.0, q + r * 0.6 + UP * 3.0, q + r * 0.6 - UP * 0.5), ((0, 0),) * 4)
         top = c + UP * 11.0
-        both(mesh, 2, (top - r * span - UP * 1.6, top - r * span + UP * 1.6, top + r * span + UP * 1.6, top + r * span - UP * 1.6),
+        mesh.flat_quad(2, (top - r * span - UP * 1.6, top - r * span + UP * 1.6, top + r * span + UP * 1.6, top + r * span - UP * 1.6),
              ((0, 0), (0, 1), (1, 1), (1, 0)))
     finish = world.finish
     q = s.point(finish - 26.0) + s.right(finish - 26.0) * (edge + 11.0)

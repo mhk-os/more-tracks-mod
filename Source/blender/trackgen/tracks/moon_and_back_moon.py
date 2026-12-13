@@ -47,7 +47,7 @@ def launch_pads(ctx) -> None:
             ia = mesh.vertex((a[0], top, a[2]), up, ((a[0] - x) / 12.0, (a[2] - z) / 12.0))
             ib = mesh.vertex((b[0], top, b[2]), up, ((b[0] - x) / 12.0, (b[2] - z) / 12.0))
             mesh.tri(0, centre, ib, ia)
-            mesh.beam(1, np.array([a[0], y - 1.0, a[2]]), np.array([b[0], y - 1.0, b[2]]), 1.2, 0.0, 1.62, 4.0, ends=False)
+        mesh.wall_run(1, np.asarray(rim) + up * (y - 1.0), 1.2, 0.0, 1.62, 4.0)
         p.place("mb_rocket", "Rockets", x, z, p.r(0, 360), 1.35 if k == 0 else 1.15, 0.0, force=True, y=top)
         p.occupied.append((x, z, radius + 4.0))
         for a in np.linspace(0, 2 * np.pi, 4, endpoint=False) + p.r(0, 1):
@@ -92,7 +92,7 @@ def runway(ctx) -> None:
     mesh = MeshData("Runway", [t.mat(m) for m in ("Steel", "PadStripe", "Neon_Cyan")])
     up = np.array([0., 1., 0.])
     s = road.spline
-    jump, = ctx.world.jumps
+    jump = next(j for j in ctx.world.jumps if j.spec.at == _local(t, *t.JUMP_AT))
     for lip, direction in ((jump.a, -1), (jump.b, 1)):
         for distance in (6, 28, 62, 108, 166):
             d = lip + direction * distance
@@ -101,8 +101,8 @@ def runway(ctx) -> None:
                 q = s.point(d) + sign * right * (road.barrier_at(d) + 2.5)
                 y = float(ctx.terrain.surface(q[[0, 2]][None])[0]) - 1
                 top = q[1] + 5.0
-                q[1] = (y + top) / 2
-                mesh.box(0, q, right * 0.38, up * (top - y) / 2, along * 0.38)
+                q[1] = (y + top - 1) / 2
+                mesh.box(0, q, right * 0.38, up * (top - y - 1) / 2, along * 0.38)
                 q[1] = top
                 mesh.box(1, q - up, right * 0.65, up, along * 0.65, uv_scale=2)
                 mesh.box(2, q + up * 0.5, right * 0.75, up * 0.5, along * 0.75)
@@ -142,23 +142,33 @@ def observatory(ctx) -> None:
         movers.append({"name": f"TrackingDish{i}", "prefab": "mb_dish", "scale": t.size * 2.45,
                        "period": 12., "keys": keys, "hazard": None})
 
-    # The steel shell follows the grade. Three illuminated bands mark each end in either direction of travel.
-    for i, d in enumerate(np.linspace(a + 0.29 * (b - a), a + 0.398 * (b - a), 13)):
-        c, r, f = s.point(d), s.right(d), s.tangent(d)
-        arch = [(-17, -4), (-17, 9), (-10, 17), (10, 17), (17, 9), (17, -4)]
-        for (u, h), (v, k) in zip(arch, arch[1:]):
-            mid = c + r * ((u + v) / 2) + up * ((h + k) / 2)
-            span = r * ((v - u) / 2) + up * ((k - h) / 2)
-            norm = np.cross(f, span)
-            norm /= np.linalg.norm(norm)
-            mesh.box(4 if h == k else 0, mid, span, norm * 0.55, f * 5, uv_scale=8)
-            if i in (0, 1, 2, 6, 10, 11, 12):
-                mesh.box(3 if i == 6 else 2, mid, span, norm * 0.86, f * 0.55, uv_scale=4)
-        if i in (1, 6, 11):
-            source = c + up * 15.0
-            ctx.layout.setdefault("bakedLights", []).append(
-                {"pos": source.tolist(), "color": [1., 0.55, 0.2] if i == 6 else [0.25, 0.78, 1.],
-                 "intensity": 3.2, "range": 15.0})
+    # Sweep one continuous shell. Each light band replaces a strip of steel instead of covering it.
+    stations = np.linspace(a + 0.29 * (b - a), a + 0.398 * (b - a), 13)
+    bands = stations[[0, 1, 2, 6, 10, 11, 12]]
+    sections = np.sort(np.r_[stations[0] - 5, bands - 0.55, bands + 0.55, stations[-1] + 5])
+    arch = np.array([(-17, -4), (-17, 9), (-10, 17), (10, 17), (17, 9), (17, -4)])
+    bevel = np.array([(-.55, 0), (-.55, .21), (-.25, .55), (.25, .55), (.55, .21), (.55, 0)])
+    profiles = np.stack((arch - bevel, arch + bevel))
+    rows = (s.point(sections)[:, None, None, :] + s.right(sections)[:, None, None, :] * profiles[..., :1]
+            + up * profiles[..., 1:])
+    for i, (start, end) in enumerate(zip(rows, rows[1:])):
+        band = 3 if i == 7 else 2
+        for side in (0, 1):
+            for k in range(len(arch) - 1):
+                slot = band if i % 2 else (4 if k == 2 else 0)
+                corners = (start[side, k], start[side, k + 1], end[side, k + 1], end[side, k])
+                h = np.linalg.norm(corners[1] - corners[0]) / 8
+                w = (sections[i + 1] - sections[i]) / 8
+                mesh.flat_quad(slot, corners[::-1] if side else corners, ((0, 0), (0, h), (w, h), (w, 0)))
+    for row in (rows[0], rows[-1, ::-1]):
+        for k in range(len(arch) - 1):
+            mesh.flat_quad(0, (row[0, k], row[1, k], row[1, k + 1], row[0, k + 1]),
+                           ((0, 0), (.2, 0), (.2, 1), (0, 1)))
+    for i in (1, 6, 11):
+        source = s.point(stations[i]) + up * 15.0
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": source.tolist(), "color": [1., 0.55, 0.2] if i == 6 else [0.25, 0.78, 1.],
+             "intensity": 3.2, "range": 15.0})
 
     # The tall antenna occupies the island inside the eastern switchback. The spinner runs along its outside lane.
     c = np.array([977., 0., 408.])
@@ -235,7 +245,7 @@ def relay(ctx) -> None:
         for j in range(3):
             at = pivot - span * 0.58 + along * (j - 1) * 5
             mesh.box(3, at, span, up * 0.55, along * 2.4, uv_scale=7)
-            mesh.box(2, at - span, side * 0.3, up * 0.65, along * 2.4, uv_scale=4)
+            mesh.box(2, at - span, side * 0.3, up * 0.65, along * 2.45, uv_scale=4)
             if i in (1, 4, 8) and j == 1:
                 source = at - span - up * 0.85
                 ctx.layout.setdefault("bakedLights", []).append(

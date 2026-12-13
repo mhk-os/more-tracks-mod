@@ -18706,12 +18706,13 @@
    0.93
   ],
   "fogDensity": 0.0018,
+  "drawDistance": 120,
   "killHeight": -2.0
  },
  "triangles": {
   "tv_ground": 100544,
   "tv_details": 20794,
-  "tv_barriers": 24848,
+  "tv_barriers": 24960,
   "tv_foliage": 140688,
   "tv_sky": 1152,
   "tv_collision": 97596,
@@ -19205,8 +19206,8 @@
  ],
  "jumps": [
   {
-   "from": 359.7979293824157,
-   "to": 386.1979293824158
+   "from": 359.75128114233667,
+   "to": 386.3397999044994
   }
  ],
  "movers": [

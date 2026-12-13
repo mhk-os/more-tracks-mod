@@ -35,10 +35,9 @@ def quad(mesh: MeshData, slot: int, pts, uvs, facing, col=(1.0, 1.0, 1.0)) -> No
 
 
 def both(mesh: MeshData, slot: int, pts, uvs, col=(1.0, 1.0, 1.0)) -> None:
-    a, b, c, _ = (np.asarray(q, float) for q in pts)
-    n = np.cross(b - a, c - a)
-    quad(mesh, slot, pts, uvs, n, col)
-    quad(mesh, slot, pts, uvs, -n, col)
+    """For collision and single-sided materials only. Cutouts and rails already draw both faces."""
+    mesh.flat_quad(slot, pts, uvs, col)
+    mesh.flat_quad(slot, (pts[0], pts[3], pts[2], pts[1]), (uvs[0], uvs[3], uvs[2], uvs[1]), col)
 
 
 class Station:
@@ -186,8 +185,8 @@ def stands(ctx, sts: list) -> None:
             off, h = rows[k][0] + 0.8, rows[k][1]
             u0, u1 = a.along / 8.2, b.along / 8.2
             shade = 0.9 + 0.1 * np.sin(seg * 1.7 + k)
-            both(crowd, slot, (a.at(off, h - 0.1), a.at(off, h + 4.6), b.at(off, h + 4.6), b.at(off, h - 0.1)),
-                 ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
+            crowd.flat_quad(slot, (a.at(off, h - 0.1), a.at(off, h + 4.6), b.at(off, h + 4.6), b.at(off, h - 0.1)),
+                            ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
     ctx.details += [mesh, crowd]
     _name_sign(ctx)
 
@@ -359,17 +358,17 @@ def goals(ctx) -> None:
             mesh.box(0, (x + sign * post, y + h / 2, z), (post, 0, 0), (0, h / 2, 0), (0, 0, post), uv_scale=1.0)
         mesh.box(0, (x + sign * post, y + h, 0.0), (post, 0, 0), (0, post, 0), (0, 0, w / 2 + post), uv_scale=1.0)
         net = ((x, y + h, -w / 2), (back, y + h * 0.7, -w / 2), (back, y + h * 0.7, w / 2), (x, y + h, w / 2))
-        both(mesh, 1, net, ((0, 0), (0, 2), (6, 2), (6, 0)))
-        both(mesh, 1, ((back, y, -w / 2), (back, y + h * 0.7, -w / 2), (back, y + h * 0.7, w / 2), (back, y, w / 2)),
+        mesh.flat_quad(1, net, ((0, 0), (0, 2), (6, 2), (6, 0)))
+        mesh.flat_quad(1, ((back, y, -w / 2), (back, y + h * 0.7, -w / 2), (back, y + h * 0.7, w / 2), (back, y, w / 2)),
              ((0, 0), (0, 2), (6, 2), (6, 0)))
         for z in (-w / 2, w / 2):
-            both(mesh, 1, ((x, y, z), (x, y + h, z), (back, y + h * 0.7, z), (back, y, z)), ((0, 0), (0, 2), (2, 2), (2, 0)))
+            mesh.flat_quad(1, ((x, y, z), (x, y + h, z), (back, y + h * 0.7, z), (back, y, z)), ((0, 0), (0, 2), (2, 2), (2, 0)))
             both(wall, 0, ((x, y - 0.5, z), (x, y + h, z), (back, y + h, z), (back, y - 0.5, z)), ((0, 0),) * 4)
         both(wall, 0, ((back, y - 0.5, -w / 2), (back, y + h, -w / 2), (back, y + h, w / 2), (back, y - 0.5, w / 2)), ((0, 0),) * 4)
         for zs in (-1.0, 1.0):
             fx, fz = x, zs * PITCH_HALF[1]
             mesh.box(0, (fx, y + 1.4, fz), (0.08, 0, 0), (0, 1.4, 0), (0, 0, 0.08), uv_scale=1.0)
-            both(mesh, 2, ((fx, y + 2.0, fz), (fx, y + 2.8, fz), (fx - sign * 1.2, y + 2.7, fz), (fx - sign * 1.2, y + 1.9, fz)),
+            mesh.flat_quad(2, ((fx, y + 2.0, fz), (fx, y + 2.8, fz), (fx - sign * 1.2, y + 2.7, fz), (fx - sign * 1.2, y + 1.9, fz)),
                  ((0, 0), (0, 0.25), (0.25, 0.25), (0.25, 0)))
     ctx.details.append(mesh)
     ctx.walls.append(wall)
@@ -437,9 +436,13 @@ def promenade(ctx) -> None:
             low = [q - UP * 1.2 for q in pts]
             quad(mesh, 0, low, tuple((q[0] / 6.0, q[2] / 6.0) for q in low), -UP)
             quad(mesh, 0, (o0 + UP * (y0 - 1.2), o0 + UP * y0, o1 + UP * y1, o1 + UP * (y1 - 1.2)), ((0, 0), (0, 0.2), (0.5, 0.2), (0.5, 0)), -r0)
+            if k == 0:
+                quad(mesh, 0, (low[0], pts[0], pts[1], low[1]), ((0, 0), (0, 0.2), (2, 0.2), (2, 0)), -s.tangent(d0))
+            if k == len(ds) - 2:
+                quad(mesh, 0, (low[3], pts[3], pts[2], low[2]), ((0, 0), (0, 0.2), (2, 0.2), (2, 0)), s.tangent(d1))
             # A top rail and a lower one along the edge.
             for hgt in (0.55, 1.1):
-                both(mesh, 1, (o0 + UP * (y0 + hgt), o0 + UP * (y0 + hgt + 0.12), o1 + UP * (y1 + hgt + 0.12), o1 + UP * (y1 + hgt)),
+                mesh.flat_quad(1, (o0 + UP * (y0 + hgt), o0 + UP * (y0 + hgt + 0.12), o1 + UP * (y1 + hgt + 0.12), o1 + UP * (y1 + hgt)),
                      ((0, 0), (0, 0.1), (2, 0.1), (2, 0)))
             if k % 4 == 0:
                 mesh.box(3, o0 + UP * (y0 + 0.6), r0 * 0.06, UP * 0.6, s.tangent(d0) * 0.06, uv_scale=1.0)
@@ -451,7 +454,7 @@ def promenade(ctx) -> None:
                 mesh.box(3, pole + UP * (y0 + 4.5), r0 * 0.07, UP * 4.5, s.tangent(d0) * 0.07, uv_scale=1.0)
                 f = s.tangent(d0)
                 u = 0.0 if (k // 6) % 2 else 0.5
-                both(mesh, 2, (pole + UP * (y0 + 6.0), pole + UP * (y0 + 8.8), pole + f * 4.2 + UP * (y0 + 8.7), pole + f * 4.2 + UP * (y0 + 6.1)),
+                mesh.flat_quad(2, (pole + UP * (y0 + 6.0), pole + UP * (y0 + 8.8), pole + f * 4.2 + UP * (y0 + 8.7), pole + f * 4.2 + UP * (y0 + 6.1)),
                      ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
         props = ("sd_kiosk", "sd_scarfstand", "sd_kiosk", "sd_scarfstand", "sd_kiosk")
         for k, d in enumerate(np.arange(a + 30.0, b - 20.0, 46.0)):

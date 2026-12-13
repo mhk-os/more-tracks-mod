@@ -39,18 +39,16 @@ def _reach(ctx, road, d, along, side, edge, marks, faults):
     span += ctx.rng.uniform(-2.2, 2.2, len(d))
     if road.shortcut:
         span *= .46 * smooth((np.minimum(d, s.length - d) - 60) / 45)
-        if road.name == "Salt":
-            return np.zeros_like(d)
     else:
         for section in marks[:-1]:
             span *= smooth((np.abs(d - section[-1] - 160) - 224) / 55)
         span *= smooth((np.minimum(d, s.length - d) - 85) / 54)
         span *= smooth((np.abs(d - ctx.world.jumps[0].centre) - 29) / 46)
         if side > 0:
-            for section, index in zip(marks, faults):
-                span *= smooth((np.abs(d - section[index]) - 86) / 42)
-        for k, a, b in ((3, 3, 10), (3, 16, 21), (4, 16, 19), (5, 2, 7)):
-            span *= smooth(np.maximum(marks[k][a] - d, d - marks[k][b]) / 52)
+            for fault in faults:
+                span *= smooth((np.abs(d - fault) - 86) / 42)
+        hall = next(zone for zone in road.zones if zone[2] == "hall")
+        span *= smooth(np.maximum(hall[0] - d, d - hall[1]) / 52)
     # Stop clear of the other line where the dry bed and crest part company.
     # Where the two lanes touch the shared road builder joins the decks itself.
     centre = along[:, [0, 2]]
@@ -88,7 +86,7 @@ def _strip(ctx, road, d, side, marks, faults) -> None:
     zones = road.zone((d[:-1] + d[1:]) / 2)
     surface = cliff = None
     for i, zone in enumerate(zones):
-        if zone not in road.open or max(reach[i], reach[i + 1]) < .1:
+        if zone not in road.stilts or zone not in road.open or max(reach[i], reach[i + 1]) < .1:
             continue
         if surface is None or d[i] - start >= 180:
             start = d[i]
@@ -96,12 +94,8 @@ def _strip(ctx, road, d, side, marks, faults) -> None:
             surface = mesh("Terrace" + key)
             cliff = mesh("Scarp" + key, "Basalt")
             ctx.details.extend((surface, cliff))
-        material = ctx.world.track.surfaces[zone]
-        if material not in ("Sand", "Chalk"):
-            material = "Cinder"
-        slot = surface.slot("JX_" + material)
-        physics = ctx.world.track.surface_physics[material]
-        collision = ctx.collision[physics]
+        slot = surface.slot("JX_Cinder")
+        collision = ctx.collision["Dirt"]
         # Share the exact triangles, including the diagonal on a changing grade.
         points = (inner[i], inner[i + 1], outer[i + 1], outer[i])
         rim = (outer[i], outer[i + 1], toe[i + 1], toe[i])
@@ -119,9 +113,8 @@ def _strip(ctx, road, d, side, marks, faults) -> None:
 def build(ctx, marks, faults) -> None:
     """Extend the deck at the same sample distances as Roads, outside its UV chart."""
     _catch(ctx)
-    for key in ("Dirt", "Sand"):
-        ctx.collision[key] = MeshData("Shelf" + key, ["COL"])
-    for road in ctx.world.roads:
+    ctx.collision["Dirt"] = MeshData("ShelfDirt", ["COL"])
+    for road in (ctx.world.main, ctx.world.road("Sluice")):
         d = samples(road)
         for side in (-1, 1):
             _strip(ctx, road, d, side, marks, faults)

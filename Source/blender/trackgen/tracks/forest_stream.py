@@ -85,11 +85,10 @@ def flume(ctx) -> None:
     start, end, _ = next(span for span in road.zones if span[2] == 'flume')
     m = MeshData('FlumeTimber', [])
     for side in (-1, 1):
+        edge = []
         for k, d in enumerate(np.linspace(start, end, 98)):
             foot = s.point(d) + s.right(d) * side * 15.3
-            if k:
-                m.beam(m.slot('FR_Heartwood'), last, foot, 1.9, -1.7, 4.6, 7, ends=False)
-                m.beam(m.slot('FR_Planks'), last, foot, 2.1, 2.9, 0.51, 6, ends=False)
+            edge.append(foot)
             if k % 4 == 0:
                 beam(m, foot - Y * 2, foot + Y * 3.9, 0.81)
                 reserve(ctx, foot, 3.5)
@@ -97,7 +96,8 @@ def flume(ctx) -> None:
                 lantern(m, foot + Y * 4.5, 0.73)
                 if side == (1 if k % 32 else -1):
                     lamplight(ctx, foot + Y * 4.5 - s.right(d) * side, 4, 11)
-            last = foot
+        m.wall_run(m.slot('FR_Heartwood'), edge, 1.9, -1.7, 4.6, 7)
+        m.wall_run(m.slot('FR_Planks'), edge, 2.1, 2.9, .51, 6)
     # Short trigger boxes follow the bends without accelerating karts on the dry half.
     spans = ((0.025, 0.244, -1), (0.285, 0.463, 1), (0.51, 0.685, -1), (0.735, 0.95, 1))
     for lo, hi, side in spans:

@@ -205,6 +205,15 @@ var made = new System.Collections.Generic.HashSet<string>();
 // tile each, so steep slopes and cliffs keep its proportions. Their cut-out blends keep the meshes' UVs.
 var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
 var worldTextures = layout["worldTextures"] as Newtonsoft.Json.Linq.JObject;
+// Region panoramas reuse the default sky mesh, so there is no FBX material slot to import them from.
+if (layout["skyRegions"] != null)
+    foreach (var spec in layout["skyRegions"])
+    {
+        var name = (string)spec["material"];
+        if (!made.Add(name)) continue;
+        var recipe = recipes[name];
+        flags(mat(name, recipe[0].Replace("@", p)), recipe[1]);
+    }
 var moverModels = new System.Collections.Generic.HashSet<string>();
 if (layout["movers"] != null)
     foreach (var mover in layout["movers"])

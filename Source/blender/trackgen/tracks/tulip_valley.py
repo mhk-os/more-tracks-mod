@@ -209,7 +209,7 @@ class TulipValley(Track):
         "sky": "tv_sky", "sun": [34, 68, 0], "sunColor": [1.0, 0.91, 0.76], "sunIntensity": 1.35,
         "fill": [35, -115, 0], "fillColor": [0.75, 0.85, 1.0], "fillIntensity": 0.2,
         "ambientSky": [0.62, 0.7, 0.82], "ambientEquator": [0.56, 0.62, 0.6], "ambientGround": [0.36, 0.34, 0.28],
-        "fog": [0.62, 0.86, 0.93], "fogDensity": 0.0009, "killHeight": -4.0,
+        "fog": [0.62, 0.86, 0.93], "fogDensity": 0.0009, "drawDistance": 120, "killHeight": -4.0,
     }
 
     def natural(self, xz: np.ndarray) -> np.ndarray:

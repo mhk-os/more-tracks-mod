@@ -69,6 +69,7 @@ MonoBehaviour:
   ploughsThrough: 0
   knocksProps: 0
   propKnockSpeed: 8
+  hazardBurst: {fileID: 0}
   attachedVfxPrefab: {fileID: 0}
   attachToVisual: 0
   attachMount: 3

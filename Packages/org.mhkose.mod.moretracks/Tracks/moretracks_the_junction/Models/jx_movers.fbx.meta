@@ -24,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: JX_Lamp
     second: {fileID: 2100000, guid: 7f77d7e12f15541d3b43b1dc3e3e83d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: JX_Sludge
+    second: {fileID: 2100000, guid: 93539875db6d24a68b1383df0f034bda, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

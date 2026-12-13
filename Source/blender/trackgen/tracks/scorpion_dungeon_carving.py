@@ -31,6 +31,11 @@ def panel(m: MeshData, mat: str, centre, right, up) -> None:
                                     centre + right + up, centre + right - up), UV)
 
 
+def waterfall(m: MeshData, centre, right, half_height: float) -> None:
+    """V increases down the falls, as on the mountain strips. The shader samples V - 0.55t."""
+    panel(m, 'Waterfall', centre, -right, -Y * half_height)
+
+
 def taper(m: MeshData, mat: str, a, b, ra: float, rb: float, sides: int = 8, *,
           guide=Y, squash: float = 1, caps: bool = True) -> None:
     """Faceted frustum with the minor ellipse axis along the projected guide."""
@@ -98,7 +103,8 @@ def scorpion(m: MeshData, c, right, forward, size: float, *, stone: bool = False
     for i, (a, b) in enumerate(zip(tail, tail[1:])):
         radius = 1.16 - 0.066 * i
         mid = tuple(0.82 * x + 0.18 * y for x, y in zip(a, b))
-        cast(rim, a, b, radius * 0.92, radius * 0.85)
+        joint = tuple(0.6 * x + 0.4 * y for x, y in zip(a, b))
+        cast(rim, a, joint, radius * 0.92, radius * 0.89)
         cast(shell, mid, b, radius * 1.11, radius * 0.95)
     cast(shell, tail[-1], (-1.46, 7.8, -2.36), 0.69, 1.15)
     cast(rim, (-1.46, 7.8, -2.36), (-1.72, 7.05, -3.36), 1.17, 0.73)
@@ -110,8 +116,10 @@ def mask(m: MeshData, c, right, up, size: float, lamp: str) -> None:
     back = np.cross(right, up)
 
     def relief(mat, x, y, width, height, depth):
-        block(m, mat, c + size * (right * x + up * y - back * depth / 2),
-              right * width * size, up * height * size, back * depth * size / 2, 6 * size)
+        # Start the raised features inside the backing plate, not flush with its back.
+        inset = 0 if mat == 'Floor' else depth * 0.22
+        block(m, mat, c + size * (right * x + up * y - back * ((depth + inset) / 2)),
+              right * width * size, up * height * size, back * (depth - inset) * size / 2, 6 * size)
 
     relief('Floor', 0, 0, 3, 2.7, 0.56)
     relief('Gold', 0, -1.36, 2.3, 0.38, 1.24)
@@ -135,7 +143,8 @@ def sun(m: MeshData, c, right, up, radius: float, *, broken: bool = False) -> No
             continue
         radial, tangent = right * cos(a) + up * sin(a), up * cos(a) - right * sin(a)
         d = radius * (1.06 if broken and i in (1, 5, 12, 20) else 1)
-        block(m, 'Bronze', c + radial * d, radial * (0.14 * radius), tangent * (0.128 * radius), axis * (radius * 0.12))
+        # The inner edge is only 0.86 radii from the hub. Leave a seam between the 15-degree wedges.
+        block(m, 'Bronze', c + radial * d, radial * (0.14 * radius), tangent * (0.112 * radius), axis * (radius * 0.12))
         face = c + radial * d - axis * (radius * 0.13)
         block(m, 'Gold', face, radial * (0.117 * radius), tangent * (0.103 * radius), axis * (0.025 * radius))
         if not i % 2:
@@ -146,7 +155,7 @@ def sun(m: MeshData, c, right, up, radius: float, *, broken: bool = False) -> No
                   (radial - tangent) * (radius * 0.03), axis * (radius * 0.02))
 
 
-def pool(ctx, pos, *, cold: bool = False, intensity: float = 7, reach: float = 16) -> None:
+def pool(ctx, pos, *, cold: bool = False, intensity: float = 16, reach: float = 16) -> None:
     """Place the bake source just outside the carving, clear of the bowl's shadow."""
     colour = [0.045, 0.84, 1] if cold else [1, 0.46, 0.095]
     ctx.layout.setdefault('bakedLights', []).append(

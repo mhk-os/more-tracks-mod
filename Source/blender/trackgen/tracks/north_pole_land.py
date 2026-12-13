@@ -13,12 +13,13 @@ BELT_Z = -188.0  # centre line of the conveyor belt along the hall's north side
 
 
 def shore(xz: np.ndarray) -> np.ndarray:
-    """Distance north of the frozen sea's shore line (negative on the land). The land reaches further out where the
-    road comes down to the ice in the east and goes ashore in the west."""
-    x = xz[:, 0]
+    """Clearance inside the ice sheet. The two road approaches project from its southern bank."""
+    x, z = xz.T
     line = 226.0 + 9.0 * np.sin(x / 47.0 + 0.8) + 5.0 * np.sin(x / 19.0 - 0.3)
     line += 36.0 * smooth((x - 380.0) / 90.0) + 34.0 * smooth((-230.0 - x) / 70.0)
-    return xz[:, 1] - line
+    north = 432.0 + 6.0 * np.sin(x / 52.0) + 3.0 * np.cos(x / 23.0)
+    sides = 565.0 + 7.0 * np.cos(z / 33.0) - np.abs(x - 20.0)
+    return np.minimum(np.minimum(z - line, north - z), sides)
 
 
 def in_hall(xz: np.ndarray, margin: float = 0.0) -> np.ndarray:

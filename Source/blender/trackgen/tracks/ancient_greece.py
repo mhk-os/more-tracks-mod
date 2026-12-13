@@ -244,7 +244,6 @@ class AncientGreece(Track):
         ("Main", STADIUM_ZONE[1], ARCH[0], "zeus"),
         ("Main", ARCH[0], ARCH[1], "arch"),
     )
-    line_widths = {"plaka": 5.0}
     # The excavators' plank ramps over the trench, on timber trestles.
     jumps = (JumpSpec("Main", JUMP_AT, gap=7.5, lip=1.3, ramp=12.0, drop=4.0),)
     deck_zones = ("bridge", "ramp")
@@ -275,7 +274,6 @@ class AncientGreece(Track):
     surface_across = {"Path": 16.0, "StadiumSand": 14.0}
     surface_physics = {"Dirt": "Dirt", "StadiumSand": "Dirt", "Meadow": "Dirt"}
     runoff_physics = "Grass"
-    runoff_zone_physics = {"vines": "Dirt", "olives": "Dirt"}
     dust_colours = {"Dirt": (0.72, 0.5, 0.32, 1.0), "Grass": (0.66, 0.56, 0.36, 0.8)}
     fade_surfaces = ("Flagstones", "MarbleFloor", "Cobble", "Path", "StadiumSand", "Dirt")
     soft_edges = ("Path", "Dirt")
@@ -332,6 +330,9 @@ class AncientGreece(Track):
         "arch": "Plaza",
         "city": "Plaza",
     }
+    # A strip on the edge of a street and the matching square beyond it have the same grip.
+    runoff_zone_physics = {zone: "Road" if material == "Plaza" else "Dirt"
+                           for zone, material in runoff_surfaces.items()}
     tinted_surfaces = ("Flagstones", "Path", "Dirt", "StadiumSand")
     bridge_piers = "wood"
     gantry_post = "MarbleBlock"
@@ -408,7 +409,9 @@ class AncientGreece(Track):
         d, dist = main.spline.nearest(centres)
         zone = main.zone(d)
         paved = np.isin(zone, ("agora", "stoa", "plaka", "odeon", "passage", "zeus", "arch", "city", "stadium"))
-        out[paved & (dist < 40.0)] = 2
+        # Continue paving beyond the drivable square, including the grid in either direction.
+        reach = np.maximum(40.0, main.bound_at(d) + self.cell)
+        out[paved & (dist < reach)] = 2
         out[np.isin(zone, ("summit", "propylaea")) & (plateau_out(centres) < -4.0)] = 2
         kx, kz, kr, _ = KNOLL
         out[np.hypot(x - kx, z - kz) < kr - 4.0] = 2

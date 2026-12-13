@@ -2,6 +2,7 @@
   "cullBelow": {"cc_palm": 0.034, "cc_umbrella": 0.021, "bush": 0.026, "tree_round": 0.034},
   "materials": {
     "Heartwood": ["cc_bark", "tint rgb2.4,1.8,1.2"],
+    "KapokLeaves": ["mt_meadow", "tint"],
     "FloatPaint": ["mt_rock", "tint rgb3,3,3 emit0.22"],
     "Lantern": ["mt_rock", "rgb3.6,2.1,0.65 emit1"],
     "GlassLamp": ["mt_rock", "rgb0.6,3,3.8 emit1"],

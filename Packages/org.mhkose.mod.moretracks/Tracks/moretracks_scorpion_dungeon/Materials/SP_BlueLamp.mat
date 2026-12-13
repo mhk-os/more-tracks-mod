@@ -49,7 +49,7 @@ Material:
     - _Emission: 1
     - _FlipbookOn: 0
     - _Fog: 1
-    - _GlowBake: 1.7
+    - _GlowBake: 2.6
     - _GlowOn: 1
     - _IgnoreSunShadows: 0
     - _ReceiveShadows: 1

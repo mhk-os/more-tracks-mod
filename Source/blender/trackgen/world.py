@@ -179,7 +179,8 @@ class World:
             self._bridges(road)
         for jump in self.jumps:
             s, ramp = jump.road.spline, jump.spec.ramp
-            jump.road.zones += [(float(s.wrap(jump.a - ramp)), jump.a, "ramp"), (jump.b, float(s.wrap(jump.b + ramp)), "ramp"),
+            jump.road.zones += [(float(s.wrap(jump.a - ramp)), jump.a, jump.spec.ramp_zone),
+                                (jump.b, float(s.wrap(jump.b + ramp)), jump.spec.ramp_zone),
                                 (jump.a, jump.b, "gap")]
 
     def road(self, name: str) -> Road:
@@ -265,7 +266,7 @@ class World:
             best = np.minimum(best, dist - road.bound_at(d))
         if self.rail is not None:
             best = np.minimum(best, self.rail.nearest(xz)[1] - self.rail_bed - 0.5)
-        return best
+        return np.minimum(best, self.track.open_ground(xz), out=best)
 
     def off_road(self, xz: np.ndarray) -> np.ndarray:
         """How far points are beyond the edge of every road's drivable surface (negative on a road)."""
@@ -351,7 +352,7 @@ class World:
             level_road = within & flush_at(d)
             inside = np.where(within, np.minimum(inside, y), inside)
             flush = np.where(level_road, np.minimum(flush, y), flush)
-            under = np.where(dist < half(d), y, top - 0.03)
+            under = np.where(dist < half(d), y, top - 0.075 * self.track.size)
             cap = np.where(within & ~level_road, np.minimum(cap, under), cap)
             w = np.where(t < 1, 1.0 / (np.maximum(edge, 0.0) + 1.0) ** 4, 0.0)
             weighted += w * y

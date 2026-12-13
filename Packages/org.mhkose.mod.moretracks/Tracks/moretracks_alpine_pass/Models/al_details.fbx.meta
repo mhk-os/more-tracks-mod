@@ -52,6 +52,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Kerb
+    second: {fileID: 2100000, guid: b444afb69da93452c824a733a3421eab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Planks
     second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
   - first:
@@ -79,6 +84,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AL_SnowRoad_Fade
     second: {fileID: 2100000, guid: 337701353d5ae453da45d27a6a813eeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_TurnArrow
+    second: {fileID: 2100000, guid: 25bc49cc39ca34bc997864e2ee838949, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

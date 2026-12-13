@@ -1,5 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""The last lap: shelves shear off and the fragments rain back through the worlds."""
+"""The last lap. The station and its exposed links break up, leaving the other worlds intact."""
 from math import cos, sin, tau
 
 import numpy as np
@@ -13,7 +13,7 @@ WHITE_HOT = (1, .86, .48)
 SEAM = (.41, .15, 1)
 ICE = (.48, .96, 1)
 # The front overtakes the field, leaving an open fissure even for a slow arrival.
-WAVE_END = 205
+WAVE_END = 306
 
 
 def key(t, p, axis=UP, angle=0):
@@ -29,8 +29,8 @@ def _shelf(ctx, rng, index, d, arrival):
     c, r, f = frame(road, d)
     # Flat tangents reserved by the shelf generator. Overlap the last few cm beneath the deck lip.
     base = c + r * (road.barrier_at(d) + .6 * ctx.world.track.size - .12) - UP * .05
-    cuts = np.linspace(-72, 72, 7)
-    outer = [r * w + f * (a + rng.uniform(-5, 5)) for a, w in zip(cuts, (6, 21, 28, 22, 32, 18, 5))]
+    cuts = np.linspace(-72, 72, 9)
+    outer = [r * w + f * (a + rng.uniform(-5, 5)) for a, w in zip(cuts, (6, 21, 28, 22, 32, 18, 26, 19, 5))]
     sections = []
     for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
         name = f"Fault{index}_{i}"
@@ -46,7 +46,7 @@ def _shelf(ctx, rng, index, d, arrival):
                     ((u, .07), (v, .07), (v, .11), (u, .11))]
             polygon(slab, 1, vein, out, col=SEAM)
         ctx.models["jx_movers"].append(slab)
-        release = 2.6 if index == i == 0 else arrival + (i - 3) * 2.75
+        release = arrival + (i - 3) * 1.6
         drift = r * rng.uniform(3, 10)
         keys = [key(0, base), key(release, base), key(release + .35, base + drift * .2 - UP * .8, f, -.11),
                 key(release + 1.2, base + drift - UP * 13, f, -.74),
@@ -94,37 +94,75 @@ def _falling_stones(ctx, rng):
     ctx.models["jx_movers"].append(tail)
 
 
+def _shatter(ctx, rng) -> None:
+    """A broken warning circle, a double flame front and two flights of incandescent fragments."""
+    warning = mesh("ImpactMark", "Lamp")
+    for j in range(4):
+        arc(warning, 0, O, X, Z, 4.5, .61, .14, tau * j / 4, tau * (j + .79) / 4, 5, EMBER)
+    arc(warning, 0, O, X, Z, 3.1, .32, .14, steps=14, col=WHITE_HOT)
+    fire = mesh("FireRing", "Lamp")
+    arc(fire, 0, O, X, Z, 6, 1.2, .28, steps=24, col=WHITE_HOT)
+    for j in range(24):
+        a, b = j * tau / 24, (j + 1) * tau / 24
+        v, w = (X * cos(theta) + Z * sin(theta) for theta in (a, b))
+        peak = v * 8 + w * .5 + UP * rng.uniform(1.7, 5.5)
+        for radius, direction in ((6.9, -1), (8.4, 1)):
+            polygon(fire, 0, (v * radius, w * radius, peak), v * direction, col=EMBER if direction > 0 else WHITE_HOT)
+    ctx.models["jx_movers"].extend((warning, fire))
+    for k in range(2):
+        debris = mesh(f"Shards{k}", "Basalt", "Lamp")
+        for j in range(6):
+            a = (2 * j + k) * tau / 12
+            out = X * cos(a) + Z * sin(a)
+            q = out * rng.uniform(5, 12) + UP * rng.uniform(-2, 2)
+            isle(debris, rng, q, rng.uniform(.7, 1.65), rng.uniform(1.8, 3.5), cap=1, tint=EMBER, sides=4)
+            turn(debris, 1, q + UP * 1.8, out, ((-.8, .26), (.8, .07)), 4, WHITE_HOT)
+        ctx.models["jx_movers"].append(debris)
+
+
 def _strike(ctx, d, i, fragment):
     road = ctx.world.main
     c, r, f = frame(road, d)
     sign = 1 if i % 2 else -1
-    p = c + r * sign * (10.4 if fragment else 7.6)
-    period = 8.6
-    hit = (4.8 if fragment else 1.95) + .41 * i
+    p = c + r * sign * (10.4 if fragment else 8.6)
+    period = 6.4
+    hit = 2.0 + ((i * 13) % 29) * .112
     kind = "Spall" if fragment else "Meteor"
     size = 3.5 if fragment else 5.65
-    # Only the descent intersects the track. Cycle back up outside the island, not through a kart.
-    away = p + r * (sign * 114)
-    poses = [(0, p + UP * 115), (hit - 1.3, p + UP * 115), (hit - .4, p + UP * 38 + f * 4),
-             (hit, p + UP * 2), (hit + .16, p - UP * 12), (hit + .3, p - UP * 42),
-             (hit + .6, away - UP * 42), (hit + .92, away + UP * 115), (period, p + UP * 115)]
-    animate(ctx, kind, [key(t, q, f, roll) for (t, q), roll in zip(poses, (0, 0, 2, 4, 5, 6, 6, 6, tau))],
-            period, hazard="Touch", aiAvoids=True, collider=[size] * 3,
-            sound="jx_impact.ogg", soundAt=hit - .04, soundVolume=.93 if not fragment else .68, soundRange=[9, 76])
+    # Return through empty space. Never sweep the live trigger up through another part of the track.
+    offsets = np.arange(70, 165, 12)
+    candidates = c + np.outer(np.r_[offsets, -offsets] * sign, r)
+    clearance = ctx.world.clearance(candidates[:, [0, 2]])
+    away = candidates[np.argmax(clearance)]
+    if clearance.max() < 52:
+        raise ValueError(f"No safe return for {kind} {i}")
+    source = p + UP * 260 + f * 55
+    poses = [(0, source), (hit - 1.3, p + UP * 115 + f * 16), (hit - .4, p + UP * 38 + f * 4),
+             (hit, p + UP * (size / 2)), (hit + .075, p - UP * 8), (hit + .2, p - UP * 110),
+             (hit + .5, away - UP * 110), (hit + .51, away + UP * 260), (period, source)]
+    animate(ctx, kind, [key(t, q, UP, roll) for (t, q), roll in zip(poses, (0, 0, 2, 4, 5, 6, 6, 6, tau))],
+            period, hazard="Touch", aiAvoids=True, collider=[size] * 3, sound="jx_impact.ogg", soundAt=hit,
+            soundVolume=.93 if not fragment else .68, soundRange=[9, 76])
     if not fragment:
-        animate(ctx, "TatteredWake", [key(t, q) for t, q in poses], period)
-    ring = mesh(f"Burn{i}_{int(fragment)}", "Lamp")
-    slope = road.spline.point(d + 1) - road.spline.point(d - 1)
-    slope /= np.linalg.norm(slope)
-    for j in range(4):
-        arc(ring, 0, O, r, slope, size * .72, .56, .12, tau * j / 4, tau * (j + .79) / 4, 5, EMBER)
-    arc(ring, 0, O, r, slope, size * .43, .23, .14, steps=14, col=WHITE_HOT)
-    ctx.models["jx_movers"].append(ring)
-    # Place the marker on the road for the approach and tuck it out of sight before the next cycle.
-    below = p - UP * 34
-    mark = p + UP * .24
-    animate(ctx, ring.name, [key(0, below), key(hit - 1.42, below), key(hit - 1.40, mark),
-                             key(hit + .1, mark), key(hit + .12, below)], period)
+        animate(ctx, "TatteredWake", [[*key(t, q), scale] for (t, q), scale in
+                                      zip(poses, (0, 1, 1, 1, 0, 0, 0, 0, 0))], period)
+    angle = -np.arctan2(road.spline.point(d + 1)[1] - road.spline.point(d - 1)[1], 2)
+    origin = p + UP * .3
+    scale = .72 if fragment else 1
+    for part, phases in (("ImpactMark", ((-1.72, 0), (-1.64, 1), (-.18, 1), (0, .66), (.05, 0))),
+                         ("FireRing", ((-.01, 0), (0, .26), (.14, .72), (.36, 1), (.59, 1.24), (.7, 1.3)))):
+        keys = [[*key(0, origin, r, angle), 0]]
+        for delay, radius in phases:
+            sink = max(0, delay - .46) * 32
+            keys.append([*key(hit + delay, origin - UP * sink, r, angle), radius * scale])
+        keys.append([*key(hit + .76, origin - UP * 11, r, angle), 0])
+        animate(ctx, part, keys, period)
+    for k in range(2):
+        keys = [[*key(0, p), 0]]
+        for dt, y, radius in ((0, 1, .1), (.19, 6, .48), (.36, 7, .71), (.57, 4, .94), (.8, -9, 1), (.91, -16, 0)):
+            q = p + UP * (y + k * sin(dt * 4) * 4)
+            keys.append([*key(hit + dt, q, UP, (1 - 2 * k) * dt * 1.78), scale * radius])
+        animate(ctx, f"Shards{k}", keys, period)
 
 
 def _rupture(ctx, rng, d):
@@ -151,14 +189,19 @@ def _rupture(ctx, rng, d):
                                   key(2.4 + .21 * i, q + drift * 2 - UP * 154, r, 3.65)])
 
 
-def build(ctx, at, faults):
+def build(ctx, at, links, faults, viaduct):
     ctx.layout["events"] = [{"name": EVENT, "lap": 2, "fraction": .5, "cue": "jx_fracture.ogg"}]
     rng = np.random.default_rng(59146)
     _rupture(ctx, rng, at[0][1])
-    for i, (station, arrival) in enumerate(zip(faults, (22, 58, 92, 153, 182))):
-        _shelf(ctx, rng, i, at[i][station], arrival)
+    for i, (d, arrival) in enumerate(zip(faults, (21, 87, 144, 200, 283))):
+        _shelf(ctx, rng, i, d, arrival)
     _falling_stones(ctx, rng)
-    for i, station in enumerate((8, 18, 26, 7, 23, 10)):
-        d = at[i][station]
-        _strike(ctx, d - 14, i, False)
-        _strike(ctx, d + 14, i, True)
+    _shatter(ctx, rng)
+    # Keep the grid, both jump ramps and the landing clear. Stagger the pairs along each lane.
+    strikes = [at[0][k] for k in (2, 3, 4, 7, 8, 9, 12, 14, 16, 17, 18, 20, 21, 23)]
+    for link in links:
+        strikes.extend(np.linspace(link[0] + 108, link[-1] - 108, 6))
+    strikes.extend(viaduct[k] for k in (3, 4, 5, 6, 8, 9, 10, 11))
+    strikes.extend(at[-1][k] for k in (3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22))
+    for i, d in enumerate(strikes):
+        _strike(ctx, d, i, i % 3 == 1)

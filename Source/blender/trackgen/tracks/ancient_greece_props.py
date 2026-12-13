@@ -192,26 +192,34 @@ def agora(ctx, sites: Sites, lanterns: MeshData, fires: list) -> None:
 
 
 def pottery(ctx) -> None:
-    """Three kiln carts slide across the yard on flush tracks, leaving the opposite lane clear."""
+    """Each cart reaches both walls. Stagger the waits at the kilns and the crossing speeds."""
     yard = slots(ctx, "PottersYard")
     cart = MeshData("KilnCart", [])
     bld.kiln_cart(bld.Slots(cart, ctx.world.track.mat))
     collider = np.ptp(cart.v, axis=0).tolist()
     ctx.models["ag_movers"] = [cart]
-    for i, z in enumerate((84, 6, -72)):
+    road = ctx.world.main
+    # All three crossings lie on the straight, level, full-width stretch of cobbles.
+    for i, (z, wait, crossing) in enumerate(((96, 0.4, 2.6), (18, 1.45, 2.2), (-60, 0.85, 3.0))):
         side = 1 if i % 2 == 0 else -1
-        foot = (-565 + side * 24, 3.3, z)
+        d = road.spline.nearest(np.array([-565, z]))[0][0]
+        x, y, _ = road.spline.point(d)
+        half = float(road.barrier_at(d)) - 0.45 * ctx.world.track.size
+        travel = half - collider[0] / 2
+        foot = (x + side * 24, y, z)
         bld.kiln(yard, bld.Basis(foot, (-side, 0, 0)))
         ctx.props.occupied.append((foot[0], z, 7.5))
         for dz in (-1.6, 1.6):
-            yard.mesh.box(yard.get("Glaze"), (-565 + side * 9, 3.31, z + dz),
-                          (7, 0, 0), (0, 0.02, 0), (0, 0, 0.14))
-        # Keep a 3.8 m passing lane between the inner edges of the alternating cart sweeps.
-        keys = [[t, -565 + side * offset, 3.33, z, 0, 0, 0, 1]
-                for t, offset in ((0, 6.6), (0.8, 6.6), (2.8, 12), (3.8, 12), (5.8, 6.6))]
+            yard.mesh.box(yard.get("Glaze"), (x, y + 0.025, z + dz),
+                          (half, 0, 0), (0, 0.03, 0), (0, 0, 0.14))
+        far = wait + crossing
+        back = far + 0.7
+        period = back + crossing
+        keys = [[t, x + side * travel * end, y + 0.055, z, 0, 0, 0, 1]
+                for t, end in ((0, 1), (wait, 1), (far, -1), (back, -1), (period, 1))]
         ctx.layout["movers"].append({
             "name": f"KilnCart{i + 1}", "model": "ag_movers", "object": cart.name,
-            "period": 5.8, "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": collider,
+            "period": period, "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": collider,
             "sound": "ag_cart.ogg", "soundVolume": 0.6, "soundRange": [3, 28],
         })
 
@@ -369,7 +377,7 @@ def _wine_press(ctx, walls: MeshData) -> None:
             p.occupied.append((q[0], q[2], 3.6))
             for side in (-1, 1):
                 foot = q + up * 0.5 + across * side * 1.6
-                mesh.card(sl.get("Vines"), foot, 2.6, min(height, 4.5), np.arctan2(-along[2], along[0]))
+                mesh.card(sl.get("Vines"), foot, 2.5, min(height, 4.5), np.arctan2(-along[2], along[0]))
     for x, z in ((501, 265), (480, 413)):
         p.place("ag_amphorae", "Wine Press", x, z, 45, 1.1, force=True)
     # A lintel survives on the middle pair. Drive either side or thread the wide bay underneath it.

@@ -67,7 +67,8 @@ FACTORY = ((HALL[0], -246.0), (HALL[2], -244.0))
 BELT = ((HALL[0], BELT_Z), (HALL[2], BELT_Z))
 # The runway goes on past the crevasse through the bend down to the sea, so the computer drivers, which brake before
 # a jump for the first bend after it, plan that bend on the runway's grip.
-RUNWAY = ((496.0, -150.0), (461.0, 255.0))
+RUNWAY = ((496.0, -150.0), (486.0, 222.0))
+LANDFALL = (461.0, 255.0)
 SEA = ((414.0, 284.0), (-246.0, 300.0))
 FOREST = ((-350.0, 206.0), (-160.0, -96.0))
 DISPATCH = ((-262.0, 100.0), (128.0, 40.0))
@@ -113,7 +114,7 @@ class NorthPole(Track):
     title = "North Pole"
     prefix = "NP"
     terrain_min = (-580.0, -520.0)
-    terrain_size = (1200.0, 940.0)
+    terrain_size = (1200.0, 996.0)
     centre = (0.0, -40.0)
     sky_radius = 1300.0
     road_blend = 16.0
@@ -125,7 +126,10 @@ class NorthPole(Track):
              ("Main", *STABLES, "stables"),
              ("Main", *FACTORY, "factory"),
              ("Main", *RUNWAY, "runway"),
+             ("Main", RUNWAY[1], LANDFALL, "landing"),
+             ("Main", LANDFALL, SEA[0], "shore"),
              ("Main", *SEA, "sea"),
+             ("Main", SEA[1], (-345, 224), "shore"),
              ("Main", *FOREST, "forest"),
              ("Main", *DISPATCH, "dispatch"),
              ("Main", *TUNNEL, "tunnel"),
@@ -137,12 +141,12 @@ class NorthPole(Track):
     jumps = (JumpSpec("Main", JUMP_AT, gap=7.0, lip=1.4, ramp=12.0, drop=JUMP_TOP - 1.5),)
     waters = (WaterSpec("Crevasse", CREVASSE, 6.5, 6.0, JUMP_TOP - 8.0, JUMP_TOP - 1.7, material=""),)
     surfaces = {"country": "SnowRoad", "village": "Cobble", "stables": "SnowRoad", "factory": "Floor", "runway": "Runway",
-                "sea": "SeaIce", "channel": "SeaIce", "forest": "SnowRoad", "dispatch": "PostRoad",
-                "tunnel": "FrostSnow", "beltway": "SnowRoad", "belt": "Belt",
+                "landing": "Runway", "shore": "SnowRoad", "sea": "SeaIce", "channel": "SeaIce",
+                "forest": "SnowRoad", "dispatch": "PostRoad", "tunnel": "FrostSnow", "beltway": "Snow", "belt": "Belt",
                 "bridge": "Runway", "ramp": "Runway", "bridge_deck": "Planks", "bridge_walk": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Floor": 5.0}
     surface_across = {"SnowRoad": 16.0, "PostRoad": 18.0, "FrostSnow": 20.0, "Runway": 14.0, "Belt": 6.0}
-    surface_physics = {"SnowRoad": "Snow", "PostRoad": "Snow", "FrostSnow": "Snow", "SeaIce": "Ice", "Runway": "Road"}
+    surface_physics = {"SnowRoad": "Snow", "Snow": "Snow", "PostRoad": "Snow", "FrostSnow": "Snow", "SeaIce": "Ice"}
     runoff_physics = "DeepSnow"
     # The hall's floor beside the aisle and the belt is wooden floor like the aisle.
     runoff_zone_physics = {"factory": "Road", "belt": "Road", "village": "Snow", "dispatch": "Snow", "beltway": "Snow"}
@@ -156,10 +160,12 @@ class NorthPole(Track):
                       "beltway": "snowbank", "belt": "rail", "runway": "rail", "forest": "snowbank", "tunnel": "none",
                       "dispatch": "woodrail", "bridge": "rail", "ramp": "rail"}
     runoff_zones = {"bridge": 0.9, "village": 2.5, "stables": 2.5, "factory": 2.0, "beltway": 1.0, "belt": 1.0,
-                    "runway": 2.0, "forest": 2.5, "dispatch": 1.5, "tunnel": 1.0, "sea": 0.0}
+                    "runway": 2.0, "landing": 2.0, "forest": 2.5, "dispatch": 1.5, "tunnel": 1.0, "sea": 0.0}
     # The village common and postal aprons leave room to choose a line around the traffic, not just on the sea.
     # An unmarked snowy sorting yard hides the belt approach instead of drawing a fork in front of the factory.
-    open_zones = {"village": 56.0, "dispatch": 54.0, "beltway": 42.0, "sea": 64.0, "channel": 45.0}
+    # Open the walls on dry ground at both ends. The shoreline, not either route, sets the limit on ice.
+    open_zones = {"village": 56.0, "dispatch": 54.0, "beltway": 42.0, "landing": 28.0, "shore": 32.0,
+                  "sea": 0.0, "channel": 0.0}
     flush_zones = ("sea", "channel", "beltway")
     ground_holes = ICE_HOLES
     curb_zones = ()
@@ -183,6 +189,10 @@ class NorthPole(Track):
         "fog": [0.82, 0.86, 0.96], "fogDensity": 0.0008, "killHeight": -6.0,
     }
 
+    def open_ground(self, xz: np.ndarray) -> np.ndarray:
+        """Leave one snowy cell beyond the last ice for the feathered shore texture."""
+        return -shore(xz) - self.cell
+
     def natural(self, xz: np.ndarray) -> np.ndarray:
         """Snowfields rising and falling with the road, the level floor round the toy factory, the ice ridge over the
         tunnel, the flat frozen sea in the north and snowy mountains at the rim."""
@@ -205,8 +215,7 @@ class NorthPole(Track):
         h = h + (GROUND - 0.1 - h) * yard
         # The sea ice lies level, the land coming down to it at the shore.
         s = shore(xz)
-        land = SEA_ICE + 0.25 + (h - SEA_ICE - 0.25) * smooth(-s / 40.0)
-        h = np.where(s > 0, SEA_ICE, np.where(s > -40.0, land, h))
+        h = SEA_ICE + (h - SEA_ICE) * smooth((-s - self.cell) / 40.0)
         r = rim(xz)
         crags = 6.0 * np.sin(x / 11.0 + z / 13.0) * np.cos(x / 6.0 - z / 8.0)
         return h + smooth(r / 90) * (40 + 12 * (np.sin(x / 43.0) + np.cos(z / 37.0)) + crags) + np.maximum(r - 50, 0) * 0.4

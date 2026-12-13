@@ -4,6 +4,8 @@
   },
   "materials": {
     "Piste": ["mt_snow", "tint"],
+    "Crossroad": ["mt_road", ""],
+    "TurnArrow": ["mt_snow", "rgb1,0.6,0.06 emit0.85"],
     "WinchLamp": ["mt_snow", "rgb1,0.65,0.24 emit0.95"],
     "CaveIce": ["al_caveice", "tint emit0.19"],
     "CaveSnow": ["mt_snow", "tint emit0.26"],

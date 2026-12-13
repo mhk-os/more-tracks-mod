@@ -144,8 +144,9 @@ def stables(ctx) -> None:
             mesh.box(2, pa + UP * 0.6 * g, np.array([0.12, 0, 0]) * g, UP * 0.8 * g, np.array([0, 0, 0.12]) * g, uv_scale=g)
             if k == 0 and gate[0] < (u0 + u1) / 2 - 0.5 < gate[1]:
                 continue
+            inset = (pb - pa) * (0.07 * g / np.linalg.norm(pb - pa))
             for h in (0.55, 1.15):
-                mesh.beam(3, pa + UP * h * g, pb + UP * h * g, 0.1 * g, 0.0, 0.16 * g, 1.5 * g, ends=False)
+                mesh.beam(3, pa + inset + UP * h * g, pb - inset + UP * h * g, 0.1 * g, 0.0, 0.16 * g, 1.5 * g, ends=False)
     for _ in range(9):
         u, v = p.r(0.15, 0.85), p.r(0.15, 0.7)
         q = corners[0] + (corners[1] - corners[0]) * u + (corners[3] - corners[0]) * v
@@ -255,8 +256,7 @@ def runway(ctx) -> None:
 
 
 def sea(ctx) -> None:
-    """Icebergs on the frozen sea, the near ones standing in the open ice the karts may roam (with walls round them),
-    bigger ones further out, igloos in a little camp and polar bears wandering between them."""
+    """Solid floes across the open sheet, igloos in a little camp and polar bears between them."""
     world, p, rng = ctx.world, ctx.props, ctx.rng
     g = world.track.size
     m = world.track.mat
@@ -275,20 +275,15 @@ def sea(ctx) -> None:
             break
         x, z = rng.uniform(x0 + 30, x0 + w - 20), rng.uniform(245.0, z0 + h - 12.0)
         q = np.array([[x, z]])
-        if shore(q)[0] < 12.0:
+        radius = rng.uniform(3.0, 6.0) * g
+        if shore(q)[0] < radius * 1.2 + 2.0 * g:
             continue
-        inside = world.bound_clearance(q)[0] < 0
-        off = world.off_road(q)[0]
-        radius = rng.uniform(3.0, 6.0) * g if inside else rng.uniform(6.0, 14.0) * g
-        if off < radius + (10.0 * g if inside else 4.0 * g) or not p.free(x, z, radius + 3.0 * g):
-            continue
-        if inside and world.bound_clearance(q)[0] > -radius - 2.0 * g:
+        if world.off_road(q)[0] < radius + 10.0 * g or not p.free(x, z, radius + 3.0 * g):
             continue
         height = radius * rng.uniform(0.9, 1.6)
         base = np.array([x, SEA_ICE - 0.2, z])
         outline = iceberg(mesh, 0, base, radius, height, rng)
-        if inside:
-            wall_ring(wall, outline, SEA_ICE - 1.0, SEA_ICE + 4.0 * g)
+        wall_ring(wall, outline, SEA_ICE - 1.0, SEA_ICE + height)
         p.occupied.append((x, z, radius * 1.15))
         placed += 1
     ctx.details.append(mesh)
@@ -413,5 +408,11 @@ def forest(ctx) -> None:
     far = pts[~near][:2400]
     tints = np.clip(np.array([0.94, 0.97, 1.0]) * rng.uniform(0.85, 1.05, (len(far), 1)), 0, 1)
     ctx.foliage.trees("Pines", "PineTree", far, (9.0, 15.0), PINE_ASPECT, tints=tints)
+    # Trace the banks even where the forest thins. Keep the whole card behind the snow apron.
+    cells = ctx.terrain.centres
+    distance = shore(cells)
+    bank = cells[(distance < -19) & (distance > -29)]
+    bank = bank[world.bound_clearance(bank) > 10]
+    ctx.foliage.trees("ShorePines", "PineTree", bank, (8.0, 12.0), PINE_ASPECT)
     ctx.foliage.tree_bands("LitPines", ((548.0, 440.0, 20.0), (520.0, 420.0, 16.0)), LIT_PINES_ASPECT,
                            ok=lambda xz: (shore(xz) < -20.0) & (world.bound_clearance(xz) > 18.0))

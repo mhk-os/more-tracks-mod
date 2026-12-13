@@ -22,31 +22,31 @@ Choose a line through the orchard and look for the churns behind the windbreak. 
 
 ## Alpine Pass
 
-The 1.89 km lap climbs 34 m from the lakeside village. After the first hairpins, swing out onto the snow under 6 moving gondolas. An avalanche gallery leads into the glacier. The 197 m cave narrows between ice ribs. Follow the packed snow under the overhangs to the first jump. Slalom between pines on the ski run and jump onto the wide runout before the forest bends. In the sawmill chute, listen for the winch and watch the centre crane. It lowers a sling of logs into the right lane while logs swing across the road on the other 2 trolleys.
+The 2.11 km lap climbs 34 m from the lakeside village. After the first hairpins, swing out onto the snow under 6 moving gondolas. An avalanche gallery leads into the glacier. Follow the packed snow under the ice ribs and jump twice on the way down to the ski slope. The last 203 m run straight downhill. The slope opens to 60 m across, so pick your own line between 48 pines in staggered rows.
 
-Pines and boulders hide the entrance to the frozen lake (`Route 1 (frozen lake)`). The crossing takes 172 m against 186 m on the road. You can slide anywhere on the ice, but 3 holes to the south will drop you in the water. In the blue light of the cave, look for the exit towards the ski run. Between the jumps, pick a line through the 45 m clearing. The lamps at the cranes mark the way back to the village.
+A road crosses the foot of the slope at right angles. The striped barricades on the right block another 81 m of road into the snowy forest. Turn left for the sawmill. Listen for the winch as the centre crane lowers a sling of logs into the right lane. The other 2 trolleys swing logs across the road. Near the village, pines and boulders hide the entrance to the frozen lake (`Route 1 (frozen lake)`, 172 m against 186 m on the road). Keep clear of the 3 holes to the south.
 
 ## Dusty Gulch
 
 About 40% of this 1.82 km lap runs on the railway. Start between the clock depot and the bank, take the slot canyon up to the mesa and jump the crack. Rejoin the line on the northern ledge and cross the arroyo on a timber trestle. On the way back through the ranch, pass between the cattle pens and time the crossing of the mine siding. An ore skip crosses every 6 s. Wait for it to unload at the bin before following it across the rails. The old mine leads back to the rails across the dunes. Watch the 4 semaphores for the trains.
 
-The shoulders widen on the west railroad and in the tunnel. 2 steam trains, each with a tender and 2 wagons, run round the valley the other way round from the karts, half a railway apart, so a train comes towards the karts on each railroad about once a minute. Each engine chuffs as it runs and whistles before it runs onto a railroad. On the railroad the karts drive on the sleepers between wide shoulders of loose sand that slow them down, and a kart touching a train is flattened. The computer drivers count the shoulders as road and swerve onto them when a train comes (`TrackHazard.aiAvoids`, an SDK change that came with this mod). Where the rails leave the main road, they run on railroads of their own. The west railroad (`Route 3 (west railroad)`, 619 m against 510 m) runs from the north end of the town up the west side of the valley and along under the northern rim to the ledge. Where the main road turns west for its loop through the valley, the railroad tunnel (`Route 4 (railroad tunnel)`, 479 m against 561 m) bends east in a wide U into the mountains, through a slot canyon, round the bend in a tunnel and back through another slot canyon. Beside each railroad a trail of its own winds through the scenery. The hoodoo trail (`Route 1 (hoodoo trail)`, 187 m against 200 m) runs between the rock towers on the east side, the dune trail (`Route 2 (dune trail)`, 305 m against 286 m) over the dunes in the south. The rails run flush with the sand near the dunes. Look behind the outcrops for the trail. Lamps pick out the mine entrance and the end of the trestle.
+The shoulders widen on the west railroad and in the tunnel. 2 steam trains, each with a tender and 2 wagons, run round the valley the other way round from the karts, half a railway apart, so a train comes towards the karts on each railroad about once a minute. Each engine chuffs as it runs and whistles before it runs onto a railroad. On the railroad the karts drive on the sleepers between wide shoulders of loose sand that slow them down, and a kart touching a train is flattened. The computer drivers count the shoulders as road and swerve onto them when a train comes (`TrackHazard.aiAvoids`, an SDK change that came with this mod). Where the rails leave the main road, they run on railroads of their own. The west railroad (`Route 3 (west railroad)`, 619 m against 510 m) runs from the north end of the town up the west side of the valley and along under the northern rim to the ledge. Where the main road turns west for its loop through the valley, the railroad tunnel (`Route 4 (railroad tunnel)`, 479 m against 561 m) bends east in a wide U into the mountains, through a slot canyon, round the bend in a tunnel and back through another slot canyon. Beside each railroad a trail of its own winds through the scenery. The hoodoo trail (`Route 1 (hoodoo trail)`, 186 m against 200 m) runs between the rock towers on the east side, the dune trail (`Route 2 (dune trail)`, 305 m against 286 m) over the dunes in the south. The rails run flush with the sand near the dunes. Look behind the outcrops for the trail. Lamps pick out the mine entrance and the end of the trestle.
 
 ## Coconut Cove
 
-The 1.91 km island lap starts between fishing boats and drying nets. Pick a line past the boats and jump between the piers. The lighthouse marks the turn under the headland arch. In the rainforest, cross the tree roots and climb onto a 129 m ledge behind the waterfall. You can cut across the village by the campfire or climb past the treehouses on plank walks (`Route 2 (treetops)`, 243 m against 231 m). A 146 m hollow trunk takes you down over the river to the lagoon.
+The 2.33 km island lap starts between fishing boats and drying nets. Pick a line past the boats and jump between the piers. The lighthouse marks the turn under the headland arch. In the rainforest, ride over the low bumps of the tree roots and climb onto the ledge behind the waterfall. Lanterns mark the way into a 519 m stretch of village under kapoks up to 54 m tall. Take the road by the campfire or climb to the 7 treehouses. The canopy route (`Route 2 (treetops)`, 383 m against 467 m) cuts across the bends on a 280 m wooden bridge. Both ways lead through the fallen trunk. The trees get shorter as the river opens into the lagoon.
 
 Behind the net sheds, turn into the shallow lagoon (`Route 1 (lagoon ford)`). The ford takes 145 m against 230 m round the shore, but the water slows the kart. You can pass between the stilt landings. Water deeper than 0.8 m resets you. Look for cool light behind the waterfall and the warm lanterns inside the trunk.
 
 ## Ancient Greece
 
-The 2.18 km lap starts among the market stalls of the Agora. Pass under the Stoa and time the run through the potters' yard in Plaka, where 3 carts of pottery cross the cobbles. A hit flattens the kart. The carts leave 3.8 m clear down the middle. Drive through the Odeon and climb the Acropolis past the Propylaea. Turn between the Erechtheion and the Parthenon and jump the trench in the broken wall. Beyond the vineyards, aim for the gold diamonds over the 4 alternating boost lanes of the Panathenaic Stadium. Hadrian's Arch leads back to the Agora.
+The 2.18 km lap starts among the market stalls of the Agora. Pass under the Stoa and time the run through the potters' yard in Plaka, where 3 carts of pottery cross the cobbles. Each cart travels the full width of the street. Cross behind it or it will flatten you. The paved squares and shoulders have the same grip as the road. Drive through the Odeon and climb the Acropolis past the Propylaea. Turn between the Erechtheion and the Parthenon and jump the trench in the broken wall. Beyond the vineyards, aim for the gold diamonds over the 4 alternating boost lanes of the Panathenaic Stadium. Hadrian's Arch leads back to the Agora.
 
 Weave around the ruined press in the vineyard or drive under its lintel. Behind the vines a limestone path leads through the olive grove (`Route 1 (olive grove)`, 153 m against 293 m on the main road). Lanterns light the Stoa. Look out to sea from the hilltop to see the triremes rowing below.
 
 ## Stadium
 
-The 1.94 km city circuit starts on the fan mile. Pass the food trucks and team buses, climb the car park and jump from the top deck onto the stadium concourse. Follow the spiral down into the players' tunnel. When you emerge onto the running track, look for the MHK 2 drivers in red and blue dresses. Watch their feet for the next kick. The keepers shuffle across the goalmouths and reach for the ball. A collision with a player knocks you aside. Drive under the long pass. The giant ball can flatten you when it lands.
+The 1.94 km city circuit starts on the fan mile. Pass the food trucks and team buses, climb the car park and jump from the top deck onto the stadium concourse. Follow the spiral down into the players' tunnel. When you emerge onto the running track, look for the MHK 2 drivers in red and blue dresses. Watch their feet for the next kick. The keepers shuffle across the goalmouths and reach for the ball. Both the players on the pitch and the 2 giants on the training ground can flatten you. Drive under the long pass. The giant ball can flatten you when it lands.
 
 Beyond the trophy plaza, a pair of goalkeepers guard the wings, 16 m from the boost pads. Time your run or take the open lane on the other side. Share the boulevard with the tram before turning onto the riverside promenade. Cross under the red steel arches and dive beneath the tram station. In the old town, drive under a ball lobbed across the cobbles or dodge it as it lands. Chase the alternating fan gates on the way home. There are 5 boost pads on the lap.
 
@@ -56,15 +56,15 @@ Behind the camera platforms, the pitch route (`Route 1 (pitch)`) cuts across the
 
 This 1.94 km snow circuit starts at the village Christmas tree. The stables lead into the toy factory, a 155 by 70 m hall with elves at their benches and moving brass gears. Jump the crevasse at the end of the runway. At the striped lighthouse, follow the amber lanterns on the main line or the blue ones through the ice arch by the igloos (`Route 2 (lantern channel)`, 261 m against 254 m). The 209 m postal run through the candy woods has 4 loading bays. Listen for 2 sleighs coming the other way. On the way back to the village, drive through a 138 m ice tunnel. Look for snowflakes under the wheels and bands of coloured ice along the walls.
 
-The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a rubber belt that pushes the karts forward at 6 m/s, 321 m against 334.5 m of main road. The belt is a `Push` zone with its texture scrolling at the same speed. 4 gift-wrapping presses stamp down every 3.2 s, one after the other, each over 40% of the belt from alternate sides, and a press that lands on a kart flattens it. Look behind the parcel racks for the belt. The lamps in the village and the loading bays light up the open snow. Red and white rims mark 12 holes in the ice. Follow the lamps if you lose the channel. The factory hums with machines, the presses thump, and the hall's lamps light the bake.
+The conveyor belt route (`Route 1 (conveyor belt)`) runs through the hall on a rubber belt that pushes the karts forward at 6 m/s, 321 m against 335 m of main road. The belt is a `Push` zone with its texture scrolling at the same speed. 4 gift-wrapping presses stamp down every 3.2 s, one after the other, each over 40% of the belt from alternate sides, and a press that lands on a kart flattens it. Look behind the parcel racks for the belt. The lamps in the village and the loading bays light up the open snow. The whole lake stays open to the trees on the shore. Red and white rims mark 12 holes in the ice. Follow the lamps if you lose the channel.
 
 ## To Moon and Back
 
-Drive 3.32 km per lap, 1.60 km in the city and 1.73 km on the Moon. Dodge the taxis on Skyline Boulevard. The guard walls start on the straight before the turn up to the terminal. Take the right boost up through the terminals, pass the shuttle bay on the right of the roof and look for the left boost on the descent. Follow the glass tube to Portal Plaza. Through the blue gate you can see the racers ahead on the Moon.
+The 5.72 km lap takes you through 3.99 km of city streets and 1.73 km of lunar terrain. Race under the interchange, then come back over it on a glass deck. Watch the jets under the flying taxis and shuttles. They dip into the racing line in 6 places. The roads cross at different heights 6 times. Take the terminal cut (`Route 2`, 161 m against 239 m) or stay on the main road. Jump onto the spiral above the terminal. The glass tube leads to the blue gate and the Moon.
 
-Wheel marks behind the ridge lead to the crater floor (`Route 1 (crater floor)`, 179.5 m against 225 m on the rim). Pick a line past the rover beacons. Jump the impact pit and pass under the solar collectors. On the descent to the landing pad, 2 supply rovers pivot at each end of their runs. The amber gate brings you back to the neon arcade. Leave the boulevard to drive across the park.
+Wheel marks behind the ridge lead to the crater floor (`Route 1`, 179 m against 225 m on the rim). Pick a line past the rover beacons. Jump the impact pit and pass under the solar collectors. The amber gate brings you back above Skyline Boulevard. After the rooftop jump, take the canal express (`Route 3`, 198 m against 193 m) or stay high over the grid. The arcade leads down to the park. There are 17 boost pads on the lap.
 
-The full racing line measures 3,499 m. Each crossing skips 88 m. The minimap follows the kart to the next stretch and shows only racers and items on that side. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
+The full racing line measures 5,893 m. Each crossing skips 88 m. The minimap follows the kart to the next stretch and shows only racers and items on that side. On the Moon, `moretracks.moon_gravity` sets gravity to 45% and grip to 150%. The pit jump spans 12 m with 104 m of straight road to land on in either direction. Rain stays in the city.
 
 ## Cakelandia
 
@@ -76,7 +76,7 @@ Drive between the stalls in the jelly bean market or turn onto the cream to pass
 
 Race through the mountain plaza and jump 7.5 m across the waterfall between the stone claws. The roof starts 330 m into the lap and ends at 1,920 m. That leaves 1,590 m of the 2.12 km lap inside the dungeon.
 
-Torchlight picks out 4 descending pincers. In the blue light of the cistern look behind the carved spillway for the dry sluice (`Route 1 (dry sluice)`, 173 m against 211 m). A swinging sun guards the sluice. Another 3 pendulums cross the red mural maze. Pass behind either pier of the open cloister, climb around the golden scorpion and follow the daylight through the broken sun gate.
+In the dark hall, 107 baked lights pick out the stairs, the 21 waterfalls and the floor under 4 descending pincers. Follow the falling water into the blue light of the cistern and look behind the spillway for the dry sluice (`Route 1`, 173 m against 211 m). A swinging sun guards the sluice. Another 3 pendulums cross the red mural maze. They sweep from wall to wall every 2 seconds. Wait for a blade to pass and drive behind it while it hangs by the wall. Round either pier of the open cloister, climb around the golden scorpion and follow the daylight through the broken sun gate.
 
 ## Forest
 
@@ -86,13 +86,13 @@ The climb takes you 36.5 m above the mill. Keep to the centre as the logs roll i
 
 ## The Junction
 
-An eclipse hangs over a broken station in the void. Drive across the ragged edges of the islands or slip down the clinker chute (`Route 3`, 270 m against 384 m). Jump the 7.5 m break in the stone. The first gate takes you to the Sun Court. Dodge the beetles on the aqueduct or find the eclipse path (`Route 4`, 188 m against 363 m).
+An eclipse hangs over a broken station in the void. Drive across the ragged edges of the islands or slip down the clinker chute (`Route 3`, 270 m against 384 m). Jump the 7.5 m break in the stone. The first gate takes you to the Sun Court. Drive 1.89 km through the ruins. Dodge the beetles on the aqueduct or find the eclipse path (`Route 4`, 188 m against 363 m).
 
-Cut through the ribs of the sky serpent (`Route 1`, 175 m against 229 m) or climb the steps. Follow the rays under the reef and look for the salt mirror (`Route 5`, 204 m against 343 m). In the clockworks the high gear route (`Route 2`, 212 m against 185 m) avoids both hammers. Catch both boosts to make up the distance. The last gate brings you to the broken spiral above the station.
+Each world leads back to the void. Across the next causeway lies Vitriol, a 1.65 km refinery under a sky of smog. Cut through the ribs of the sky serpent (`Route 1`, 175 m against 229 m) or climb the steps. At Tide Reef, follow the rays through 2.02 km of seabed and look for the salt mirror (`Route 5`, 204 m against 343 m). No rain reaches the reef. The last world winds 2.36 km through the clockworks. Take the high gear route (`Route 2`, 212 m against 185 m) to avoid the hammers. The last gate brings you to the broken spiral above the station.
 
-The full line measures 8,037 m. The 5 portals skip 160 m apiece, so you drive 7,237 m per lap. Each crossing switches the minimap to the next stretch. There are 16 rows of item boxes.
+The full line measures 12,812 m. The 8 portals skip 160 m apiece, so you drive 11,532 m per lap. Each crossing switches the minimap to the next stretch. There are 26 rows of item boxes.
 
-When half the field starts lap 2, listen for a crack above the grid. A rift opens beside the station. Banks of rock split into 30 slabs that fall away as the fracture spreads from world to world. Watch for bright rings on the road. You have 1.4 seconds to steer clear before a meteor or a chunk of rock lands there. A hit flattens the kart.
+When half the field starts lap 2, listen for a crack above the grid. Rifts open in the void and 40 pieces of the road fall away. The 4 worlds beyond the portals stay intact. Watch for bright marks on the road at 56 impact sites. You have about 1.6 seconds to steer clear. A meteor or a chunk of rock lands in a ring of fire and throws shards into the air. A direct hit flattens the kart.
 
 ## Water
 
@@ -116,7 +116,7 @@ The script writes `Source/blender/<track>.blend`, the FBX files and `Source/blen
 | --- | --- |
 | `<prefix>_ground` | Terrain in 96 m tiles and the roads in 160 m chunks, each with its own lightmap UVs |
 | `<prefix>_details` | Start gantry, water, fade decals, covered stretches, the railway and the track's own procedural meshes (hoodoos, boulders, crossing signs, telegraph poles, slalom gates, waterfall, the ice cave, the holes in the ice, the railroad tunnel, giant tree roots, treehouses, the campfire) |
-| `<prefix>_barriers` | Fences, hedges, walls, snow banks, guard rails, ropes, bridge decks and piers |
+| `<prefix>_barriers` | Fences, hedges, walls, snow banks, guard rails, ropes, bridge decks and piers. The walls meet at mitered corners and have textured ends at openings |
 | `<prefix>_foliage` | Cut-out cards for tulip rows, tufts, reeds, scrub, beach grass and tree bands, in 96 m chunks |
 | `<prefix>_mountains` | Ring of foothills and mountains around the track, smooth-shaded, with snow (or meadow) blended over the rock by vertex alpha, forest cards and houses on the foothills |
 | `<prefix>_sky` | Sky dome |
@@ -131,14 +131,14 @@ A track module describes its features with small specs from `trackgen/track.py`:
 | Spec | What it makes |
 | --- | --- |
 | `RoadSpec` | Main loop or shortcut, with its half width per control point. A shortcut takes the main road's height along each end while their barriers stay close. Where 2 roads meet, a shortcut's surface and side strips meet the main road's surface and run-off from just below, and the main road's side strips sink under the shortcut's surface, so the ground between them has no gap or lip. On the inside of a tight bend the road eases to one height for the whole bend, so the crowded inner edges of a hairpin lie level |
-| `JumpSpec` | A gap in a road with a kicker on each side and a fall zone under it |
+| `JumpSpec` | A gap with a kicker on each side and a reset floor underneath. `ramp_zone` selects the surface of the kickers |
 | `CoverSpec` | A roofed stretch (`barn`, `mine`, `gallery`, `arch`, or `icecave` and `tunnel` carved into a mountain built over them) |
 | `WaterSpec` | Canal, river, lake or dry gully dug into the terrain, with bridges where roads cross it, fords where it is fordable (`ford`) and a surface that can run downhill (`sloped`) |
 | `RailSpec` | A railway loop with its bed, rails set into the roads it runs along (a railroad where the road's surface is one of `Track.rail_surfaces`), trestles, and the number of trains and where they start |
 
 A track also names its open zones (`open_zones`, no barriers and the reset ground that far from the road), the zones whose road lies flush in the ground, the ground being the road there (`flush_zones`), holes in the ground to fall through (`ground_holes`), the zones built as decks over the ground (`deck_zones`) or on stilts (`stilt_zones`), the physics of the bare ground per material (`ground_physics`) and of the run-off per zone (`runoff_zone_physics`), the width of the racing line where it differs from the road's (`line_widths`), the dust colour of its surfaces (`dust_colours`) and the ground materials whose texture is projected in world space by `MHK/Lit` to prevent stretching on cliffs (`ground_tiles`). `Track.size` scales the road and the scenery in the layout's units, `Track.scale` the whole track on export.
 
-Where the road surface changes, for example from asphalt to cobbles, a strip of cut-out decals lays one surface over the other. The decal textures have per-stone or blob alpha, and the vertex alpha fades from 1 to 0.5 along the strip, so the patches thin out over 7 m. Ground materials listed in a track's `ground_fades` fade over their neighbours the same way, with blob-alpha copies of their textures on the terrain tiles where 2 materials meet.
+Where the road changes from asphalt to cobbles, a strip of cut-out decals lays one surface over the other. The patches thin out across the strip. Each fade stops at the midpoint of a short crossing so opposing decals never overlap. The `ground_fades` list gives the order for blending terrain textures. `open_ground` returns a negative distance inside playable areas such as the frozen lake. List glass spans in `open_deck_zones` to omit the opaque underside.
 
 ### Unity assembly
 
@@ -153,7 +153,7 @@ Where the road surface changes, for example from asphalt to cobbles, a strip of 
 | `preview` | Renders the track preview and icon. A recipe's optional `preview` gives path distances `from` and `aim`, camera `height` and lateral `offset`, target `lift` (all in game metres) and vertical `fov` in degrees |
 | `cup` | Creates the 3 cup assets and adds them to the pack |
 
-The `extras` step groups moving parts by period and whether they move a collider. A group normally loops from GO. For a global change, add an entry to `layout["events"]` with a name, lap and fraction of the field. Set a mover's `event` to that name. Its animation and impact sounds start on the event clock. Use `once` to hold the last pose. `platformUntil` gives a piece of ground a solid collider until its release time in seconds. See `the_junction_collapse.py` for an example. In an older game the solid pieces stay in place.
+The `extras` step groups moving parts by period and whether they move a collider. A group normally loops from GO. Add a uniform scale after the quaternion in every animation key to grow a fire ring or shrink flying debris. For a global change, add an entry to `layout["events"]` with a name, lap and fraction of the field. Set a mover's `event` to that name. Its animation and impact sounds start on the event clock. Use `once` to hold the last pose. `platformUntil` gives a piece of ground a solid collider until its release time in seconds. See `the_junction_collapse.py` for an example. In an older game the solid pieces stay in place.
 
 Set `layout["laps"]` for a race shorter or longer than 3 laps. The cups leave `lapsOverride` at 0 so each track sets its own distance.
 
@@ -162,6 +162,8 @@ Stadium uses the MHK 2 driver mesh. `Source/blender/stadium_player.npz` holds th
 A `Boost` zone without its own effect uses `moretracks.buff.speed_pad`. This uses the MHK3 and TINcan sound and raises both top speed and acceleration by 25% for 3 seconds. Set `effect` on a zone to tune a pad independently of its painted surface.
 
 For a route with long portal crossings, set `ctx.layout["itemRows"]` to the row positions along the full main line. Use design metres from the finish, including the distance inside each gate. The exporter applies the track scale. `scene` moves boxes past transfers and jump landings.
+
+The Junction uses `skyRegions` to select a panorama for each world. Each entry gives the bounds, material and whether the region shelters drivers from the weather. The 4 views share the station sky mesh. Set `width` and `yaw` on a sparkle emitter to cover the opening of a gate.
 
 After the scenes, `MHK.Editor.Tracks.CoreVariantSetup.Run` with `Source/variants.json` makes the variant overlay scenes listed there, and `MHK.Editor.Lighting.TrackLightBaker.BakeTrack` bakes each scene. The lighting profile is `Tracks/Shared/moretracks_lighting.asset`. Barriers, foliage, mountains and the sea stay out of the bake, and the colour lightmaps are capped at 512 pixels. The bake moves the cut-out parts of a model, such as the fading decals on the terrain, into child renderers. The models are FBX files, which the bake leaves as they are, so it stores the split meshes in `<scene>/<scene>_CutoutSplits.asset` next to the lighting data. Use `bakedLights` to put a point light under a fixture on a larger mesh. Set `pos` in design metres and `range` in game metres. The baker uses its `color` and `intensity` for the light on the ground.
 
@@ -193,46 +195,46 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 
 | Part | Tulip Valley | Alpine Pass | Dusty Gulch | Coconut Cove |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 100,544 | 84,916 | 116,532 | 89,436 |
-| Foliage cards | 140,688 | 22,400 | 26,060 | 57,670 |
-| Barriers and bridge decks | 24,848 | 17,406 | 28,390 | 15,626 |
-| Details | 20,794 | 34,598 | 85,019 | 26,902 |
-| Mountains | 20,960 | 24,260 | 19,488 | 20,636 |
+| Terrain and roads | 100,544 | 102,408 | 116,496 | 93,054 |
+| Foliage cards | 140,688 | 22,400 | 26,060 | 57,610 |
+| Barriers and bridge decks | 24,960 | 18,142 | 28,404 | 19,652 |
+| Details | 20,794 | 38,034 | 84,947 | 71,610 |
+| Mountains | 20,960 | 24,572 | 19,488 | 20,610 |
 | Sky dome | 1,152 | 1,152 | 1,152 | 1,152 |
 | Trains |  |  | 1,176 |  |
 | Moving parts | 1,532 | 636 | 336 |  |
-| Props | 408,413 (1,099) | 282,542 (620) | 240,851 (571) | 429,865 (763) |
+| Props | 408,413 (1,099) | 299,372 (654) | 240,051 (569) | 445,373 (758) |
 
 | Part | Ancient Greece | Stadium | North Pole | To Moon and Back |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 101,270 | 95,280 | 81,886 | 166,680 |
-| Foliage cards | 9,172 | 4,612 | 17,802 | 576 |
-| Barriers and bridge decks | 8,006 | 11,872 | 12,900 | 19,256 |
-| Details | 40,072 | 66,730 | 68,797 | 60,004 |
-| Mountains | 20,788 | 20,962 | 24,418 | 23,924 |
+| Terrain and roads | 101,338 | 95,280 | 86,022 | 206,052 |
+| Foliage cards | 9,162 | 4,612 | 20,782 | 576 |
+| Barriers and bridge decks | 8,070 | 11,904 | 11,684 | 38,118 |
+| Details | 40,012 | 62,928 | 68,059 | 82,860 |
+| Mountains | 20,750 | 20,962 | 24,416 | 24,020 |
 | Sky dome | 1,152 | 1,152 | 1,152 | 3,840 |
 | Regional sky |  |  |  | 3,840 |
-| Moving parts | 440 | 11,592 | 2,952 |  |
-| Props | 286,179 (581) | 173,347 (300) | 418,559 (620) | 166,689 (271) |
+| Moving parts | 440 | 11,592 | 2,952 | 192 |
+| Props | 286,178 (581) | 173,347 (300) | 411,749 (606) | 164,891 (270) |
 
 | Part | Cakelandia | Scorpion Dungeon | Forest | The Junction |
 | --- | --- | --- | --- | --- |
-| Terrain and roads | 128,602 | 73,124 | 93,202 | 55,346 |
-| Foliage cards | 5,426 | 4,452 | 17,648 | 20 |
-| Barriers and bridge decks | 15,512 | 15,350 | 16,488 | 31,130 |
-| Details | 163,388 | 118,218 | 103,794 | 93,146 |
-| Mountains | 25,552 | 27,342 | 24,654 |  |
+| Terrain and roads | 128,602 | 73,124 | 93,202 | 94,752 |
+| Foliage cards | 5,426 | 3,690 | 17,648 | 242 |
+| Barriers and bridge decks | 15,592 | 15,430 | 16,520 | 22,976 |
+| Details | 163,388 | 117,970 | 103,810 | 346,436 |
+| Mountains | 25,552 | 26,882 | 24,654 |  |
 | Sky dome | 1,152 | 1,152 | 1,152 | 2,944 |
-| Moving parts | 1,300 | 1,526 | 1,612 | 9,096 |
-| Props |  | 20,405 (35) |  |  |
+| Moving parts | 1,300 | 1,582 | 1,612 | 7,072 |
+| Props |  | 22,737 (39) |  |  |
 
 The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track's recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
 
-`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 96 m so that the camera at the far end of each portal can skip distant islands. The sky and the collision surfaces stay in place.
+`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 72 m and To Moon and Back uses 112 m. This lets the camera at the far end of each portal skip distant islands and side streets. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
 
 An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 166.4 MB of asset bundles and 95.7 MB of loose textures and music.
+The StandaloneOSX build has 199.7 MB of asset bundles and 106.0 MB of loose textures and music.
 
 ## License
 

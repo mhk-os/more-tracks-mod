@@ -80,6 +80,7 @@ class JumpSpec:
     width: float = 70.0     # length of the fall zone across the road
     fall: float = 0.0       # how much lower the road beyond the gap lies than the road before it
     lip_far: float | None = None  # lip of the kicker beyond the gap where it differs (0 for a flat landing)
+    ramp_zone: str = "ramp"
 
 
 @dataclass
@@ -151,6 +152,7 @@ class Track:
     # own height and resets a kart that falls onto it outside the other roads.
     deck_zones = ("bridge", "ramp")
     stilt_zones: tuple = ()
+    open_deck_zones: tuple = ()       # glass spans need side beams but no opaque floor below them
     line_widths: dict = {}            # zone -> width of the racing line there where it differs from the road's
     ground_physics: dict = {}         # ground material -> key of PHYSICS where it differs from the run-off's
     wade_depth = 1.6                  # water deeper than this over the ground resets the karts, shallower is fordable
@@ -186,6 +188,10 @@ class Track:
 
     def mat(self, suffix: str) -> str:
         return f"{self.prefix}_{suffix}"
+
+    def open_ground(self, xz: np.ndarray) -> np.ndarray | float:
+        """Signed distance to extra driveable ground, negative inside the shoreline or clearing."""
+        return np.inf
 
     def natural(self, xz: np.ndarray) -> np.ndarray:
         """Ground height before the roads are levelled in and the water dug out."""

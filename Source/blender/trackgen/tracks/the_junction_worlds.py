@@ -1,5 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""The floating districts of The Junction. Distances along the main road are in design metres."""
+"""The broken station, Sun Court and serpent, with signposts for all eight transfers."""
 from math import atan2, cos, pi, sin, tau
 
 import numpy as np
@@ -55,7 +55,7 @@ def pad(ctx, road, d: float, side: int, *, shelf: bool = False) -> None:
 
 def _sign(m: MeshData, c, r, f, row: int, w: float, h: float) -> None:
     base, top = c - UP * h, c + UP * h
-    a, b = 1 - (row + 1) / 6, 1 - row / 6
+    a, b = 1 - (row + 1) / 7, 1 - row / 7
     polygon(m, m.slot("JX_Signs"), [base - r * w, top - r * w, top + r * w, base + r * w], -f,
             uv=((0, a), (0, b), (1, b), (1, a)))
 
@@ -151,8 +151,8 @@ def _hazards(ctx, specs) -> None:
     turn(slab, 0, O, UP, ((-5, 3), (-3, 5), (2, 5.2), (5, 2.3)), 6)
     turn(slab, 1, O, UP, ((-2, 5.1), (-1, 5.3)), 6, ROSE)
     ctx.models["jx_movers"].append(slab)
-    m = mesh("FaultWarnings", "Lamp", "Basalt")
     for k, (d, side) in enumerate(specs):
+        m = mesh(f"FaultWarnings{k}", "Lamp", "Basalt")
         c, r, f = frame(ctx.world.main, d)
         keys = []
         for j in range(32):
@@ -170,11 +170,11 @@ def _hazards(ctx, specs) -> None:
                 pool(ctx, post - rr * side * 3 + UP * 5, ROSE)
             turn(m, 1, post, UP, ((-2, 1.9), (5, 1.1)), 5)
             turn(m, 0, post, UP, ((4, 1), (6, 2), (8, .6)), 5, ROSE)
-    ctx.details.append(m)
+        ctx.details.append(m)
 
 
-def _sun(ctx, marks) -> None:
-    """The acropolis hangs on a double row of arched supports beside a giant sundial."""
+def _sun(ctx, marks, ground) -> None:
+    """A marble acropolis and a processional way around a field of waystones."""
     rd = ctx.world.main
     court = mesh("SunCourt", "Marble", "Brass", "Lamp", "Enamel")
     for k, side in ((5, -1), (10, -1), (17, 1), (22, -1), (27, -1)):
@@ -182,8 +182,10 @@ def _sun(ctx, marks) -> None:
         q = c + r * side * 100
         if ctx.world.clearance(q[[0, 2]])[0] < 68:
             continue
-        isle(court, ctx.rng, q, 31, 110, tint=(.88, .85, .79))
-        _watchtower(court, q, r, f, 28 + k * 1.5, GOLD, broken=k % 2 == 0)
+        q[1] = ground.surface(q[[0, 2]])[0]
+        tower = mesh(f"SunLookout{k}", "Marble", "Brass", "Lamp")
+        _watchtower(tower, q, r, f, 28 + k * 1.5, GOLD, broken=k % 2 == 0)
+        ctx.details.append(tower)
     for k, d in enumerate(np.linspace(marks[4] + 30, marks[8], 7)):
         c, r, f = frame(rd, d)
         for side in (-1, 1):
@@ -205,20 +207,18 @@ def _sun(ctx, marks) -> None:
                 turn(court, 0, c + r * x, UP, ((25, 4), (32, .3)), 5)
     ctx.details.append(court)
     arch = mesh("Aqueduct", "Marble", "Brass", "Lamp")
+    # Carry the water channel over the climb. Its pillars leave the road and the dune line clear.
     prev = None
-    for d in np.linspace(marks[12], marks[22], 18):
+    for d in np.linspace(marks[12], marks[22], 21):
         c, r, f = frame(rd, d)
-        for side in (-1, 1):
-            q = c + side * r * 12
-            turn(arch, 0, q, UP, ((-71, 2), (-52, 5), (-9, 3.5), (-2, 6)), 6)
-            if prev:
-                p = prev[0] + side * prev[1] * 12
-                e = q - p
-                e[1] = 0
-                radius = np.linalg.norm(e) / 2
-                arc(arch, 0, (p + q) / 2 - UP * (radius + 7), e / (2 * radius), UP,
-                    radius - 2, 5, 7, 0, pi, 7)
-        prev = c, r
+        q = c + 29 * r
+        q[1] = ground.surface(q[[0, 2]])[0]
+        foot(ctx, q, 3.2, 20)
+        turn(arch, 0, q, UP, ((-6, 4), (1, 4), (3, 3), (21, 3), (23, 4)), 7)
+        if prev is not None:
+            arch.beam(0, prev, q, 8, 21, 4, 8)
+            arch.beam(1, prev, q, 8.5, 24, 1.5, 6)
+        prev = q
     # A giant sundial faces the approach to the ridge.
     c, r, f = frame(rd, marks[20])
     center = c + r * 100 + UP * 42
@@ -241,27 +241,44 @@ def _sun(ctx, marks) -> None:
         turn(ruins, 1, base, UP, ((4, 3.3), (6, 3.2)), 6, VIOLET)
         pool(ctx, base - side * r * 4 + UP * 5, VIOLET)
     ctx.details.append(ruins)
+    _procession(ctx, marks, ground)
 
 
-def _bones(ctx, marks) -> None:
+def _procession(ctx, marks, ground) -> None:
     rd = ctx.world.main
-    m = mesh("FallenSignal", "Basalt", "Brass", "Lamp", "Marble")
-    for i, side in ((4, -1), (11, 1), (25, 1), (28, -1)):
-        c, r, f = frame(rd, marks[i])
-        q = c + r * side * 82
-        if ctx.world.clearance(q[[0, 2]])[0] < 55:
-            continue
-        isle(m, ctx.rng, q - UP, 24, 72)
-        _watchtower(m, q, r, f, 38 + i * 1.6, VIOLET, True)
-        if i in (4, 28):
-            axis = -side * r * cos(.23) - UP * sin(.23)
-            turn(m, 3, q + UP * 45, axis, ((-2, 8), (3, 9), (7, 6), (78, 5), (81, 8), (86, 8)), 8)
-            turn(m, 1, q + UP * 45, axis, ((73, 6), (76, 6)), 8)
-    # Broken stair ends project below the sloping apron rather than through it.
-    for d in np.arange(marks[15] + 81, marks[23] - 81, 8):
+    square = mesh("CompassSquare", "Marble", "Brass", "Lamp")
+    # The paired needles leave an open sandy chord behind them. The dark north faces point to the stair.
+    for i, d in enumerate(np.linspace(marks[30], marks[36], 11)):
         c, r, f = frame(rd, d)
-        m.box(3, c - UP * 6, r * 24, UP * 2.6, f * 5, uv_scale=9)
-    ctx.details.append(m)
+        for side in (-1, 1):
+            q = c + r * side * (28 if i % 2 else 35)
+            q[1] = ground.surface(q[[0, 2]])[0]
+            foot(ctx, q, 4.3, 18)
+            h = 16 + (4 if side > 0 else 8) * (i % 3)
+            turn(square, 0, q, UP, ((-4, 6), (2, 6), (4, 4), (h, 2.8)), 4)
+            turn(square, 1, q, UP, ((h, 3.3), (h + 6, .18)), 4)
+            turn(square, 2, q, UP, ((5, 4.1), (6, 4.1)), 4, GOLD)
+    ctx.details.append(square)
+    pad(ctx, rd, marks[33] + 30, -1, shelf=True)
+    stair = mesh("StairTemple", "Marble", "Lamp", "Brass")
+    for i, d in enumerate(np.linspace(marks[37], marks[42], 13)):
+        c, r, f = frame(rd, d)
+        for side in (-1, 1):
+            q = c + r * side * 26
+            q[1] = ground.surface(q[[0, 2]])[0]
+            foot(ctx, q, 4, 22)
+            turn(stair, 0, q, UP, ((-8, 5), (1, 5), (4, 3), (18, 3), (20, 5)), 6)
+            if i % 3 == 0:
+                turn(stair, 1, q, UP, ((11, 3.3), (13, 3.3)), 6, GOLD)
+        if i % 3 == 0:
+            stair.box(0, c + UP * 21, r * 32, UP * 2.3, f * 5, uv_scale=8)
+            stair.box(2, c + UP * 24, r * 34, UP, f * 6, uv_scale=6)
+            turn(stair, 1, c + UP * 24, f, ((-6, 4), (6, 4)), 8, GOLD)
+            pool(ctx, c + UP * 16, GOLD, 5, 20)
+    ctx.details.append(stair)
+
+
+def _serpent(ctx) -> None:
     ribs = mesh("SkySerpent", "Bone", "Lamp", "Brass")
     route = ctx.world.shortcuts[0]
     prev = None
@@ -333,17 +350,19 @@ def _ring_hall(ctx, marks) -> None:
 def _faults(ctx, marks) -> None:
     """Inclined strata shed from the same shelf, hanging at different depths."""
     rng = ctx.rng
-    for road in ctx.world.roads:
-        beds = mesh(f"Shattered{road.name}", "Basalt")
+    for road in (ctx.world.main, ctx.world.road("Sluice")):
+        beds = None
         for d in np.arange(36, road.spline.length - 32, 54):
-            if road.zone(d).item() in ("sill", "gap", "ramp", "cave", "salt", "crust", "aqueduct"):
+            if road.zone(d).item() not in ("country", "ash", "lift", "hall", "spiral", "sluice", "platform"):
                 continue
+            if beds is None or d - start > 240:
+                start = d
+                beds = mesh(f"Shattered{road.name}{int(d)}", "Basalt")
+                ctx.details.append(beds)
             c, r, f = frame(road, d)
             isle(beds, rng, c - UP * 10, 17 if road.shortcut else 23, rng.uniform(27, 86), sides=6)
-        ctx.details.append(beds)
     for k, ds in enumerate(marks):
-        distant = mesh(f"Outcrops{k}", "Basalt", "Lamp")
-        mist = mesh(f"Mist{k}", "Mist")
+        distant = None
         sites = []
         for i, d in enumerate(np.arange(ds[0] + 142, ds[-1] - 108, 86)):
             c, r, f = frame(ctx.world.main, d)
@@ -354,6 +373,11 @@ def _faults(ctx, marks) -> None:
         for i, (clear, (q, out, radius)) in enumerate(zip(space, sites)):
             if clear < radius * 1.4 + 75:
                 continue
+            if distant is None or i // 4 != group:
+                group = i // 4
+                distant = mesh(f"Outcrops{k}_{group}", "Basalt", "Lamp")
+                mist = mesh(f"Mist{k}_{group}", "Mist")
+                ctx.details.append(distant)
             q[1] += rng.uniform(-.7, .4) * radius
             isle(distant, rng, q, radius, radius * rng.uniform(1.7, 3.2), sides=7)
             # Tilt every group into the same wind. One vein in the cliff face
@@ -368,11 +392,12 @@ def _faults(ctx, marks) -> None:
                 if j == 1 and i % 2:
                     turn(distant, 1, p, axis, ((.57 * h, w * .86), (.59 * h, w * .85)), 5, COLORS[k % 5])
             if i % 3 == 0:
+                if not len(mist):
+                    ctx.details.append(mist)
                 mist.card(0, q - UP * 14, 62, 18, atan2(out[0], out[2]))
-        ctx.details.extend([distant, mist])
 
 
-def _veils(ctx) -> None:
+def _veils(ctx, origins) -> None:
     """Stone in the sightline to the middle of a bypass, clear of both approaches.
 
     The notch between the two spires shows a sliver of amber when seen edge-on.
@@ -385,21 +410,21 @@ def _veils(ctx) -> None:
         ("Eclipse", "Marble", ((212, 48, -958, 8, 26), (226, 48, -959, 6, 16))),
         ("Salt", "Lagoon", ((147, 56, 1011, 7, 22), (118, 56, 1031, 11, 34))),
     ):
-        ridge = mesh("Reliquary" + name, "Basalt", "Lamp")
-        crown = ridge.slot("JX_" + material)
+        ridge = mesh("Reliquary" + name, material, "Lamp")
         for i, (x, y, z, radius, height) in enumerate(blocks):
-            p = np.array([x, y, z], float)
+            dx, dz = origins.get(name, (0, 0))
+            p = np.array([x + dx, y, z + dz], float)
             foot(ctx, p, radius, height * .63)
             turn(ridge, 0, p, UP, ((-52, 1), (-14, radius), (6, radius)), 8)
-            turn(ridge, crown, p, UP, ((5, radius), (.69 * height, radius * .84), (height, radius * .23)), 8)
+            turn(ridge, 0, p, UP, ((5, radius), (.69 * height, radius * .84), (height, radius * .23)), 8)
             if i:
                 turn(ridge, 1, p, UP, ((4, radius + .2), (4.45, radius + .2)), 8, GOLD)
             if name == "Gear":
-                arc(ridge, crown, p + UP * height, X, UP, radius * .61, 2, 4, -.4, pi * 1.36, 11)
+                arc(ridge, 0, p + UP * height, X, UP, radius * .61, 2, 4, -.4, pi * 1.36, 11)
             elif name == "Salt":
                 for tilt in (-.55, .42):
                     axis = UP * cos(tilt) + Z * sin(tilt)
-                    turn(ridge, crown, p + UP * (height * .65), axis, ((0, 4), (height * .6, 1)), 5)
+                    turn(ridge, 0, p + UP * (height * .65), axis, ((0, 4), (height * .6, 1)), 5)
         ctx.details.append(ridge)
 
 
@@ -433,7 +458,7 @@ def _lost_passages(ctx) -> None:
 def _directions(ctx, marks) -> None:
     rd = ctx.world.main
     # Destination seals match the rim of the corresponding live gate.
-    for k, ds in enumerate(marks[0:5]):
+    for k, ds in enumerate(marks[:-1]):
         q, r, f = frame(rd, ds[-1] - 57)
         m = mesh(f"Destination{k}", "Brass", "Lamp")
         for side in (-1, 1):
@@ -441,40 +466,53 @@ def _directions(ctx, marks) -> None:
             turn(m, 0, base, UP, ((-7, 1), (0, 2), (16, 1)), 6)
             turn(m, 1, base, UP, ((5, 1.8), (9, 1.8)), 6, COLORS[k])
         m.box(0, q + UP * 16, r * 20, UP * 4, f * 1, uv_scale=10)
-        _sign(m, q + UP * 16 - f * 1.1, r, f, k + 1, 18, 3.8)
+        _sign(m, q + UP * 16 - f * 1.1, r, f, (1, 6, 2, 6, 3, 6, 4, 5)[k], 18, 3.8)
         ctx.details.append(m)
 
 
-def build(ctx, marks: list, gates: tuple) -> None:
+def build(ctx, marks: list, gates: tuple, sections, links, origins, sun_ground) -> None:
     ctx.models["jx_movers"] = []
     portals(ctx, gates)
     _station(ctx, marks[0])
-    _sun(ctx, marks[1])
-    _bones(ctx, marks[2])
+    _sun(ctx, marks[1], sun_ground)
+    _serpent(ctx)
     _ring_hall(ctx, marks[5])
-    _faults(ctx, marks)
-    _veils(ctx)
+    _faults(ctx, (marks[0], *links, sections[-1]))
+    pad(ctx, ctx.world.main, sections[-1][4], -1)
+    # Stagger the boosts on the level deck, before the crest bends over the void.
+    pad(ctx, ctx.world.main, sections[-1][5], 1)
+    _veils(ctx, origins)
     _lost_passages(ctx)
-    _directions(ctx, marks)
-    _hazards(ctx, [(marks[k][index], side) for k, index, side in
-                   ((0, 11, 1), (2, 5, 1), (2, 28, -1), (5, 6, -1), (5, 15, 1))])
+    _directions(ctx, sections)
+    _hazards(ctx, [(marks[0][11], 1), (marks[5][6], -1), (marks[5][15], 1)])
+    for i, link in enumerate(links):
+        pad(ctx, ctx.world.main, link[5] - 33, -1 if i != 1 else 1)
     for k, index, side in ((0, 2, -1), (0, 20, -1), (1, 5, -1), (1, 16, -1),
                            (1, 22, 1), (1, 28, 1), (2, 17, 1), (2, 24, -1),
                            (3, 5, -1), (3, 14, 1), (4, 4, -1), (4, 13, 1),
-                           (4, 25, 1), (5, 3, 1), (5, 8, -1), (5, 19, 1), (5, 23, -1)):
+                           (1, 38, 1), (1, 42, -1), (2, 32, 1), (2, 40, -1), (3, 35, -1),
+                           (4, 25, 1), (4, 35, -1), (4, 46, 1), (4, 50, -1),
+                           (5, 3, 1), (5, 8, -1), (5, 19, 1), (5, 23, -1)):
         pad(ctx, ctx.world.main, marks[k][index], side)
-    # The wider line buys a burst of speed, but only on the exposed shelf.
-    for k, index, offset, side in ((0, 7, 0, 1), (1, 9, -42, -1), (2, 9, -36, -1),
-                                   (3, 24, 0, -1), (4, 8, 24, -1), (5, 13, 56, 1)):
+    # The level crossings in each world let drivers run wide to reach a pad.
+    for k, index, offset, side in ((0, 7, 0, 1), (2, 9, -36, -1), (3, 28, 0, -1),
+                                   (4, 8, 24, -1), (5, 13, 56, 1)):
         pad(ctx, ctx.world.main, marks[k][index] + offset, side, shelf=True)
     for d, side in ((149, -1), (279, 1)):
         pad(ctx, ctx.world.road("Gear"), d, side)
-    ctx.layout["itemRows"] = [float(marks[k][i]) for k, i in
-                               ((0, 4), (0, 14), (0, 24), (1, 6), (1, 17), (1, 27), (2, 12), (2, 25),
-                                (3, 4), (3, 15), (3, 25), (4, 3), (4, 14), (4, 26), (5, 7), (5, 18))]
+    # Project regularly spaced rows back from driven metres to the full spline, avoiding each gate.
+    spans = [(ds[0], ds[-1]) for ds in sections]
+    spans[-1] = (spans[-1][0], ctx.world.main.spline.length)
+    ends = np.cumsum([b - a for a, b in spans])
+    rows = []
+    for distance in np.arange(310, ends[-1] - 120, 900):
+        i = np.searchsorted(ends, distance)
+        a, b = spans[i]
+        rows.append(float(np.clip(b - (ends[i] - distance), a + 95, b - 105)))
+    ctx.layout["itemRows"] = rows
     ctx.layout["lighting"] = {
         "minimum": .23, "sunShadowStrength": .91, "indirectIntensity": .89,
-        "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|ReefFault*|Scarp*|WorldAxis*|ClockTower*",
+        "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*",
         "emitters": [
             {"label": "Gate corona", "objectPattern": "Astrolabe*", "materialPattern": "JX_Lamp",
              "glowColor": [.65, .49, .96], "glowBake": 2.4, "lights": "None"},

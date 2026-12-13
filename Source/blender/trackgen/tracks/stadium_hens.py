@@ -1,5 +1,5 @@
 # myoo-ignore: comments-in-file-header
-"""MHK 2's driver in the two Stadium kits. The torso and dress carry the solid box together."""
+"""MHK 2's driver in the two Stadium kits. The dressed torso carries the contact trigger."""
 from copy import copy
 from functools import cache
 from math import cos, pi, sin
@@ -57,7 +57,7 @@ def rig() -> tuple[dict[str, MeshData], dict[str, np.ndarray]]:
             mesh.v = np.asarray(mesh.v)
             meshes[label] = mesh
 
-    # Unity centres the wall on the renderer bounds, not on the mover's transform.
+    # Unity centres the trigger on the renderer bounds, not on the mover's transform.
     body = meshes['Red'].v
     centre = (body.min(axis=0) + body.max(axis=0)) / 2
     floor = min(meshes[foot].v[:, 1].min() for foot in ('FootL', 'FootR'))

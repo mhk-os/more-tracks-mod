@@ -4,8 +4,9 @@
 The sea lies to the south. The main loop runs counter-clockwise seen from above. The grid stands on the beach road
 heading east, open to the sand and the shallows on both sides. The road jumps the river's mouth from one pier to the
 next, climbs over the headland under the rock arch and turns inland into the rainforest, where giant trees spread
-their roots across the path. A shelf takes the road behind a waterfall. The treetop walkways overlook the village
-and its campfire. Both lines climb to a hollow log that carries the road downhill across the river. Beyond the lagoon
+their roots across the path. Beyond the waterfall the road curls under a canopy of kapoks. A high timber bridge cuts
+across the bends through the village and its firelit square. Both lines climb to a hollow log over the river.
+The last giants give way to palms on the way down to the lagoon. Beyond the lagoon
 ford and the long way round its shore, beached fishing boats split the sand straight into lanes.
 """
 import numpy as np
@@ -37,10 +38,16 @@ LAYOUT = (
     (330, 210, 24.0, 7.0), (292, 274, 21.0, 6.5), (233, 289, 19.0, 6.5), (156, 268, 20.0, 6.5),
     (88, 280, 22.0, 6.5), (42, 291, 23.0, 6.0), (10, 292, 23.0, 6.0), (-35, 290, 23.0, 6.0),
     (-95, 270, 22.0, 6.5), (-130, 244, 21.0, 6.5),
-    # Back east through the jungle valley over the river.
-    (-180, 226, 20.0, 8.0), (-196, 190, 19.0, 8.5), (-176, 156, 18.0, 8.5), (-130, 136, 17.0, 7.0),
-    (-60, 118, 16.0, 6.5), (10, 130, 15.0, 6.5), (80, 112, 14.0, 6.5), (150, 126, 13.0, 6.5), (220, 108, 12.0, 6.5),
-    (270, 96, 11.5, 7.0),
+    # Climb the west bank and double back through the first houses.
+    (-156, 241, 21.0, 7.0), (-211, 260, 23.0, 7.0), (-287, 286, 25.0, 7.0), (-375, 281, 24.0, 7.0),
+    (-448, 247, 22.0, 7.5), (-488, 202, 20.0, 8.0), (-479, 154, 19.0, 8.0), (-430, 132, 18.0, 7.5),
+    # Below the walkway, take the south loop or cut between the huts. Swing north around the fire.
+    (-394, 121, 18.0, 7.0), (-372, 88, 17.5, 7.0), (-369, 37, 16.0, 7.0), (-348, 3, 15.0, 7.5),
+    (-298, 4, 14.0, 7.5), (-258, 49, 14.5, 7.0), (-227, 117, 16.0, 7.0), (-183, 142, 17.0, 8.0),
+    (-143, 129, 17.0, 7.5), (-100, 72, 16.0, 7.0), (-61, 55, 15.0, 7.0),
+    # Cross the river low and wind round the east bank to the foot of the ridge.
+    (14, 65, 14.0, 7.0), (77, 36, 13.0, 7.5), (125, 43, 12.0, 7.5), (160, 86, 12.0, 7.0),
+    (212, 105, 11.5, 7.0), (270, 96, 11.5, 7.0),
     # Climb the ridge, then drop through a split trunk spanning the river.
     (310, 70, 12.0, 7.0), (318, 30, 14.0, 7.0), (290, -4, 17.0, 7.0), (240, -20, 21.0, 7.0),
     (189, -51, 24.0, 6.5), (148, -66, 23.0, 5.7), (69, -70, 18.0, 5.7), (-6, -60, 12.0, 5.7),
@@ -55,14 +62,15 @@ WIDTHS = tuple(half for *_, half in LAYOUT)
 SHORTCUT = [(-352, 3.8, -160), (-381, 2.7, -173), (-405, 1.3, -196), (-415, 0.2, -222),
             (-418, -0.3, -262), (-428, -0.3, -312), (-424, 0.6, -350),
             (-404, 1.1, -373), (-370, 1.2, -381)]
-# The treetop walkways on stilts above the village, from the bend at the head of the valley to the village's east end.
-# They leave and rejoin the main road level with it, so no step shows where their surface meets its.
-# Split on the exit, not the apex of the hairpin. Both directions approach the dirt ramp almost straight.
-TREETOPS = [(-184, 18.3, 166), (-165, 18.0, 154), (-140, 20.0, 158), (-100, 27.0, 186), (-40, 28.0, 194), (20, 27.0, 184),
-            (80, 25.0, 190), (139, 22.0, 177), (181, 17.0, 146), (220, 12.5, 116), (258, 11.6, 100)]
-VILLAGE = ((-176.0, 156.0), (220.0, 108.0))
-CAMPFIRE = (44.0, 80.0)  # the village's plaza, south of the road
+# Both dirt approaches follow the street before peeling away behind the huts. The timber span clears the river
+# upstream of the village bridge, crossing the valley in one sweep instead of following the meanders below.
+TREETOPS = [(-430, 18, 132), (-394, 18, 125), (-332, 22, 159), (-245, 34, 194), (-173, 38, 202),
+            (-91, 36, 181), (9, 33, 185), (93, 29, 178), (170, 19.5, 182), (213, 14, 170),
+            (236, 11.5, 129), (249, 11.5, 106), (270, 11.5, 96)]
+VILLAGE = ((-488, 202), (270, 96))
+CAMPFIRE = (-181, 104)
 ROAD_SPLINE = Spline(MAIN, True)
+WALK_SPLINE = Spline(TREETOPS, False)
 
 # The river from the pool under the waterfall down through the jungle valley to its mouth in the sea, heights along it.
 RIVER = [(10, 19.0, 268), (12, 18.0, 240), (0, 16.0, 190), (20, 13.0, 128), (0, 10.5, 60), (14, 8.5, -10), (20, 7.0, -46),
@@ -128,7 +136,7 @@ class CoconutCove(Track):
              ("Main", (156, 268), (-95, 270), "ledge"),
              ("Main", (-95, 270), VILLAGE[0], "jungle"),
              ("Main", VILLAGE[0], VILLAGE[1], "village"),
-             ("Main", (310, 70), (189, -51), "jungle"),
+             ("Main", VILLAGE[1], (189, -51), "jungle"),
              ("Main", (189, -51), LOG[0], "grove"),
              ("Main", *LOG, "log"),
              ("Main", LOG[1], (-193, -60), "grove"),
@@ -136,17 +144,21 @@ class CoconutCove(Track):
              ("Main", (-320, -109), (-500, -350), "strand"),
              ("Main", (-500, -350), (-360, -380), "beach"),
              # Earth ramps up to the treetop walkways at both ends, so their decks start level with the ground.
-             ("Treetops", (-184.0, 166.0), (-126.0, 168.0), "treeramp"),
-             ("Treetops", (193.0, 136.0), (258.0, 100.0), "treeramp"))
+             ("Treetops", (-430, 132), (-332, 159), "treeramp"),
+             ("Treetops", (213, 170), (270, 96), "treeramp"),
+             # The plank road starts behind the huts. At each fork the verge continues across its mouth.
+             ("Treetops", (-430, 132), (-362, 140), "verge"),
+             ("Treetops", (234, 133), (270, 96), "verge"))
     covers = (CoverSpec("Main", (272.0, -348.0), (290.0, -348.0), "arch", height=9.5, material="Rock"),)
     jumps = (JumpSpec("Main", (40.0, -376.0), gap=7.0, lip=1.7, ramp=12.0, drop=SEA_LEVEL + 0.2),)
     surfaces = {"country": "Road", "headland": "Road", "beach": "SandTrack", "jungle": "JunglePath", "village": "JunglePath",
                 "treeramp": "JunglePath", "fishery": "SandTrack", "ledge": "Rock", "log": "Heartwood", "grove": "JunglePath",
                 "strand": "SandTrack", "lagoon": "Sand", "treetops": "Planks", "ford": "Ford", "bridge": "Planks", "ramp": "Planks",
-                "bridge_deck": "Planks", "bridge_walk": "Planks"}
+                "bridge_deck": "Planks", "bridge_walk": "Planks", "verge": "Meadow"}
     surface_tiles = {"Planks": 3.0, "Ford": 6.0, "Heartwood": 5.0, "Rock": 8.0}
     surface_across = {"Road": 14.0, "SandTrack": 16.0, "JunglePath": 16.0}
-    surface_physics = {"SandTrack": "Sand", "Sand": "Sand", "JunglePath": "Dirt", "Ford": "Ford", "Heartwood": "Wood"}
+    surface_physics = {"SandTrack": "Sand", "Sand": "Sand", "JunglePath": "Dirt", "Meadow": "Dirt",
+                       "Ford": "Ford", "Heartwood": "Wood"}
     runoff_physics = "Grass"
     dust_colours = {"Dirt": (0.6, 0.34, 0.22, 1.0)}
     fade_surfaces = ("JunglePath", "SandTrack", "Road")
@@ -157,10 +169,11 @@ class CoconutCove(Track):
     runoff_zones = {"bridge": 0.9, "beach": 3.0, "fishery": 3.0, "ford": 1.2, "treetops": 0.7, "treeramp": 1.0,
                     "log": 0.6, "grove": 0.6, "ledge": 1.0}
     # Leave elbow room by the rope posts on both landings and on the turn down from the canopy.
-    line_widths = {"fishery": 6.5, "jungle": 9.0, "treetops": 5.2, "treeramp": 5.2, "bridge": 8.0, "ramp": 8.0}
+    line_widths = {"fishery": 6.5, "jungle": 9.0, "treetops": 5.2, "treeramp": 5.2, "verge": 5.2,
+                   "bridge": 8.0, "ramp": 8.0}
     # The lagoon is one continuous sand flat. The route has no painted edges or rope on the way into the water.
-    open_zones = {"beach": 70.0, "fishery": 70.0, "village": 58.0, "strand": 58.0, "lagoon": 58.0, "ford": 66.0}
-    flush_zones = ("lagoon", "ford")
+    open_zones = {"beach": 70.0, "fishery": 70.0, "village": 45.0, "verge": 16.0, "strand": 58.0, "lagoon": 58.0, "ford": 66.0}
+    flush_zones = ("lagoon", "ford", "verge")
     stilt_zones = ("treetops", "log")
     runoff_surfaces = {"beach": "Sand", "fishery": "Sand", "strand": "Sand", "ledge": "Rock"}
     runoff_zone_physics = {"beach": "DeepSand", "fishery": "DeepSand", "strand": "DeepSand", "ledge": "Road"}
@@ -207,6 +220,12 @@ class CoconutCove(Track):
         valley = smooth((110 - np.abs(z + 55)) / 65) * smooth((210 - np.abs(x)) / 60)
         river_bank = np.exp(-((x - 20) / 60) ** 2)
         h = h * (1 - valley) + (4 + 0.023 * (z + 70) + 4.5 * river_bank + hills * 0.2) * valley
+        # The east bank rises towards the waterfall. Hollow it out under the last descending spans so the
+        # bank never pierces the boards. The dirt ramps themselves are levelled by the road generator.
+        east = (x > 92) & (x < 260) & (z > 106) & (z < 230)
+        along, off = WALK_SPLINE.nearest(xz[east])
+        under = WALK_SPLINE.point(along)[:, 1] - 4.0
+        h[east] -= np.maximum(h[east] - under, 0) * smooth((38 - off) / 22)
         r = rim(xz)
         crags = 5.0 * np.sin(x / 13.0 + z / 11.0) * np.cos(x / 7.0 - z / 9.0)
         h += smooth(r / 110) * (34 + 9 * (np.sin(x / 47.0) + np.cos(z / 39.0)) + crags) + np.maximum(r - 70, 0) * 0.3
@@ -219,7 +238,9 @@ class CoconutCove(Track):
         n = (np.sin(x / 33.0 + 0.7) * np.cos(z / 27.0 - 0.3) + 0.6 * np.sin(x / 13.0 - z / 17.0 + 2.1)
              + 0.35 * np.sin(x / 5.3 + z / 6.1)) / 1.95
         rise = np.clip((heights - 4.0) / 16.0, -1, 1)
-        bright = 0.9 + 0.08 * n
+        # The understorey stays cool even between shafts of sunlight. Let it run out at the lagoon.
+        shade = smooth((z + 96) / 110) * smooth((300 - z) / 95) * smooth((405 - x) / 105)
+        bright = (0.9 + 0.08 * n) * (1 - 0.31 * shade)
         return np.clip(np.stack([bright * (0.98 - 0.08 * rise), bright * (1.0 - 0.03 * rise), bright * (0.92 - 0.04 * rise)],
                                 1), 0, 1)
 

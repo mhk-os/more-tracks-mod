@@ -113,6 +113,8 @@
       "mb_glass",
       "alpha0.35"
     ],
+    "MB_GlassFloor": ["mb_glass", "two alpha0.44 emit0.25"],
+    "MB_IonJet": ["mb_neon", "add tint emit1 noreceive scroll0,2.4"],
     "MB_Space": [
       "mb_space",
       "emit1 nofog noreceive"

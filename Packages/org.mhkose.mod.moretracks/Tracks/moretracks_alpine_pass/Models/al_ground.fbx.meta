@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Crossroad
+    second: {fileID: 2100000, guid: 63d8b8d7b7c7d465db1edd3c554c1740, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_GlacierSnow
     second: {fileID: 2100000, guid: 236f38491f1984a2981520a1ec07fe99, type: 2}
   - first:

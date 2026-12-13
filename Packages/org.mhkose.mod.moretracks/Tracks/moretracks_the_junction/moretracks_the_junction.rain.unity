@@ -220,6 +220,36 @@ MonoBehaviour:
     tint: {r: 1, g: 1, b: 1, a: 1}
     hide: 0
     requiresOption: core.night
+  - material: {fileID: 2100000, guid: b6787da7168f141869c2c59dd78e7f5f, type: 2}
+    texture: {fileID: 2800000, guid: d4e2bb2dd4f054790935dd96dc072690, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.day
+  - material: {fileID: 2100000, guid: b6787da7168f141869c2c59dd78e7f5f, type: 2}
+    texture: {fileID: 2800000, guid: a36814c8271fc405187c181cedb1866b, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.night
+  - material: {fileID: 2100000, guid: f32dc4d35baf242f19101cba90b23c55, type: 2}
+    texture: {fileID: 2800000, guid: 0b67793b74de542fdbb75f2ee81e0129, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.day
+  - material: {fileID: 2100000, guid: f32dc4d35baf242f19101cba90b23c55, type: 2}
+    texture: {fileID: 2800000, guid: 924193b01f0aa440a8defc760ce74368, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.night
+  - material: {fileID: 2100000, guid: 226650774a5504ad793911f135aa3d81, type: 2}
+    texture: {fileID: 2800000, guid: 2177bc99c1fe24839b2b345ab2d8e401, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.day
+  - material: {fileID: 2100000, guid: 226650774a5504ad793911f135aa3d81, type: 2}
+    texture: {fileID: 2800000, guid: 7dfbe593277ab430cb9eb29550a43b53, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    hide: 0
+    requiresOption: core.night
   flipTextures: []
   cover: {fileID: 11400000, guid: b47881acc4cf14fcba90741811928cff, type: 2}
 --- !u!4 &570245651

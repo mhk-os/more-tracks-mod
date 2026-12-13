@@ -19,6 +19,17 @@ CURB_CURVATURE = 1 / 55
 # line than this share of the bend's radius, so in a hairpin they do not fold back over themselves.
 INNER_REACH = 0.9
 POST_SPACING = 3.0
+WALL_STYLES = {
+    "hedge": ("Hedge", .8, 0, 1.05, 1.5),
+    "wall": ("Wall", .45, -.1, 1, 2),
+    "rockwall": ("RockWall", .9, -.2, .8, 2.5),
+}
+RAIL_STYLES = {
+    "rail": ("Rail", "Rail", (.55,), .32, .12),
+    "rope": ("Wood", "Rope", (.7,), .06, .14),
+    "woodrail": ("Wood", "WoodRail", (.62,), .22, .2),
+    "fence": ("Wood", "WoodRail", (.45, .92), .16, .16),
+}
 WALL_BOTTOM, WALL_TOP = -1.2, 2.4
 DECK = 0.9
 DECAL_LIFT = 0.012
@@ -410,9 +421,10 @@ class Roads:
         zones = [self.segment_zone(road, a, b) for a, b in segs]
         surfaces = [self.surface_of(road, z) for z in zones]
         order = self.track.fade_surfaces
-        for k in range(1, len(surfaces)):
+        joins = [0, *(k for k in range(1, len(surfaces)) if surfaces[k] != surfaces[k - 1]), len(surfaces)]
+        for left, k, right in zip(joins, joins[1:], joins[2:]):
             before, after = surfaces[k - 1], surfaces[k]
-            if before == after or "gap" in (zones[k - 1], zones[k]):
+            if "gap" in (zones[k - 1], zones[k]):
                 continue
             if zones[k - 1] in self.decks or zones[k] in self.decks:
                 continue
@@ -422,7 +434,9 @@ class Roads:
             decal = min(fading, key=order.index)
             into_new = decal == before
             sign = 1.0 if into_new else -1.0
-            ds = np.clip(rings[k].d + sign * np.linspace(0.0, FADE_LENGTH * self.g, 8), 0.0, road.spline.length)
+            # At short crossings two opposing decals would otherwise cover the same triangles.
+            reach = abs(rings[right if into_new else left].d - rings[k].d) / 2
+            ds = rings[k].d + sign * np.linspace(0.0, min(reach, FADE_LENGTH * self.g), 8)
             strip = [self._ring(road, float(d)) for d in ds]
             fade = np.linspace(1.0, 0.5, len(strip))
             self._decal_strip(decal, strip if into_new else strip[::-1], fade if into_new else fade[::-1])
@@ -454,7 +468,7 @@ class Roads:
                 for r in (a, b):
                     row = []
                     for lat, y, alpha in ((r.half - EDGE_IN * g, 0.0, 1.0), (r.half, 0.0, 0.88), (r.half + EDGE_OUT * g, -RUNOFF_DROP * g, 0.5)):
-                        q = r.at(side * lat, y + DECAL_LIFT * g)
+                        q = r.at(side * lat, y + 0.5 * DECAL_LIFT * g)
                         row.append(self.decals.vertex(q, r.n, uv(r, side * lat, q), (0, 0), (1, 1, 1, alpha)))
                     cols.append(row)
                 for k in range(2):
@@ -488,7 +502,7 @@ class Roads:
                     lat = k * r.half
                     q = r.c + r.r * lat
                     dq, _ = main.spline.nearest(q[[0, 2]])
-                    q[1] = main.spline.point(dq[0])[1] + DECAL_LIFT * self.g
+                    q[1] = main.spline.point(dq[0])[1] + 1.5 * DECAL_LIFT * self.g
                     row.append(self.decals.vertex(q, (0, 1, 0), uv(r, lat, q), (0, 0), colour(r, lat, q)))
                 cols.append(row)
             for k in range(len(LANES) - 1):
@@ -562,7 +576,9 @@ class Roads:
         styles = self.track.barrier_styles
         bounds = self.col_named("Bounds")
         rail = self.world.rail
-        for (a, za), (b, zb) in zip(run[:-1], run[1:]):
+        spans = []
+        current = None
+        for (a, za), (b, zb) in zip(run, run[1:]):
             if np.linalg.norm(b - a) < 0.05:
                 continue
             zone = za
@@ -575,34 +591,29 @@ class Roads:
             bounds.flat_quad(0, (a + hi, a + top, b + top, b + hi), ((0, 0),) * 4)
             bounds.flat_quad(0, (b + hi, b + top, a + top, a + hi), ((0, 0),) * 4)
             if rail is not None and rail.nearest(np.array([a[[0, 2]], b[[0, 2]]]))[1].min() < RAIL_OPENING * g:
-                continue
-            style = styles.get(zone) or (styles.get("bridge") if zone == "ramp" else None) or styles["country"]
-            self._style(style, a, b, side)
+                style = "none"
+            else:
+                style = styles.get(zone) or (styles.get("bridge") if zone == "ramp" else None) or styles["country"]
+            if style != current:
+                if spans:
+                    self._style(current, spans, side)
+                spans = [a]
+                current = style
+            spans.append(b)
+        if spans:
+            self._style(current, spans, side)
 
-    def _style(self, style: str, a, b, side: float) -> None:
+    def _style(self, style: str, points, side: float) -> None:
         m, mesh, g = self.track.mat, self.barriers, self.g
-        match style:
-            case "none":
-                pass
-            case "hedge":
-                mesh.beam(mesh.slot(m("Hedge")), a, b, 0.8 * g, 0.0, 1.05 * g, 1.5 * g, ends=False)
-            case "wall":
-                mesh.beam(mesh.slot(m("Wall")), a, b, 0.45 * g, -0.1 * g, 1.0 * g, 2.0 * g, ends=False)
-            case "rockwall":
-                mesh.beam(mesh.slot(m("RockWall")), a, b, 0.9 * g, -0.2 * g, 0.8 * g, 2.5 * g, ends=False)
-            case "snowbank":
-                # A steep face on the barrier's line, where the karts meet its wall, rounding over to a gentle back.
-                d = b - a
-                out = np.array([d[2], 0.0, -d[0]]) * side / max(np.hypot(d[0], d[2]), 1e-6)
-                mesh.bank(mesh.slot(m("Snow")), a, b, out, np.asarray(SNOWBANK) * g, 3.0 * g)
-            case "rail":
-                self._posts_and_rails(a, b, "Rail", "Rail", (0.55,), 0.32, 0.12)
-            case "rope":
-                self._posts_and_rails(a, b, "Wood", "Rope", (0.7,), 0.06, 0.14)
-            case "woodrail":
-                self._posts_and_rails(a, b, "Wood", "WoodRail", (0.62,), 0.22, 0.2)
-            case _:
-                self._posts_and_rails(a, b, "Wood", "WoodRail", (0.45, 0.92), 0.16, 0.16)
+        if style in WALL_STYLES:
+            material, width, base, height, tile = WALL_STYLES[style]
+            mesh.wall_run(mesh.slot(m(material)), points, width * g, base * g, height * g, tile * g)
+        elif style == "snowbank":
+            mesh.bank(mesh.slot(m("Snow")), points, side, np.asarray(SNOWBANK) * g, 3.0 * g)
+        elif style != "none":
+            parts = RAIL_STYLES.get(style, RAIL_STYLES["fence"])
+            for a, b in zip(points, points[1:]):
+                self._posts_and_rails(a, b, *parts)
 
     def _posts_and_rails(self, a, b, post: str, rail: str, heights: tuple, rail_h: float, post_w: float) -> None:
         """A post at a and rails to b, with the heights and widths times Track.size."""
@@ -636,9 +647,10 @@ class Roads:
                     self.barriers.flat_quad(deck, (pa + down, pa + top, pb + top, pb + down), uvs)
                 else:
                     self.barriers.flat_quad(deck, (pb + down, pb + top, pa + top, pa + down), uvs)
-            la, ra = a.c - a.r * wa + down, a.c + a.r * wa + down
-            lb, rb = b.c - b.r * wb + down, b.c + b.r * wb + down
-            self.barriers.flat_quad(deck, (la, ra, rb, lb), ((0, 0), (2, 0), (2, 1), (0, 1)))
+            if zone not in self.track.open_deck_zones:
+                la, ra = a.c - a.r * wa + down, a.c + a.r * wa + down
+                lb, rb = b.c - b.r * wb + down, b.c + b.r * wb + down
+                self.barriers.flat_quad(deck, (la, ra, rb, lb), ((0, 0), (2, 0), (2, 1), (0, 1)))
         for jump in self.world.jumps:
             if jump.road is not road:
                 continue

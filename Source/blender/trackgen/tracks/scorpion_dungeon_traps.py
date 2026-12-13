@@ -10,6 +10,10 @@ from ..meshdata import MeshData
 from .scorpion_dungeon_carving import X, Y, Z, block, frame, panel, part, pool, sun, taper
 
 
+_ARM = 15.8
+_AXLE = 20.48
+
+
 def _rot(yaw: float, swing: float = 0) -> tuple:
     a, b = yaw / 2, swing / 2
     return sin(a) * sin(b), sin(a) * cos(b), cos(a) * sin(b), cos(a) * cos(b)
@@ -30,12 +34,15 @@ def _castings(ctx) -> None:
     taper(piston, 'Floor', Y * 8, Y * 22, 1.75, 1.75)
     for i in range(5):
         taper(piston, 'Gold', Y * (10 + 2.4 * i), Y * (10.7 + 2.4 * i), 1.9, 1.9)
-    taper(disk, 'Relief', -Z * 1.41, Z * 1.41, 3.64, 3.64, 14)
-    sun(disk, np.zeros(3), X, Y, 3.43)
+    taper(disk, 'Relief', -Z * 1.41, Z * 1.41, 3.36, 3.36, 14)
+    sun(disk, -Z * 1.27, X, Y, 3.1)
     for sign in (-1, 1):
         taper(disk, 'AmberLamp', Z * sign * 1.4, Z * sign * 1.53, 2.86, 2.86, 12)
         panel(disk, 'Stela', Z * sign * 1.56, X * 2.1, Y * 2.28)
-    taper(arm, 'Bronze', Y * 2.9, Y * 16, 0.75, 0.75, 6)
+    taper(arm, 'Bronze', Y * 2.9, Y * _ARM, 0.75, 0.75, 6)
+    # The bearing travels in the overhead rail. Both caps turn with the hanger.
+    for sign in (-1, 1):
+        taper(arm, 'Gold', Y * _ARM + Z * sign * 3, Y * _ARM + Z * sign * 4, 2.75, 2.4)
     for i in range(5):
         h = 5.7 + i * 2.25
         taper(arm, 'Gold', Y * h, Y * (h + 1.4), 1.18, 1.18, 6)
@@ -56,7 +63,7 @@ def _work_lamp(ctx, m, anchor, f) -> None:
     block(m, 'Bronze', anchor - f * 4, np.cross(Y, f) * 0.65, Y * 0.65, f * 4)
     taper(m, 'Gold', hood - Y, hood + Y, 2.5, 0.78)
     taper(m, 'AmberLamp', hood - Y * 2.8, hood - Y, 1.2, 1.95)
-    pool(ctx, hood - Y * 3.3, intensity=10, reach=17)
+    pool(ctx, hood - Y * 3.3, intensity=26, reach=16)
 
 
 def _press(ctx, m, d: float, side: int, index: int) -> None:
@@ -83,26 +90,30 @@ def _press(ctx, m, d: float, side: int, index: int) -> None:
 def _pendulum(ctx, m, road, d: float, index: int) -> None:
     c, r, f = frame(road, d)
     yaw = atan2(f[0], f[2])
-    # Alternate the mounts. Even at full deflection a kart can pass on the other side.
-    offset = (1 if index % 2 else -1) * (8.7 if road.spec.route else 10.7)
-    swing = 0.11 if road.spec.route else 0.19
-    pivot = c + Y * 20.48 + r * offset
-    w = max(17, road.barrier_at(d) + 5)
+    # A fixed pivot would lift the sun over the outside lanes. Slide the axle across the
+    # beam as the arm swings, keeping the teeth just above the paving throughout the stroke.
+    edge = float(road.barrier_at(d))
+    # Leave a kart-width opening in the middle even on the narrow sluice.
+    stroke = max(edge - 3.5, 7.4)
+    rail = c + Y * _AXLE
+    w = max(17, edge + 5)
     for side in (-1, 1):
         p = c + r * w * side
         block(m, 'Relief', p + Y * 4.2, r * 2.4, Y * 17, f * 3.8)
         block(m, 'Gold', p + Y * 18, r * 3.1, Y * 1, f * 4.1)
-        taper(m, 'Gold', pivot + f * 3 * side, pivot + f * 4 * side, 2.75, 2.4)
-    block(m, 'Red', c + Y * 20.48, r * (w + 3), Y * 2, f * 3.2)
-    _work_lamp(ctx, m, pivot, f)
+    block(m, 'Red', rail, r * (w + 3), Y * 2, f * 3.2)
+    _work_lamp(ctx, m, rail, f)
     keys = []
+    # Hang at each wall so a driver can cross behind the blade before its return.
+    period = 4.0
     for i in range(64):
-        angle = (1 if index % 2 else -1) * swing * cos(tau * i / 64)
-        centre = pivot + (r * sin(angle) - Y * cos(angle)) * 15.8
-        keys.append([4.4 * i / 64, *centre, *_rot(yaw, angle)])
-    _motion(ctx, index, ('Sunstone', 'Necklace'), 4.4, keys, 'Touch', [7.6, 8.5, 3.2], 'swing')
-    _paint(m, road, d, offset * 0.8, 'Target', 4.85, 3.5)
-
+        phase = (1 if index % 2 else -1) * cos(tau * i / 64)
+        phase *= 1.45 - 0.45 * phase ** 2
+        angle = 0.13 * phase
+        centre = rail + r * (stroke * phase) - Y * (_ARM * cos(angle))
+        keys.append([period * i / 64, *centre, *_rot(yaw, angle)])
+    _motion(ctx, index, ('Sunstone', 'Necklace'), period, keys, 'Touch', [7.6, 8.5, 3.4], 'swing')
+    _paint(m, road, d, 0, 'Target', edge - 0.5, 3.5)
 
 
 def _paint(m, road, d: float, x: float, mat: str, half: float, length: float) -> None:

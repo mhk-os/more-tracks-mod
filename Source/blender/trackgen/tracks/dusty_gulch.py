@@ -38,7 +38,7 @@ LAYOUT = (
     # Across the mesa, the crack jump on the way.
     (-232, 108, PLATEAU, 6.8), (-176, 118, PLATEAU, 7.0), (-116, 126, PLATEAU, 7.0), (-64, 140, PLATEAU, 6.8),
     # Down onto the ledge and the railroad.
-    (-26, 170, 19.0, 6.6), (6, 210, 14.5, 7.0), (50, 246, 10.5, 6.0),
+    (-26, 170, 19.0, 6.6), (6, 210, 13.2, 7.0), (50, 246, LEDGE, 6.0),
     # On the railroad along the ledge, round the corner and down the east side of the valley.
     (110, 266, LEDGE, TRACK_HALF), (180, 274, LEDGE, TRACK_HALF), (250, 274, LEDGE, TRACK_HALF),
     (320, 268, LEDGE, TRACK_HALF), (390, 262, LEDGE - 0.2, TRACK_HALF), (452, 246, 7.5, TRACK_HALF),
@@ -53,7 +53,7 @@ LAYOUT = (
     # On the railroad again west over the dunes, and round the corner into town.
     (380, -436, 1.2, TRACK_HALF), (300, -426, 1.0, TRACK_HALF), (220, -442, 1.0, TRACK_HALF), (140, -428, 1.0, TRACK_HALF),
     (60, -446, 1.0, TRACK_HALF), (-20, -432, 1.0, TRACK_HALF), (-100, -448, 1.0, TRACK_HALF), (-180, -434, 1.0, TRACK_HALF),
-    (-260, -452, 1.0, TRACK_HALF), (-320, -470, 1.0, 6.5), (-362, -478, 1.0, 7.5),
+    (-260, -452, 1.0, TRACK_HALF), (-310, -472, 1.0, 6.5), (-354, -477, 1.0, 7.5),
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
@@ -180,7 +180,8 @@ class DustyGulch(Track):
     finish_at = (-380.0, -410.0)
     zones = (("Main", (-380.0, -452.0), (-372.0, -300.0), "town"),
              ("Main", (-352.0, -262.0), (-306.0, -46.0), "slot"),
-             # Keep the inside shoulder through the fork until the oncoming train clears the ranch road.
+             # Widen the shoulders before the racing line opens up and keep them until the train clears the fork.
+             ("Main", (72, 255), (110, 266), "siding"),
              ("Main", (494, -48), (462, -92), "siding"),
              ("Main", (389, -111), (193, -102), "ranch"),
              ("Main", (264, -214), (276, -214), "crossing"),

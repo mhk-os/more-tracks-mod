@@ -9,7 +9,6 @@ from . import stadium_hens
 from . import stadium_plan as sd
 
 SCALES = {"Match": 1.84, "Drill": 3.2, "Practice": 2.88}
-PLAYER_COLLIDER = [1.4, 3.5, 1.4]
 RUN = 7.0          # running speed of the players
 TURN = 0.4         # time a player takes to turn at a corner of its loop
 BALL_RADIUS = 3.2
@@ -74,13 +73,17 @@ def build(ctx) -> None:
 
 def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keeper: bool = False,
         strike: float | None = None) -> None:
-    """Bake all joints on the same clock as the dress. Only the dressed torso carries a wall."""
+    """Bake all joints on the same clock as the dress. One moving trigger covers the whole pose."""
     meshes, pivots = stadium_hens.rig()
     scale = SCALES[size]
     movers = ctx.layout["movers"]
     dress = {"name": name, "model": "sd_movers", "object": size + kit, "period": period, "keys": [], "hazard": None}
     if size != "Practice":
-        dress.update(hazard="Solid", aiAvoids=size == "Drill", collider=[3.4, 5.7, 2.0] if size == "Drill" else PLAYER_COLLIDER)
+        # Rig-space extents about the dress centre (y=0.925), including the head and the
+        # widest save or kick. The fenced practice fields stay entirely cosmetic.
+        width = 1.52 if keeper else 1.38
+        depth = 1.3 if keeper else 1.8 if strike is not None else 1.54
+        dress.update(hazard="Touch", aiAvoids=True, collider=[width * scale, 2.48 * scale, depth * scale])
     movers.append(dress)
     parts = {label: [] for label in pivots}
     for label in parts:

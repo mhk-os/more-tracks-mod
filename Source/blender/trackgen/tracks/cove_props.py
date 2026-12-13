@@ -22,12 +22,10 @@ def place_all(ctx, lighthouse: tuple, falls: tuple, campfire: tuple) -> None:
     _fallen_log(ctx)
     waterfall(ctx, falls)
     _fishing_lamps(ctx)
-    giant_trees(ctx)
-    treehouses(ctx)
-    # A canopy at eye level hides the planks from the hairpin and the reverse climb.
-    for x, z in ((-154, 177), (-145, 186), (220, 135), (229, 130)):
-        p.place("cc_palm", "Canopy Ramp", x, z, p.face_road(x, z), 0.95)
-        p.place("bush", "Canopy Ramp", x + 5, z + 4, 60, 1.25)
+    # The huts hide the timber from the approach but leave the grassy turn-in clear.
+    for x, z in ((-407, 158), (-385, 152), (-399, 179), (256, 131), (269, 125), (268, 62), (285, 56)):
+        p.place("cc_hut", "Canopy Ramp", x, z, p.face_road(x, z), 1.26)
+    _rainforest(ctx, campfire)
     village(ctx, campfire)
     beach_buildings(ctx)
     beach_life(ctx)
@@ -126,6 +124,26 @@ def _fishing_lamps(ctx) -> None:
         lamp(s.point(d) + north * 5 + up * 8.6, True, 6)
     for z in (-250, -302):
         lamp(np.array([-446, 9.4, z + 5.5]), False, 0)
+    # Warm lamps at the village doors, blue glass on the bridge. Leave both forks unmarked.
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "village")
+    walk = ctx.world.road("Treetops")
+    for route, distances in ((road, np.arange(a + 166, b - 80, 46)), (walk, np.arange(157, walk.spline.length - 120, 55))):
+        for i, d in enumerate(distances):
+            if route.zone(d).item() == "bridge":
+                continue
+            outward = route.spline.right(d) * (-1 if i % 2 else 1)
+            elevated = route is walk
+            q = route.spline.point(d) + outward * (route.barrier_at(d) + (0.53 if elevated else 2.5))
+            x, z = q[[0, 2]]
+            if not elevated:
+                if ctx.world.clearance(q[[0, 2]])[0] < 1 or not ctx.props.free(x, z, 1):
+                    continue
+                q[1] = ctx.terrain.surface(q[[0, 2]][None])[0]
+                ctx.props.occupied.append((x, z, 1))
+            top = q + up * 8.5
+            mesh.box(0, q + up * 3.9, east * 0.29, up * 4.55, north * 0.29, uv_scale=3)
+            mesh.beam(0, top + outward * 0.5, top - outward * 3.5, 0.52, -0.3, 0.6, 2)
+            lamp(top - outward * 2.7 - up * 2.2, elevated, 2.2)
     ctx.details.append(mesh)
     ctx.layout["lighting"] = {
         "minimum": 0.12, "sunShadowStrength": 0.78, "indirectIntensity": 0.9,
@@ -321,7 +339,8 @@ def _ground(ctx, xz: np.ndarray) -> np.ndarray:
     return out
 
 
-def _root(ctx, mesh: MeshData, wall: MeshData, base: np.ndarray, direction: np.ndarray, length: float, radius: float) -> None:
+def _root(ctx, mesh: MeshData, wall: MeshData, bumps: MeshData, base: np.ndarray, direction: np.ndarray,
+          length: float, radius: float) -> None:
     """A buttress root from base along direction, a tapering tube lying half sunk in the ground, winding a little and
     arching over it near the trunk. Across the path it flattens to a low hump the karts drive over, and only beside the
     path it has a low wall of collision."""
@@ -355,6 +374,21 @@ def _root(ctx, mesh: MeshData, wall: MeshData, base: np.ndarray, direction: np.n
             shade = 0.85 + 0.15 * np.sin(angles[j])
             mesh.flat_quad(0, quad, ((j / 2, u[0]), ((j + 1) / 2, u[0]), ((j + 1) / 2, u[1]), (j / 2, u[1])),
                            (shade, 0.92 * shade, 0.85 * shade))
+    # Fit a rounded contact strip to the dirt, not to the steep sides of the visible bark.
+    # Sink both edges and the two ends so there is no lip when crossing at an angle.
+    if on_path.any():
+        offsets = np.linspace(-1, 1, 7)
+        strip = xz[:, None, :] + side[[0, 2]] * (offsets * 1.25 * g)[:, None]
+        height = _ground(ctx, strip.reshape(-1, 2)).reshape(rings, -1)
+        profile = (1 - offsets ** 2) ** 2
+        for i, row in enumerate(strip):
+            rise = .13 * g if on_path[i] and 0 < i < rings - 1 else 0
+            ids = [bumps.vertex((x, h + rise * weight - .02 * g, z))
+                   for (x, z), h, weight in zip(row, height[i], profile)]
+            if i and (on_path[i - 1] or on_path[i]):
+                for j in range(len(ids) - 1):
+                    bumps.quad(0, previous[j], ids[j], ids[j + 1], previous[j + 1])
+            previous = ids
     for k in range(rings - 1):
         if on_path[k] or on_path[k + 1]:
             continue
@@ -365,7 +399,105 @@ def _root(ctx, mesh: MeshData, wall: MeshData, base: np.ndarray, direction: np.n
         wall.flat_quad(0, (lo_b, hi_b, hi_a, lo_a), ((0, 0),) * 4)
 
 
-def giant_trees(ctx) -> int:
+def _crown(mesh: MeshData, centre: np.ndarray, radius: float, phase: float, tint: np.ndarray) -> None:
+    """A low, scalloped crown. The shaded underside is the part seen from the road."""
+    up = np.array([0., 1., 0.])
+    angles = np.arange(9) * (2 * np.pi / 9) + phase
+    dirs = np.stack((np.sin(angles), np.zeros_like(angles), np.cos(angles)), axis=1)
+    rim = dirs * (radius * (1 + 0.14 * np.sin(angles * 4 + phase)))[:, None]
+
+    def leaf(q, normal, light):
+        return mesh.vertex(q, normal, (q[0] / 15, q[2] / 15), col=tint * light)
+
+    bottom = leaf(centre - up * (0.36 * radius), -up, 0.53)
+    top = leaf(centre + up * (0.55 * radius), up, 1.15)
+    low, high = [], []
+    for i, (direction, extent) in enumerate(zip(dirs, rim)):
+        ripple = np.sin(i * 2.3 + phase) * radius * 0.08
+        low.append(leaf(centre + extent + up * ripple, direction * 0.8 - up * 0.6, 0.72))
+        high.append(leaf(centre + extent * 0.73 + up * (radius * 0.35 + ripple), direction * 0.6 + up * 0.8, 1))
+    for k in range(len(rim)):
+        mesh.tri(1, bottom, low[k], low[k - 1])
+        mesh.quad(1, low[k - 1], low[k], high[k], high[k - 1])
+        mesh.tri(1, top, high[k - 1], high[k])
+
+
+def _kapok(ctx, tree: MeshData, walls: MeshData, pos: np.ndarray, height: float, radius: float) -> None:
+    """Fluted bole and wide, tiered crowns. Above the forks all limbs clear even the higher of the two roads."""
+    x, z = pos
+    base = np.array([x, ctx.terrain.surface(pos[None])[0], z])
+    up = np.array([0., 1., 0.])
+    phase = ctx.rng.uniform(0, 2 * np.pi)
+    angles = np.arange(10) * (np.pi / 5) + phase
+    dirs = np.stack((np.sin(angles), np.zeros_like(angles), np.cos(angles)), axis=1)
+    # A low fork beside the trunk exit is still well above the chase camera. High forks along
+    # the walkway clear the treehouse roofs too, including where a tree grows from the valley floor.
+    clearance = 54 if z > 100 else 20 if x < -140 and z < -12 else 39
+    fork = max(0.52 * height, clearance - base[1])
+    top = max(height, fork + 0.32 * height)
+    previous = []
+    for y, size, flare in ((-3, 1.15, 0.45), (radius * 1.4, 1, 0.1), (fork, 0.76, 0), (top * 0.9, 0.44, 0)):
+        ring = []
+        for i in range(11):
+            n = dirs[i % 10]
+            q = base + up * y + n * (radius * (size + flare * (i % 2)))
+            ring.append(tree.vertex(q, n, (i * 0.4, y / 12), col=(0.89, 0.83, 0.75)))
+            if i and previous:
+                tree.quad(0, previous[i - 1], previous[i], ring[i], ring[i - 1])
+        previous = ring
+    if ctx.world.bound_clearance(pos)[0] < 1.6 * radius:
+        ring = base + dirs * (1.15 * radius)
+        for i, q in enumerate(ring):
+            a, b = q - up * 3, ring[i - 1] - up * 3
+            walls.flat_quad(0, (a, a + up * 14, b + up * 14, b), ((0, 0),) * 4)
+    ctx.props.occupied.append((x, z, radius * 1.6))
+    # Three broad limbs carry staggered fans of foliage below the high central crown.
+    spread = 0.26 * height
+    for i, n in enumerate(dirs[1::3]):
+        start = base + up * (fork + i * height * 0.035)
+        end = start + n * spread + up * (height * 0.14)
+        axis = (end - start) / 2
+        across = np.cross(n, up)
+        width = 0.27 * radius
+        tree.box(0, start + axis, axis, across * width, np.cross(axis, across) * (width / np.linalg.norm(axis)), uv_scale=7)
+        _crown(tree, end, spread * 0.83, phase + i, np.array([0.38, 0.68 + 0.09 * i, 0.57]))
+    _crown(tree, base + up * (top * 0.87), spread * 1.37, phase, np.array([0.81, 1, 0.65]))
+
+
+def _rainforest(ctx, campfire: tuple) -> None:
+    """Close the sky over the village and the ridge. Step down through smaller trees past the log."""
+    world, p = ctx.world, ctx.props
+    main = world.main
+    s = main.spline
+    trees = MeshData("Kapoks", ["CC_Bark", "CC_KapokLeaves"])
+    walls = MeshData("COL_Kapoks", ["COL"])
+    p.occupied.append((*campfire, 24))
+    treehouses(ctx, trees, walls)
+    giant_trees(ctx, trees, walls)
+    _, end, _ = next(zone for zone in main.zones if zone[2] == "log")
+    edge = s.nearest(np.array([-310, -90]))[0][0]
+    a, _, _ = next(zone for zone in main.zones if zone[2] == "village")
+    for road, distances in ((main, np.arange(a - 95, edge, 23)), (world.road("Treetops"), np.arange(90, 660, 28))):
+        for side in (-1, 1):
+            for d in distances:
+                along = d + p.r(-7, 7)
+                height = p.r(72, 101)
+                if road is main and along > end:
+                    height = 68 - 51 * (along - end) / (edge - end)
+                radius = p.r(0.049, 0.093) * height
+                reach = 1.6 * radius
+                pos = np.array(beside(road, along, side, reach + p.r(2, 10)))
+                if not p.free(*pos, reach) or world.clearance(pos)[0] < reach + 1 or world.water_distance(pos)[0] < reach:
+                    continue
+                # Keep the south side of the west loop open to the smaller trees on the return to the lagoon.
+                if road is main and along < end and pos[0] < -170 and pos[1] < -12:
+                    continue
+                _kapok(ctx, trees, walls, pos, height, radius)
+    ctx.details.append(trees)
+    ctx.walls.append(walls)
+
+
+def giant_trees(ctx, trees: MeshData, walls: MeshData) -> int:
     """Giant trees standing at the edge of the jungle path, every so often on alternate sides, whose buttress roots
     spread out round the trunk and reach across part of the path as low humps."""
     p, world, rng = ctx.props, ctx.world, ctx.rng
@@ -374,6 +506,7 @@ def giant_trees(ctx) -> int:
     s = road.spline
     mesh = MeshData("GiantTreeRoots", [world.track.mat("Bark")])
     wall = MeshData("COL_RootWalls", ["COL"])
+    bumps = ctx.collision.setdefault("Dirt", MeshData("RootBumps", ["COL"]))
     placed = 0
     for a, b, zone in road.zones:
         if zone != "jungle":
@@ -386,10 +519,11 @@ def giant_trees(ctx) -> int:
                 continue
             side = -side
             half = float(road.half_at(d))
-            trunk = s.point(d) + s.right(d) * side * (half + 1.6 * g)
-            scale = p.r(1.9, 2.5)
-            if not p.place("tree_round", "Giant Trees", trunk[0], trunk[2], p.r(0, 360), scale, 0.0, force=True):
+            trunk = s.point(d) + s.right(d) * side * (road.barrier_at(d) + 5.5)
+            pos = trunk[[0, 2]]
+            if not p.free(*pos, 5) or world.clearance(pos)[0] < 5 or world.water_distance(pos)[0] < 5:
                 continue
+            _kapok(ctx, trees, walls, pos, p.r(51, 72), 3)
             toward = -s.right(d) * side
             # 2 or 3 long roots fanning out across the path, and shorter ones round the rest of the trunk.
             spread = [rng.uniform(-0.55, -0.2), rng.uniform(-0.15, 0.15), rng.uniform(0.2, 0.55)][:int(rng.integers(2, 4))]
@@ -398,52 +532,46 @@ def giant_trees(ctx) -> int:
                 direction = toward * np.cos(turn) + s.tangent(d) * np.sin(turn)
                 direction /= np.linalg.norm(direction)
                 if across:
-                    length = (1.6 * g + 2 * half * rng.uniform(0.35, 0.7)) / max(np.cos(turn), 0.5)
+                    length = (road.runoff_at(d) + 5.5 + 2 * half * rng.uniform(0.35, 0.7)) / max(np.cos(turn), 0.5)
                 else:
                     length = rng.uniform(3.0, 5.0) * g
-                _root(ctx, mesh, wall, trunk + direction * 0.6 * g, direction, length, rng.uniform(0.95, 1.25) * g)
+                _root(ctx, mesh, wall, bumps, trunk + direction * 0.6 * g, direction, length, rng.uniform(0.95, 1.25) * g)
             placed += 1
     ctx.details.append(mesh)
     ctx.walls.append(wall)
     return placed
 
 
-def treehouses(ctx) -> int:
-    """Big trees beside the treetop walkways, each with a plank platform round its trunk at the walkway's height and a
-    hut on it, and posts from the platform down to the ground."""
-    p, world, rng = ctx.props, ctx.world, ctx.rng
-    g = world.track.size
+def treehouses(ctx, trees: MeshData, walls: MeshData) -> None:
+    """Planked balconies around living trunks, with the hut between the trunk and the rope rail."""
+    p, world = ctx.props, ctx.world
     road = world.road("Treetops")
     s = road.spline
-    mesh = MeshData("Treehouses", [world.track.mat("Planks"), world.track.mat("Wood")])
-    up = np.array([0.0, 1.0, 0.0])
-    side = 1.0
-    built = 0
-    for d in np.arange(40.0 * g, s.length - 30.0 * g, 30.0 * g):
+    mesh = MeshData("Treehouses", ["CC_Planks", "CC_Wood"])
+    up = np.array([0., 1., 0.])
+    for i, d in enumerate(np.arange(157, s.length - 120, 40)):
         c = s.point(d)
-        if c[1] - float(ctx.terrain.surface(c[[0, 2]][None])[0]) < 3.0 * g:
+        r, t = s.right(d) * (-1 if i % 2 else 1), s.tangent(d)
+        centre = c + r * (road.barrier_at(d) + 9) - up * 0.45
+        pos = centre[[0, 2]]
+        if not p.free(*pos, 12) or world.bound_clearance(pos)[0] < 13 or world.water_distance(pos)[0] < 11:
             continue
-        side = -side
-        r = s.right(d) * side
-        platform = 4.5 * g
-        trunk = c + r * (float(road.barrier_at(d)) + platform)
-        p.place("tree_round", "Treehouse Trees", trunk[0], trunk[2], p.r(0, 360), p.r(2.0, 2.4), 0.0, force=True)
-        floor = c[1] - 0.15 * g
-        ring = [trunk + (r * np.cos(a) + s.tangent(d) * np.sin(a)) * platform for a in np.linspace(0, 2 * np.pi, 9)[:-1]]
-        centre = np.array([trunk[0], floor, trunk[2]])
-        for a, b in zip(ring, ring[1:] + ring[:1]):
-            ids = [mesh.vertex(np.array([q[0], floor, q[2]]), up, (q[0] / (3.0 * g), q[2] / (3.0 * g))) for q in (centre, a, b)]
-            mesh.tri(0, ids[0], ids[2], ids[1])
-            mesh.tri(0, ids[0], ids[1], ids[2])
-            post = np.array([a[0], floor, a[2]])
-            ground = float(ctx.terrain.surface(post[[0, 2]][None])[0]) - 0.5
-            mesh.box(1, np.array([post[0], (floor + ground) / 2, post[2]]), r * 0.18 * g, up * (floor - ground) / 2,
-                     s.tangent(d) * 0.18 * g, uv_scale=1.5 * g)
-        hut = trunk + r * 2.6 * g + s.tangent(d) * rng.uniform(-1.0, 1.0) * g
-        p.place("cc_hut", "Treehouses", hut[0], hut[2], p.face_road(hut[0], hut[2]), p.r(0.7, 0.85), 0.0, force=True, y=floor)
-        built += 1
+        if centre[1] - ctx.terrain.surface(pos[None])[0] < 4:
+            continue
+        trunk = centre + r * 4
+        _kapok(ctx, trees, walls, trunk[[0, 2]], p.r(76, 95), 3)
+        mesh.box(0, centre - up * 0.54, r * 8, up * 0.54, t * 7, uv_scale=4.8)
+        for side in (-1, 1):
+            for sign in (-1, 1):
+                post = centre + r * side * 7.3 + t * sign * 6.3
+                post[1] -= 0.6
+                h = post[1] - ctx.terrain.surface(post[[0, 2]][None])[0] + 0.6
+                mesh.box(1, post - up * h / 2, r * 0.35, up * h / 2, t * 0.35, uv_scale=2.4)
+        hut = centre - r * 3.3
+        p.place("cc_hut", "Treehouses", hut[0], hut[2], float(np.degrees(np.arctan2(-r[0], -r[2]))),
+                0.82, force=True, y=centre[1])
+        p.occupied.append((*pos, 12))
     ctx.details.append(mesh)
-    return built
 
 
 def village(ctx, campfire: tuple) -> int:
@@ -475,7 +603,6 @@ def village(ctx, campfire: tuple) -> int:
         wall.flat_quad(0, (b, b + up * 0.7 * g, a + up * 0.7 * g, a), ((0, 0),) * 4)
     ctx.details.append(mesh)
     ctx.walls.append(wall)
-    p.occupied.append((cx, cz, ring + 4.0 * g))
     ctx.layout.setdefault("campfires", []).append([cx, cy + 0.2 * g, cz])
     a, b, _ = next(zn for zn in road.zones if zn[2] == "village")
     huts = 0
@@ -488,16 +615,14 @@ def village(ctx, campfire: tuple) -> int:
             prop = ("cc_hut", "cc_hut", "cc_palm", "bush", "cc_tikibar")[int(rng.integers(5))]
             if p.place(prop, "Village", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-25, 25), p.r(0.85, 1.15), 1.0):
                 huts += prop == "cc_hut"
-    treetops = world.road("Treetops")
+    valley = (-455, 30, 230, 218)
 
     def in_village(x: float, z: float) -> bool:
-        q = np.array([[x, z]])
-        dt, dist = treetops.spline.nearest(q)
-        return bool(-140 < x < 230 and dist[0] > float(treetops.barrier_at(dt)[0]) + 6.0 * g and dry_land(ctx, q, 2.0 * g)[0])
+        return bool(dry_land(ctx, np.array([[x, z]]), 6 * g)[0])
 
-    huts += p.scatter("cc_hut", "Village", 34, (-140, 30, 230, 220), (0.85, 1.15), 2.0 * g, in_village)
-    p.scatter("cc_palm", "Village Palms", 30, (-140, 30, 230, 220), (0.85, 1.2), 1.0, in_village)
-    p.scatter("cc_tikibar", "Village", 5, (-140, 30, 230, 220), (0.9, 1.05), 2.0 * g, in_village)
+    huts += p.scatter("cc_hut", "Village", 34, valley, (0.85, 1.15), 2.0 * g, in_village)
+    p.scatter("cc_palm", "Village Palms", 30, valley, (0.85, 1.2), 1.0, in_village)
+    p.scatter("cc_tikibar", "Village", 5, valley, (0.9, 1.05), 2.0 * g, in_village)
     return huts
 
 
@@ -592,8 +717,7 @@ def palms(ctx) -> None:
 
 
 def jungle(ctx) -> None:
-    """Bushes and broad-leaved trees in the jungle, thickest by the roads, and in the rainforest big trees close to the
-    barriers whose crowns hang over the road's edges."""
+    """Bushes and broad-leaved trees below the high canopy."""
     p, world, terrain = ctx.props, ctx.world, ctx.terrain
 
     def near(x: float, z: float) -> bool:
@@ -608,17 +732,6 @@ def jungle(ctx) -> None:
     p.scatter("tree_round", "Jungle Trees", 128, _area(ctx), (0.9, 1.4), 3.0, deep)
     sc = world.road("Shortcut")
     p.along_road(sc, "bush", "Jungle Track", 9.0, 0.6, (0.9, 1.4), 0.2, start=5.0, end=sc.spline.length - 5.0, face=False)
-    road = world.main
-    s = road.spline
-    for d in np.arange(0.0, s.length, 20.0 * world.track.size):
-        if road.zone(d).item() != "jungle":
-            continue
-        for side in (-1.0, 1.0):
-            if p.rng.random() < 0.4:
-                continue
-            scale = p.r(1.3, 1.8)
-            x, z = beside(road, d + p.r(-4, 4), side, 1.2 * world.track.size + p.footprint("tree_round", scale) * 0.35)
-            p.place("tree_round", "Canopy", x, z, p.r(0, 360), scale, -p.footprint("tree_round", scale) * 0.6)
 
 
 def beach_grass(ctx) -> None:
@@ -682,21 +795,29 @@ def jungle_walls(ctx) -> None:
     s = road.spline
     for d in np.arange(0.0, s.length, 9.0):
         zone = road.zone(d).item()
-        if zone not in ("jungle", "country") or rng.random() < (0.05 if zone == "jungle" else 0.6):
+        if zone not in ("jungle", "country", "village") or rng.random() < (0.6 if zone == "country" else 0.05):
             continue
         for side in (-1.0, 1.0):
-            for back in ((5.0, 9.0), (13.0, 22.0)) if zone == "jungle" else ((9.0, 16.0),):
+            if zone == "village":
+                rows = ((32, 45), (50, 64))
+            elif zone == "jungle":
+                rows = ((5, 9), (13, 22))
+            else:
+                rows = ((9, 16),)
+            for back in rows:
                 height = rng.uniform(10.0, 15.0)
                 width = height * JUNGLE_ASPECT * rng.uniform(0.6, 0.9)
                 x, z = beside(road, d + rng.uniform(-4, 4), side, rng.uniform(*back))
                 t = s.tangent(d)
-                across = np.array([x, z]) + np.array([t[0], t[2]]) * np.linspace(-0.5, 0.5, 5)[:, None] * width
+                yaw = float(np.arctan2(-t[2], t[0])) + rng.uniform(-0.25, 0.25)
+                axis = np.array([np.cos(yaw), -np.sin(yaw)])
+                across = np.array([x, z]) + axis * np.linspace(-0.5, 0.5, 11)[:, None] * width
                 hs = ctx.terrain.surface(across)
-                if hs.max() - hs.min() > height * 0.45 or not dry_land(ctx, across, 3.0).all():
+                if (hs.max() - hs.min() > height * 0.45 or not dry_land(ctx, across, 3.0).all()
+                        or np.any(ctx.world.bound_clearance(across) < 3)):
                     continue
                 mesh = fol.mesh("JungleWall", x, z)
                 u0 = int(rng.integers(0, 3)) / 3
-                yaw = float(np.arctan2(-t[2], t[0])) + rng.uniform(-0.25, 0.25)
                 shade = rng.uniform(0.82, 1.0)
                 mesh.card(mesh.slot(ctx.world.track.mat("Jungle")), np.array([x, hs.min() - 0.5, z]), width / 2, height, yaw,
                           (u0, u0 + 1 / 3), (shade * 0.95, shade, shade))

@@ -82,7 +82,7 @@ def _sorting_racks(ctx, fy: float) -> None:
         mesh.box(1, c, x * length, UP * height / 2, z * 5, uv_scale=6)
         walls.box(0, c, x * length, UP * height / 2, z * 5)
         for along in (-length, 0., length):
-            mesh.box(0, c + x * along, x * 0.4, UP * (height / 2 + 0.7), z * 5.4, uv_scale=3)
+            mesh.box(0, c + x * along, x * 0.4, UP * (height / 2 + 0.7), z * 5.55, uv_scale=3)
         for lift in (-height / 2 + 0.5, 0., height / 2):
             mesh.box(0, c + UP * lift, x * (length + 0.5), UP * 0.35, z * 5.4, uv_scale=3)
         mesh.box(2, c, x * (length + 0.1), UP * (height / 2 + 0.1), z * 0.65, uv_scale=3)
@@ -134,21 +134,23 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
         walls.box(0, np.array([(x0 + x1) / 2, (base + top) / 2, z]), np.array([(x1 - x0) / 2 + t, 0, 0]), UP * (top - base) / 2,
                   np.array([0, 0, t]))
         _bands(mesh, np.array([x0 - t, 0, z]), np.array([x1 + t, 0, z]), np.array([0, 0, out]), t, base, top, fy, g)
+        # Seat pilasters inside the plinth and finish them inside the cornice.
+        foot, cap = fy, top - 0.5 * g
         for x in np.arange(x0 + 6.0 * g, x1, 16.0 * g):
-            mesh.box(0, np.array([x, (base + top) / 2, z + out * (t + 0.35 * g)]), np.array([1.0 * g, 0, 0]), UP * (top - base) / 2,
+            mesh.box(0, np.array([x, (foot + cap) / 2, z + out * (t + 0.35 * g)]), np.array([1.0 * g, 0, 0]), UP * (cap - foot) / 2,
                      np.array([0, 0, 0.4 * g]), uv_scale=tile)
         for x in np.arange(x0 + 14.0 * g, x1 - 8.0 * g, 16.0 * g):
             for y in (fy + 7.0 * g, fy + 12.5 * g):
                 _window(mesh, np.array([x, y, z]), t, g, out)
     for x in (x0, x1):
         doors = sorted((max(a - 1.2 * g, z0), min(b + 1.2 * g, z1)) for a, b in _crossings(ctx.world, x) if b > z0 and a < z1)
-        solid, at = [], z0
+        solid, at = [], z0 + t
         for a, b in doors:
             if a > at:
                 solid.append((at, a))
             at = max(at, b)
-        if at < z1:
-            solid.append((at, z1))
+        if at < z1 - t:
+            solid.append((at, z1 - t))
         out = -1.0 if x == x0 else 1.0
         for a, b in solid:
             mesh.box(0, np.array([x, (base + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - base) / 2,
@@ -172,8 +174,8 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
             for z in (a, b):
                 mesh.box(4, np.array([x, fy + DOOR_H * g / 2 - 0.5, z]), np.array([t + 0.5 * g, 0, 0]), UP * (DOOR_H * g / 2 + 0.5),
                          np.array([0, 0, 0.8 * g]), uv_scale=2.0 * g)
-            mesh.box(4, np.array([x, lintel + 0.6 * g, (a + b) / 2]), np.array([t + 0.5 * g, 0, 0]), UP * 0.6 * g,
-                     np.array([0, 0, (b - a) / 2 + 0.8 * g]), uv_scale=2.0 * g)
+            mesh.box(4, np.array([x, lintel + 0.55 * g, (a + b) / 2]), np.array([t + 0.6 * g, 0, 0]), UP * 0.65 * g,
+                     np.array([0, 0, (b - a) / 2 + 0.9 * g]), uv_scale=2.0 * g)
         # The gable over the end wall, seen from both sides.
         zm = (z0 + z1) / 2
         for face in (-1.0, 1.0):
@@ -201,8 +203,8 @@ def _window(mesh: MeshData, centre: np.ndarray, t: float, g: float, out: float) 
     z = centre[2] + out * (t + 0.15 * g)
     mid = np.array([centre[0], centre[1] + 1.8 * g, z])
     for dx in (-2.55, 2.55):
-        mesh.box(5, mid + np.array([dx * g, 0, 0]), np.array([0.2 * g, 0, 0]), UP * 2.0 * g, np.array([0, 0, 0.15 * g]), uv_scale=g)
-    mesh.box(5, mid + UP * 1.95 * g, np.array([2.75 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.2 * g]), uv_scale=g)
+        mesh.box(5, mid + np.array([dx * g, 0, 0]), np.array([0.2 * g, 0, 0]), UP * 1.8 * g, np.array([0, 0, 0.15 * g]), uv_scale=g)
+    mesh.box(5, mid + UP * 1.95 * g, np.array([2.9 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.2 * g]), uv_scale=g)
     mesh.box(5, mid - UP * 1.95 * g + np.array([0, 0, out * 0.2 * g]), np.array([3.0 * g, 0, 0]), UP * 0.2 * g,
              np.array([0, 0, 0.4 * g]), uv_scale=g)
 
@@ -212,9 +214,10 @@ def _bands(mesh: MeshData, a: np.ndarray, b: np.ndarray, out: np.ndarray, t: flo
     """A stone plinth along the foot of a wall from a to b and a white cornice along its top, on its outer face."""
     centre = (a + b) / 2
     along = (b - a) / 2
+    base += 0.2 * g
     mesh.box(6, np.array([centre[0], (base + fy + 2.2 * g) / 2, centre[2]]) + out * (t + 0.1 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.3 * g,
              UP * (fy + 2.2 * g - base) / 2, out * 0.35 * g, uv_scale=3.0 * g)
-    mesh.box(5, np.array([centre[0], top - 0.5 * g, centre[2]]) + out * (t + 0.2 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.5 * g,
+    mesh.box(5, np.array([centre[0], top - 0.6 * g, centre[2]]) + out * (t + 0.2 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.5 * g,
              UP * 0.5 * g, out * 0.5 * g, uv_scale=2.0 * g)
 
 
@@ -330,7 +333,9 @@ def _trusses(ctx, frame: MeshData, lamps: MeshData, hall: tuple, fy: float, belt
     for k, x in enumerate(np.arange(x0 + TRUSS_STEP * g / 2, x1, TRUSS_STEP * g)):
         frame.box(0, np.array([x, tie, zm]), np.array([0.5 * g, 0, 0]), UP * 0.5 * g, np.array([0, 0, (z1 - z0) / 2]), uv_scale=1.5 * g)
         for z in (z0, z1):
-            _strut(frame, 0, (x, tie + 0.4 * g, z), (x, ridge - 1.0 * g, zm), 0.9 * g)
+            # Butt the rafters against opposite sides of the king post at the ridge.
+            end = zm + np.sign(z - zm) * 0.25 * g
+            _strut(frame, 0, (x, tie + 0.4 * g, z), (x, ridge - 1.0 * g, end), 0.9 * g)
             _strut(frame, 0, (x, tie, (z + zm) / 2), (x, tie + (ridge - tie) * 0.5 - 0.5 * g, (z + zm) / 2), 0.6 * g)
         _strut(frame, 0, (x, tie, zm), (x, ridge - 1.0 * g, zm), 0.7 * g)
         aisle = _aisle_z(main, x, z0, z1)
@@ -376,7 +381,7 @@ def _side_conveyor(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float) ->
         quad, uvs = quad[::-1], uvs[::-1]
     mesh.flat_quad(2, quad, uvs)
     for x in (xa - 6.0 * g, xb + 6.0 * g):
-        mesh.box(0, np.array([x, fy + 4.5 * g, zc]), np.array([7.0 * g, 0, 0]), UP * 4.5 * g, np.array([0, 0, 3.6 * g]), uv_scale=2.0 * g)
+        mesh.box(0, np.array([x, fy + 4.4 * g, zc]), np.array([7.0 * g, 0, 0]), UP * 4.6 * g, np.array([0, 0, 3.6 * g]), uv_scale=2.0 * g)
         mesh.box(1, np.array([x, fy + 4.5 * g, zc]), np.array([7.1 * g, 0, 0]), UP * 1.2 * g, np.array([0, 0, 3.7 * g]), uv_scale=3.0 * g)
         mesh.box(5, np.array([x, fy + 9.6 * g, zc]), np.array([7.3 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, 3.9 * g]), uv_scale=2.0 * g)
     speed = PUSH * 2.0  # the layout's metres a second, twice the game's
@@ -397,7 +402,7 @@ def _side_conveyor(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float) ->
             w, h, dd = (float(rng.uniform(1.4, 2.4)) * g for _ in range(3))
             gift.box(0, np.array([0, h / 2, 0]), np.array([w / 2, 0, 0]), UP * h / 2, np.array([0, 0, dd / 2]), uv_scale=2.0 * g)
             gift.box(1, np.array([0, h / 2, 0]), np.array([w / 2 + 0.03, 0, 0]), UP * (h / 2 + 0.03), np.array([0, 0, 0.18 * g]), uv_scale=g)
-            gift.box(1, np.array([0, h / 2, 0]), np.array([0.18 * g, 0, 0]), UP * (h / 2 + 0.03), np.array([0, 0, dd / 2 + 0.03]), uv_scale=g)
+            gift.box(1, np.array([0, h / 2, 0]), np.array([0.18 * g, 0, 0]), UP * (h / 2 + 0.06), np.array([0, 0, dd / 2 + 0.03]), uv_scale=g)
             gift.box(1, np.array([0, h + 0.25 * g, 0]), np.array([0.5 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.5 * g]), uv_scale=g)
             movers.append(gift)
             entry = {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name}
@@ -442,8 +447,8 @@ def _stompers(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float, belt_z:
         for side in (-1.0, 1.0):
             foot = np.array([x, y0 - 0.5, belt_z + side * post])
             mesh.box(0, foot + UP * 9.0 * g, np.array([0.9 * g, 0, 0]), UP * 9.0 * g, np.array([0, 0, 0.9 * g]), uv_scale=2.0 * g)
-            mesh.box(5, foot + UP * 3.0 * g, np.array([1.0 * g, 0, 0]), UP * 3.0 * g, np.array([0, 0, 1.0 * g]), uv_scale=2.0 * g)
-        mesh.box(0, np.array([x, y0 + 16.0 * g, belt_z]), np.array([1.1 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, post + 0.9 * g]),
+            mesh.box(5, foot + UP * 3.1 * g, np.array([1.0 * g, 0, 0]), UP * 2.9 * g, np.array([0, 0, 1.0 * g]), uv_scale=2.0 * g)
+        mesh.box(0, np.array([x, y0 + 16.0 * g, belt_z]), np.array([1.1 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, post + 1.1 * g]),
                  uv_scale=2.0 * g)
         housing_lo, housing_hi = y0 + (UP_AT + HEAD[1] + 0.2) * g, y0 + 18.0 * g
         mesh.box(1, np.array([x, (housing_lo + housing_hi) / 2, zc]), np.array([head_z / 2 + 0.6 * g, 0, 0]),
@@ -458,7 +463,8 @@ def _stompers(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float, belt_z:
                  uv_scale=2.0 * g)
         for axis in (np.array([head_x / 2 + 0.05, 0, 0]), np.array([0, 0, head_z / 2 + 0.05])):
             other = np.array([0, 0, 0.5 * g]) if axis[0] else np.array([0.5 * g, 0, 0])
-            head.box(2, UP * (head_y / 2 + 0.4 * g), axis, UP * (head_y / 2 - 0.35 * g), other, uv_scale=g)
+            inset = 0.35 if axis[0] else 0.3
+            head.box(2, UP * (head_y / 2 + 0.4 * g), axis, UP * (head_y / 2 - inset * g), other, uv_scale=g)
         head.box(1, UP * (head_y + rod / 2), np.array([0.7 * g, 0, 0]), UP * rod / 2, np.array([0, 0, 0.7 * g]), uv_scale=2.0 * g)
         movers.append(head)
         phase = k * WAVE
