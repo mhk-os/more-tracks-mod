@@ -1110,5 +1110,205 @@
   "image_task": "01a25b7f-e625-72c2-b3da-980586b18a57",
   "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_mb_space/image_0.png",
   "image_credits": 9
+ },
+ "tex_ck_sky": {
+  "image_task": "01a26a80-35e0-7432-b5d1-ad51c0e98f2a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_sponge": {
+  "image_task": "01a26a80-38ab-736c-84f6-c118ecc8c53a",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_sponge/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_frost": {
+  "image_task": "01a26a80-3b8b-707a-9b80-ee48113e124f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_frost/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_wafer": {
+  "image_task": "01a26a80-3e60-7321-b047-b26cc8df3c19",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_wafer/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_cocoa": {
+  "image_task": "01a26a80-4132-70df-93b1-b6d976bb2dd6",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_cocoa/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_biscuit": {
+  "image_task": "01a26a80-43fe-71f6-b06c-bc62575e8d87",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_biscuit/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_candy": {
+  "image_task": "01a26a80-46cb-7123-8680-7152cc9536a7",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_candy/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_ginger": {
+  "image_task": "01a26a80-4971-70b6-a72f-36592b328d6d",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_ginger/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_pop": {
+  "image_task": "01a26a80-4c2e-7757-b2d9-6a6823d41019",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_pop/image_0.png",
+  "image_credits": 9
+ },
+ "tex_ck_sweet": {
+  "image_task": "01a26a80-4ee8-7763-acd7-405dd1595544",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_ck_sweet/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_sky": {
+  "image_task": "01a26a80-aeb0-7224-bafb-d4274e0a5c0c",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_ashlar": {
+  "image_task": "01a26a80-b141-76c4-83f8-0ce01c676fc8",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_ashlar/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_relief": {
+  "image_task": "01a26a80-b40c-76bc-ac23-f6d7b8da1d29",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_relief/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_gold": {
+  "image_task": "01a26a80-b7d3-77d0-9648-dbeff219002c",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_gold/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_rock": {
+  "image_task": "01a26a80-ba54-7261-bc9b-5053fffb357f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_rock/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_floor": {
+  "image_task": "01a26a80-bcf6-7772-8ae8-7e6d54b7213c",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_floor/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_moss": {
+  "image_task": "01a26a80-bfb0-7486-8264-db19df5b00ad",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_moss/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_palm": {
+  "image_task": "01a26a80-c278-7081-a901-46435ee3cdaa",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_palm/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_stela": {
+  "image_task": "01a26a80-c54a-741d-9bdd-8469c5ea5739",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_stela/image_0.png",
+  "image_credits": 9
+ },
+ "tex_sp_fern": {
+  "image_task": "01a26a81-6ffa-74a9-9566-b0a7ec4f7942",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_sp_fern/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_sky": {
+  "image_task": "01a26a81-727e-74d5-8a18-941a7063f251",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_bark": {
+  "image_task": "01a26a81-753a-7260-a2b1-73f76440a125",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_bark/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_loam": {
+  "image_task": "01a26a81-77f4-70e4-bc25-22e68ab1aceb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_loam/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_moss": {
+  "image_task": "01a26a81-7ac5-7605-a042-9e2fa28b44b2",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_moss/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_cedar": {
+  "image_task": "01a26a81-7d6d-7621-b051-7320041631cb",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_cedar/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_cliff": {
+  "image_task": "01a26a81-8007-72f1-88c3-5e803138b2cd",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_cliff/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_canopy": {
+  "image_task": "01a26a81-82c5-75d2-b642-fc7158a9b0e0",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_canopy/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_tree": {
+  "image_task": "01a26a81-8599-72d4-bf4b-1e8dbc85f344",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_tree/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_fern": {
+  "image_task": "01a26a81-87e8-73d3-94fc-272eba86efc9",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_fern/image_0.png",
+  "image_credits": 9
+ },
+ "tex_fr_oak": {
+  "image_task": "01a26a81-da58-751f-a1dc-2b8337308e95",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_fr_oak/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_sky": {
+  "image_task": "01a26a81-dce2-77ec-8751-5689c88696a2",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_sky/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_basalt": {
+  "image_task": "01a26a81-dfb6-7390-be30-761717b90676",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_basalt/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_road": {
+  "image_task": "01a26a82-7960-713b-aca5-27571eba7d46",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_road/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_brass": {
+  "image_task": "01a26a82-7c5f-7469-ba0f-d2bd511d1d0f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_brass/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_reef": {
+  "image_task": "01a26a82-7f71-762c-8d20-a7635d345880",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_reef/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_rift": {
+  "image_task": "01a26a82-8238-72ad-b2ef-dedba3d0330f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_rift/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_ruin": {
+  "image_task": "01a26a82-84f7-774e-9ab8-3e2e81346376",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_ruin/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_coral": {
+  "image_task": "01a26a82-8807-7417-b708-f6f94645a873",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_coral/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_jelly": {
+  "image_task": "01a26a82-8bb9-709b-b465-01e74c0646a1",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_jelly/image_0.png",
+  "image_credits": 9
+ },
+ "tex_jx_clock": {
+  "image_task": "01a26a82-8ef5-7270-89f3-18530ff5c89f",
+  "image_path": "/Users/skevo/Documents/code/mhk-os/mhk-os-more-tracks-mod/Source/meshy/images/tex_jx_clock/image_0.png",
+  "image_credits": 9
  }
 }

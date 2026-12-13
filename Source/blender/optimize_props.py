@@ -474,8 +474,9 @@ def axle_tip(mesh: bpy.types.Mesh, place: Matrix) -> list[float]:
     pts = [place @ v.co for v in mesh.vertices]
     top = max(p.z for p in pts)
     cap = [p for p in pts if p.z > top * 0.8]
-    far = max((p.x ** 2 + p.y ** 2) ** 0.5 for p in cap)
-    tip = [p for p in cap if (p.x ** 2 + p.y ** 2) ** 0.5 > far - 0.3]
+    end = max(cap, key=lambda p: p.x ** 2 + p.y ** 2)
+    radius = (end.x ** 2 + end.y ** 2) ** 0.5
+    tip = [p for p in cap if p.x * end.x + p.y * end.y > radius * (radius - 0.3)]
     x = sum(p.x for p in tip) / len(tip)
     y = sum(p.y for p in tip) / len(tip)
     z = sum(p.z for p in tip) / len(tip)
@@ -546,7 +547,7 @@ def main() -> None:
         stem = stem_of(name, p)
         texture = folder / "Textures" / f"{stem}.jpg"
         clear_scene()
-        obj = import_joined(glb_dir / f"{name}.glb")
+        obj = import_joined(glb_dir / f"{p.get('source', name)}.glb")
         # Scale and origin come from the original model, since a decimated copy can be a few centimetres short at a tip.
         place = placement(obj.data, p["height"])
         if "repairs" in p:

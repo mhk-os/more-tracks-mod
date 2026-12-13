@@ -199,7 +199,7 @@ MonoBehaviour:
   fogEnd: 400
   fogColor:
     mode: 1
-    value: {r: 0.1116, g: 0.123, b: 0.165, a: 1}
+    value: {r: 0.112799995, g: 0.109500006, b: 0.1325, a: 1}
   fogDistance:
     mode: 0
     value: 0

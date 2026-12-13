@@ -15,9 +15,9 @@ MonoBehaviour:
   tracks:
   - scene: {fileID: 102900000, guid: f27eac6fb5df3449c993e8415a06cff6, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.12
-    sunShadowStrength: 0.6
+    indirectIntensity: 0.89
+    minimum: 0.13
+    sunShadowStrength: 0.76
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -26,12 +26,29 @@ MonoBehaviour:
     sunIntensity: -1
     fillIntensity: -1
     unbakedObjects: Barriers|Foliage|Mountains|Sea
-    emitters: []
+    emitters:
+    - label: Lock lanterns
+      objectPattern: LockGates*|DrawbridgeHoists*
+      materialPattern: TV_LockLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.67, b: 0.23, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: 803399dd83e0744e392727e5e56a7a81, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
+    indirectIntensity: 0.82
     minimum: 0.12
-    sunShadowStrength: 0.6
+    sunShadowStrength: 0.76
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -40,12 +57,29 @@ MonoBehaviour:
     sunIntensity: -1
     fillIntensity: -1
     unbakedObjects: Barriers|Foliage|Mountains|Sea
-    emitters: []
+    emitters:
+    - label: Glacier veins
+      objectPattern: Cover_Main_icecave*
+      materialPattern: AL_Crystal*
+      glow: 1
+      glowColor: {r: 0.12, g: 0.65, b: 1, a: 1}
+      glowBake: 4
+      glowMap: {fileID: 0}
+      lights: 1
+      lightColor: {r: 0.14, g: 0.67, b: 1, a: 1}
+      lightIntensity: 3.8
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.95
+      mergeDistance: 2.2
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: eddb5694f150044d9ad1c78901c2be69, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.12
-    sunShadowStrength: 0.6
+    indirectIntensity: 0.85
+    minimum: 0.13
+    sunShadowStrength: 0.78
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -54,12 +88,29 @@ MonoBehaviour:
     sunIntensity: -1
     fillIntensity: -1
     unbakedObjects: Barriers|Foliage|Mountains|Sea
-    emitters: []
+    emitters:
+    - label: Pit lanterns
+      objectPattern: PitLamps*|TunnelLamps*
+      materialPattern: DG_PitLantern*
+      glow: 1
+      glowColor: {r: 1, g: 0.54, b: 0.17, a: 1}
+      glowBake: 2.5
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: e6ef7eee8909a479c8e789dc8dde69cb, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
+    indirectIntensity: 0.9
     minimum: 0.12
-    sunShadowStrength: 0.6
+    sunShadowStrength: 0.78
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -68,12 +119,46 @@ MonoBehaviour:
     sunIntensity: -1
     fillIntensity: -1
     unbakedObjects: Barriers|Foliage|Mountains|Sea
-    emitters: []
+    emitters:
+    - label: Fishing lamps
+      objectPattern: FishingLamps*
+      materialPattern: CC_Lantern*
+      glow: 1
+      glowColor: {r: 1, g: 0.57, b: 0.25, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Sea glass
+      objectPattern: FishingLamps*
+      materialPattern: CC_GlassLamp*
+      glow: 1
+      glowColor: {r: 0.28, g: 0.92, b: 1, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: 732537f032d924511bfdbafc914c2254, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.3
-    sunShadowStrength: 0.6
+    indirectIntensity: 0.85
+    minimum: 0.18
+    sunShadowStrength: 0.82
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -100,11 +185,79 @@ MonoBehaviour:
       mergeDistance: 1
       minArea: 0
       shadowRadius: 0.1
+    - label: Polar amber glass
+      objectPattern: PolarBeacons*
+      materialPattern: NP_GoldLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.55, b: 0.12, a: 1}
+      glowBake: 2.2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Polar blue glass
+      objectPattern: PolarBeacons*
+      materialPattern: NP_BlueLamp*
+      glow: 1
+      glowColor: {r: 0.12, g: 0.55, b: 1, a: 1}
+      glowBake: 2.2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Cave survey lamps
+      objectPattern: CaveSurveyLamps*
+      materialPattern: NP_CaveLamp*
+      glow: 1
+      glowColor: {r: 0.15, g: 0.7, b: 1, a: 1}
+      glowBake: 2.5
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Christmas bulbs
+      objectPattern: StringLights*|EaveLights*
+      materialPattern: NP_StringLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.5, b: 0.25, a: 1}
+      glowBake: 1.5
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: 911d50acf30794a618351684102037ec, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.14
-    sunShadowStrength: 0.6
+    indirectIntensity: 0.85
+    minimum: 0.1
+    sunShadowStrength: 0.82
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -112,16 +265,16 @@ MonoBehaviour:
     sunRotation: {x: 0, y: 0, z: 0}
     sunIntensity: -1
     fillIntensity: -1
-    unbakedObjects: Barriers|Foliage|Mountains|Sea|MoonDome*|PortalFilm*|PortalRing*|GlassTube*|HoloSigns*|Towers*
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|PortalFilm*|PortalWindow*|GlassTube*|HoloSigns*|Towers*|Skyline*|SpaceSky*|FlyoverPiers*
     emitters:
     - label: Neon
       objectPattern: Arcade*
       materialPattern: MB_Neon*
       glow: 1
       glowColor: {r: 1, g: 0.45, b: 0.9, a: 1}
-      glowBake: 4
+      glowBake: 3.2
       glowMap: {fileID: 0}
-      lights: 1
+      lights: 0
       lightColor: {r: 1, g: 0.55, b: 0.95, a: 1}
       lightIntensity: 2
       lightRange: 12
@@ -133,7 +286,7 @@ MonoBehaviour:
       shadowRadius: 0.1
     - label: Lamp
       objectPattern: StreetLamps*
-      materialPattern: MB_Lamp*
+      materialPattern: MB_Neon
       glow: 1
       glowColor: {r: 1, g: 0.95, b: 0.85, a: 1}
       glowBake: 3
@@ -148,11 +301,62 @@ MonoBehaviour:
       mergeDistance: 1
       minArea: 0
       shadowRadius: 0.1
+    - label: Lunar work lights
+      objectPattern: Runway*|TrackingStation*|SunTrackers*
+      materialPattern: MB_Neon
+      glow: 1
+      glowColor: {r: 0.25, g: 0.8, b: 1, a: 1}
+      glowBake: 2.3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Rover bay lanterns
+      objectPattern: RoverBeacons*
+      materialPattern: MB_RoverLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.54, b: 0.16, a: 1}
+      glowBake: 2.5
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Gate rim and lamps
+      objectPattern: PortalRing*
+      materialPattern: MB_Neon
+      glow: 1
+      glowColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+      glowBake: 2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: d0e05a7d0882b4cb7ad2c18133471099, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.14
-    sunShadowStrength: 0.6
+    indirectIntensity: 0.9
+    minimum: 0.12
+    sunShadowStrength: 0.78
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -163,7 +367,7 @@ MonoBehaviour:
     unbakedObjects: Barriers|Foliage|Mountains|Sea
     emitters:
     - label: Lantern
-      objectPattern: Details*
+      objectPattern: Lanterns*
       materialPattern: AG_Lantern*
       glow: 1
       glowColor: {r: 1, g: 0.72, b: 0.4, a: 1}
@@ -171,8 +375,8 @@ MonoBehaviour:
       glowMap: {fileID: 0}
       lights: 1
       lightColor: {r: 1, g: 0.72, b: 0.42, a: 1}
-      lightIntensity: 1.6
-      lightRange: 9
+      lightIntensity: 2.3
+      lightRange: 10
       spotAngle: 120
       facing: 0
       offset: 0.3
@@ -181,9 +385,9 @@ MonoBehaviour:
       shadowRadius: 0.1
   - scene: {fileID: 102900000, guid: c0faf4bae9c694d33a4ce769d6193a46, type: 3}
     bakedIndirect: 1
-    indirectIntensity: 1
-    minimum: 0.14
-    sunShadowStrength: 0.65
+    indirectIntensity: 0.86
+    minimum: 0.11
+    sunShadowStrength: 0.78
     lightmapMaxSize: 512
     overrideAmbient: 0
     ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
@@ -197,13 +401,13 @@ MonoBehaviour:
       objectPattern: Floodlights*
       materialPattern: SD_FloodLamp*
       glow: 1
-      glowColor: {r: 1, g: 0.96, b: 0.86, a: 1}
-      glowBake: 3
+      glowColor: {r: 0.79, g: 0.91, b: 1, a: 1}
+      glowBake: 4
       glowMap: {fileID: 0}
       lights: 2
-      lightColor: {r: 1, g: 0.97, b: 0.9, a: 1}
-      lightIntensity: 3
-      lightRange: 110
+      lightColor: {r: 0.65, g: 0.81, b: 1, a: 1}
+      lightIntensity: 5
+      lightRange: 88
       spotAngle: 120
       facing: 0
       offset: 1
@@ -214,30 +418,30 @@ MonoBehaviour:
       objectPattern: Tunnels*
       materialPattern: SD_TunnelLamp*
       glow: 1
-      glowColor: {r: 1, g: 0.94, b: 0.8, a: 1}
-      glowBake: 4
+      glowColor: {r: 1, g: 0.73, b: 0.46, a: 1}
+      glowBake: 3
       glowMap: {fileID: 0}
-      lights: 1
-      lightColor: {r: 1, g: 0.92, b: 0.78, a: 1}
-      lightIntensity: 1.6
-      lightRange: 9
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
       spotAngle: 120
       facing: 0
-      offset: 0.4
-      mergeDistance: 5
+      offset: 0.3
+      mergeDistance: 1
       minArea: 0
       shadowRadius: 0.1
     - label: Underpass lamp
       objectPattern: TramViaduct*
       materialPattern: SD_TunnelLamp*
       glow: 1
-      glowColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+      glowColor: {r: 0.73, g: 0.92, b: 1, a: 1}
       glowBake: 4
       glowMap: {fileID: 0}
       lights: 1
-      lightColor: {r: 1, g: 0.92, b: 0.78, a: 1}
-      lightIntensity: 1.6
-      lightRange: 9
+      lightColor: {r: 0.42, g: 0.8, b: 1, a: 1}
+      lightIntensity: 2.4
+      lightRange: 8
       spotAngle: 120
       facing: 0
       offset: 0.4
@@ -318,6 +522,215 @@ MonoBehaviour:
       glow: 1
       glowColor: {r: 1, g: 0.9, b: 0.7, a: 1}
       glowBake: 2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 4693b8397f1804222b7fce17b91df691, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.62
+    minimum: 0.045
+    sunShadowStrength: 1
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Jungle*|Offerings*|Houses*|Sierra*|ReservoirWater*|CisternSpouts*
+    emitters:
+    - label: Amber jewels
+      objectPattern: Shrine*
+      materialPattern: SP_AmberLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.48, b: 0.09, a: 1}
+      glowBake: 2.6
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Blue jewels
+      objectPattern: Shrine*
+      materialPattern: SP_BlueLamp*
+      glow: 1
+      glowColor: {r: 0.05, g: 0.83, b: 1, a: 1}
+      glowBake: 2.6
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: b7c816eb9b3114d619a293769b19cc74, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.92
+    minimum: 0.24
+    sunShadowStrength: 0.82
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea
+    emitters:
+    - label: Oven
+      objectPattern: OvenLamps*
+      materialPattern: CK_OvenLamp*
+      glow: 1
+      glowColor: {r: 1, g: 0.78, b: 0.46, a: 1}
+      glowBake: 3
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Hot coals
+      objectPattern: BiscuitOven*
+      materialPattern: CK_Embers
+      glow: 1
+      glowColor: {r: 1, g: 0.24, b: 0.04, a: 1}
+      glowBake: 2.5
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Shop windows
+      objectPattern: CookieLane*
+      materialPattern: CK_Lamp
+      glow: 1
+      glowColor: {r: 1, g: 0.7, b: 0.31, a: 1}
+      glowBake: 2
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 463cb86a10f794682b40d1589b4e989b, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.89
+    minimum: 0.23
+    sunShadowStrength: 0.91
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*
+    emitters:
+    - label: Gate corona
+      objectPattern: Astrolabe*
+      materialPattern: JX_Lamp
+      glow: 1
+      glowColor: {r: 0.65, g: 0.49, b: 0.96, a: 1}
+      glowBake: 2.4
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Vault pearls
+      objectPattern: PearlVault*
+      materialPattern: JX_Lamp
+      glow: 1
+      glowColor: {r: 0.52, g: 0.66, b: 1, a: 1}
+      glowBake: 3.4
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 8ddd9f8630a5b428a8055a0b5dfd8a93, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.9
+    minimum: 0.24
+    sunShadowStrength: 0.87
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Undergrowth|Whitewater*|Rapids*
+    emitters:
+    - label: Trail lanterns
+      objectPattern: 
+      materialPattern: FR_Lantern
+      glow: 1
+      glowColor: {r: 1, g: 0.63, b: 0.22, a: 1}
+      glowBake: 1.6
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Cabin windows
+      objectPattern: Cabin*
+      materialPattern: FR_Window
+      glow: 1
+      glowColor: {r: 1, g: 0.77, b: 0.35, a: 1}
+      glowBake: 2.5
       glowMap: {fileID: 0}
       lights: 0
       lightColor: {r: 1, g: 1, b: 1, a: 1}

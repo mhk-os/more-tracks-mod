@@ -102,30 +102,47 @@ class MeshData:
                 self.quad(slot, prev[0], pair[0], pair[1], prev[1])
             prev = pair
 
-    def bank(self, slot: int, a, b, out, profile, uv_scale: float) -> None:
-        """Ridge from a to b with a cross-section of (metres along the horizontal direction out, height) pairs, from
-        its inner foot over the top to its outer foot. The height varies a little with the position, so a long bank
-        looks heaped up rather than extruded."""
-        a, b, out = (np.asarray(x, float) for x in (a, b, out))
-        length = max(float(np.hypot(*(b - a)[[0, 2]])), 1e-4)
-        pts = np.asarray(profile, float)
-        up = np.array([0.0, 1.0, 0.0])
-        lumps = [1.0 + 0.1 * np.sin(p[0] * 0.61 + p[2] * 0.37) + 0.06 * np.sin(p[0] * 1.7 - p[2] * 1.3) for p in (a, b)]
-        forward = float(np.cross(b - a, out)[1]) > 0
-        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]) / uv_scale
-        prev = None
-        for k, (o, h) in enumerate(pts):
-            lo, hi = pts[max(k - 1, 0)], pts[min(k + 1, len(pts) - 1)]
-            n = out * (lo[1] - hi[1]) + up * (hi[0] - lo[0])
-            n /= max(np.linalg.norm(n), 1e-9)
-            pair = tuple(self.vertex(p + out * o + up * h * lump, n, (u, arc[k]))
-                         for p, lump, u in ((a, lumps[0], 0.0), (b, lumps[1], length / uv_scale)))
-            if prev:
-                if forward:
-                    self.quad(slot, prev[0], prev[1], pair[1], pair[0])
-                else:
-                    self.quad(slot, prev[0], pair[0], pair[1], prev[1])
-            prev = pair
+    def wall_run(self, slot: int, points, width: float, bottom: float, height: float, uv_scale: float) -> None:
+        half, top = width / 2, bottom + height
+        self._profile(slot, points, np.array([(-half, bottom), (-half, top), (half, top), (half, bottom)]), uv_scale)
+
+    def bank(self, slot: int, points, side: float, profile, uv_scale: float) -> None:
+        if side < 0:
+            profile = profile[::-1] * (-1, 1)
+        self._profile(slot, points, profile, uv_scale, snow=True)
+
+    def _profile(self, slot: int, points, profile: np.ndarray, uv_scale: float, snow: bool = False) -> None:
+        """Sweep a convex cross section from left to right. Adjacent spans share a miter at each bend."""
+        path = np.asarray(points, float)
+        delta = np.diff(path, axis=0)
+        length = np.hypot(delta[:, 0], delta[:, 2])
+        normals = np.column_stack((delta[:, 2], np.zeros(len(delta)), -delta[:, 0])) / length[:, None]
+        closed = np.linalg.norm(path[-1] - path[0]) < 1e-4
+        before = np.vstack((normals[-1 if closed else 0], normals))
+        after = np.vstack((normals, normals[0 if closed else -1]))
+        bisector = (before + after) / np.maximum(1 + (before * after).sum(1, keepdims=True), .5)
+        sections = path[:, None, :] + bisector[:, None, :] * profile[None, :, :1]
+        rise = profile[None, :, 1]
+        if snow:
+            x, z = path[:, 0], path[:, 2]
+            rise = rise * (1 + .1 * np.sin(.61*x + .37*z) + .06 * np.sin(1.7*x - 1.3*z))[:, None]
+        sections[:, :, 1] += rise
+        u = np.r_[0, np.cumsum(length)] / uv_scale
+        v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(profile, axis=0), axis=1))] / uv_scale
+        for i, (a, b) in enumerate(zip(sections, sections[1:])):
+            for k in range(len(profile) - 1):
+                self.flat_quad(slot, (a[k], b[k], b[k+1], a[k+1]),
+                               ((u[i], v[k]), (u[i+1], v[k]), (u[i+1], v[k+1]), (u[i], v[k+1])))
+        if closed:
+            return
+        uv = (profile - profile.min(axis=0)) / uv_scale
+        for end, sign in ((0, 1), (-1, -1)):
+            direction = delta[end].copy()
+            direction[1] = 0
+            normal = -sign * direction / length[end]
+            face = [self.vertex(p, normal, coord) for p, coord in zip(sections[end][::sign], uv[::sign])]
+            for k in range(1, len(face) - 1):
+                self.tri(slot, face[0], face[k], face[k+1])
 
     def card(self, slot: int, base, half_width: float, height: float, yaw: float, uv=(0.0, 1.0), col=(1, 1, 1)) -> None:
         """Vertical double-sided card (one quad, the material draws both sides) standing on base."""

@@ -28,7 +28,6 @@ SHADE = {
     "ag_brazier": 0.14,
 }
 GROVE_ASPECT = 1.07  # one tree group's width over its height in ag_cut_grove (printed by the texture module)
-BRAZIER_FIRE = 3.3  # height of a brazier's bowl over its foot, times Track.size
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,10 +49,13 @@ def place_all(ctx, sites: Sites) -> None:
     lanterns = MeshData("Lanterns", [])
     fires: list = []
     agora(ctx, sites, lanterns, fires)
+    ctx.layout["movers"] = triremes(sites.sea_level)
+    pottery(ctx)
     plaka(ctx, lanterns)
     odeon(ctx, sites, walls, fires)
     acropolis(ctx, sites, fires)
     trench(ctx, sites)
+    _wine_press(ctx, walls)
     vineyards(ctx)
     stadium(ctx, sites, fires)
     olympieion(ctx, fires)
@@ -65,21 +67,21 @@ def place_all(ctx, sites: Sites) -> None:
     ctx.layout["campfires"] = fires
     # 10 braziers with smoke over each came to some 900 particles, almost twice the Low preset's budget for a frame.
     ctx.layout["campfireSmoke"] = False
-    ctx.layout["movers"] = triremes(sites.sea_level)
     ctx.layout["lighting"] = {
-        "minimum": 0.14,
-        "sunShadowStrength": 0.6,
+        "minimum": 0.12,
+        "sunShadowStrength": 0.78,
+        "indirectIntensity": 0.9,
         "emitters": [
             {
                 "label": "Lantern",
-                "objectPattern": "Details*",
+                "objectPattern": "Lanterns*",
                 "materialPattern": "AG_Lantern*",
                 "glowColor": [1.0, 0.72, 0.4],
                 "glowBake": 3.0,
                 "lights": "Point",
                 "lightColor": [1.0, 0.72, 0.42],
-                "lightIntensity": 1.6,
-                "lightRange": 9.0,
+                "lightIntensity": 2.3,
+                "lightRange": 10.0,
                 "offset": 0.3,
                 "mergeDistance": 4.0,
             }
@@ -112,7 +114,13 @@ def brazier(ctx, fires: list, x: float, z: float, fire: bool = True, force: bool
     p = ctx.props
     item = p.place("ag_brazier", "Braziers", x, z, p.r(0, 360), 1.0, 0.3, force=force, y=y)
     if item and fire:
-        fires.append([item["pos"][0], item["pos"][1] + BRAZIER_FIRE * ctx.world.track.size, item["pos"][2]])
+        bowl = item["pos"][1] + p.sizes["ag_brazier"][1] * item["scale"]
+        fires.append([x, bowl, z])
+        # The high braziers on the stadium piers throw light farther across the gate.
+        ctx.layout.setdefault("bakedLights", []).append({
+            "pos": [x, bowl + 1.2, z], "color": [1.0, 0.4, 0.1],
+            "intensity": 6.0 if y is not None else 3.2, "range": 17 if y is not None else 11,
+        })
 
 
 def agora(ctx, sites: Sites, lanterns: MeshData, fires: list) -> None:
@@ -123,8 +131,10 @@ def agora(ctx, sites: Sites, lanterns: MeshData, fires: list) -> None:
     s = road.spline
     a, b = span(road, "stoa")
     hanging = bld.stoa(slots(ctx, "Stoa"), road, a, b, float(s.point(a)[1]))
-    for q in hanging:
-        bld.hanging_lantern(lanterns, world.track.mat, q, g)
+    # Stagger the lights between the shop doors and the open colonnade.
+    for i, q in enumerate(hanging):
+        d = s.nearest(q[[0, 2]])[0][0]
+        bld.hanging_lantern(lanterns, world.track.mat, q + s.right(d) * (5 if i % 2 else -9), g)
     for d in np.arange(a - 3.0 * g, b + 3.0 * g, 2.5 * g):
         for side, reach in ((1.0, 8.0), (-1.0, 3.0)):
             q = beside(road, d, side, reach * g / 2)
@@ -179,6 +189,39 @@ def agora(ctx, sites: Sites, lanterns: MeshData, fires: list) -> None:
         4.0 * g,
         lambda x, z: world.clearance(np.array([[x, z]]))[0] > 30.0 * g,
     )
+
+
+def pottery(ctx) -> None:
+    """Each cart reaches both walls. Stagger the waits at the kilns and the crossing speeds."""
+    yard = slots(ctx, "PottersYard")
+    cart = MeshData("KilnCart", [])
+    bld.kiln_cart(bld.Slots(cart, ctx.world.track.mat))
+    collider = np.ptp(cart.v, axis=0).tolist()
+    ctx.models["ag_movers"] = [cart]
+    road = ctx.world.main
+    # All three crossings lie on the straight, level, full-width stretch of cobbles.
+    for i, (z, wait, crossing) in enumerate(((96, 0.4, 2.6), (18, 1.45, 2.2), (-60, 0.85, 3.0))):
+        side = 1 if i % 2 == 0 else -1
+        d = road.spline.nearest(np.array([-565, z]))[0][0]
+        x, y, _ = road.spline.point(d)
+        half = float(road.barrier_at(d)) - 0.45 * ctx.world.track.size
+        travel = half - collider[0] / 2
+        foot = (x + side * 24, y, z)
+        bld.kiln(yard, bld.Basis(foot, (-side, 0, 0)))
+        ctx.props.occupied.append((foot[0], z, 7.5))
+        for dz in (-1.6, 1.6):
+            yard.mesh.box(yard.get("Glaze"), (x, y + 0.025, z + dz),
+                          (half, 0, 0), (0, 0.03, 0), (0, 0, 0.14))
+        far = wait + crossing
+        back = far + 0.7
+        period = back + crossing
+        keys = [[t, x + side * travel * end, y + 0.055, z, 0, 0, 0, 1]
+                for t, end in ((0, 1), (wait, 1), (far, -1), (back, -1), (period, 1))]
+        ctx.layout["movers"].append({
+            "name": f"KilnCart{i + 1}", "model": "ag_movers", "object": cart.name,
+            "period": period, "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": collider,
+            "sound": "ag_cart.ogg", "soundVolume": 0.6, "soundRange": [3, 28],
+        })
 
 
 def plaka(ctx, lanterns: MeshData) -> None:
@@ -311,13 +354,55 @@ def trench(ctx, sites: Sites) -> None:
     )
 
 
+def _wine_press(ctx, walls: MeshData) -> None:
+    """Vine-covered stone sheds at both ends of the grove and a ruined press in the middle of the vineyard."""
+    sl = slots(ctx, "WinePress")
+    mesh = sl.mesh
+    east, up, north = np.eye(3)
+    p = ctx.props
+    # Stagger the ends of the courses so the sheds break up into fallen stone beside the olives.
+    for x, z, along, heights in (
+        (506, 265, east * 0.6 + north * 0.8, (5.5, 8, 8, 7, 4.5, 2)),
+        (503, 271, north, (4, 6, 8, 8, 6, 4)),
+        (484, 415, east * 0.6 - north * 0.8, (5.5, 8, 8, 7, 4.5, 2)),
+    ):
+        across = np.cross(up, along)
+        for k, height in enumerate(heights):
+            q = np.array([x, 0, z]) + along * (5 * k)
+            q[1] = ctx.terrain.surface(q[[0, 2]][None])[0] - 0.6
+            centre = q + up * (height / 2)
+            for part, slot in ((mesh, sl.ashlar), (walls, 0)):
+                part.box(slot, centre, along * 2.5, up * (height / 2), across * 1.5, uv_scale=4)
+            mesh.box(sl.marbleblock, q + up * (height + 0.2), along * 2.5, up * 0.2, across * 1.65, uv_scale=4)
+            p.occupied.append((q[0], q[2], 3.6))
+            for side in (-1, 1):
+                foot = q + up * 0.5 + across * side * 1.6
+                mesh.card(sl.get("Vines"), foot, 2.5, min(height, 4.5), np.arctan2(-along[2], along[0]))
+    for x, z in ((501, 265), (480, 413)):
+        p.place("ag_amphorae", "Wine Press", x, z, 45, 1.1, force=True)
+    # A lintel survives on the middle pair. Drive either side or thread the wide bay underneath it.
+    feet = np.array([[633., 0, z] for z in (300, 319, 345, 364)])
+    feet[:, 1] = ctx.terrain.surface(feet[:, [0, 2]]) - 0.5
+    for foot, height in zip(feet, (3.7, 11.5, 11.5, 5.5)):
+        bld.column(sl, foot, height, 1.9)
+        walls.box(0, foot + up * (height / 2), east * 1.8, up * (height / 2), north * 1.8)
+        p.occupied.append((foot[0], foot[2], 4))
+    mesh.beam(sl.ashlar, feet[1] - north * 2, feet[2] + north * 2, 4.5, 11.4, 2.5, 4)
+    for x, z in ((621, 299), (645, 365), (638, 318)):
+        p.place("ag_ruins", "Wine Press", x, z, 20, 1.4)
+    # Keep both the east and west lines and the gap under the lintel clear of scattered trees and vine cards.
+    for x in (606, 660):
+        p.occupied.extend((x, z, 10) for z in range(256, 426, 12))
+    p.occupied.extend((x, 332, 8) for x in range(577, 692, 10))
+
+
 def vineyards(ctx) -> None:
     """Rows of vines on the hills round the vineyard road, old olive trees along the grove route and through the
     grove, cypresses lining the main road, and the cicadas in the trees."""
     world, p, g = ctx.world, ctx.props, ctx.world.track.size
     grove = world.road("Grove")
     gs = grove.spline
-    p.along_road(grove, "ag_olive", "Olive Grove Lane", 9.0 * g, 0.4 * g, (0.8, 1.1), 0.3, start=4.0 * g,
+    p.along_road(grove, "ag_olive", "Olive Grove Lane", 9.0 * g, 1.8 * g, (0.8, 1.1), 1.5, start=4.0 * g,
                  end=gs.length - 4.0 * g, face=False)
 
     def in_grove(x: float, z: float) -> bool:
@@ -386,6 +471,15 @@ def stadium(ctx, sites: Sites, fires: list) -> None:
     sl = slots(ctx, "Stadium")
     ground = 4.0
     bld.stadium(sl, ctx.terrain, sites.stadium, sx, 452.0, ground)
+    # The quickest line switches lanes on each straight. Diamonds read the same in reverse.
+    pads = []
+    for side in (-1, 1):
+        for z, lane in ((495, 1), (569, -1)):
+            x = sx + side * (26 + lane * 5)
+            bld.prize_pad(sl, bld.Basis((x, ground, z), (0, 0, 1)), side * lane)
+            pads.append({"kind": "Boost", "centre": [x, ground + 1, z], "size": [8, 4, 13],
+                         "yaw": 180 if side < 0 else 0})
+    ctx.layout["zones"] = pads
     spine = bld.Basis((sx, 0.0, 522.0), (0.0, 0.0, 1.0))
     bld.spina(sl, spine, 120.0, ground)
     for z, prop, yaw in ((480.0, "ag_chariot", 0.0), (540.0, "ag_statue", 90.0), (565.0, "ag_chariot", 180.0)):
@@ -481,9 +575,10 @@ def plants(ctx) -> None:
     pts = np.stack([rng.uniform(x0 + 20, x0 + w - 20, 9000), rng.uniform(z0 + 20, z0 + h - 20, 9000)], 1)
     clear = world.clearance(pts)
     dry = terrain.surface(pts) > 1.5
-    near = pts[(clear > 1.0) & (clear < 14.0) & dry]
+    scrub = (2.4, 3.6)
+    near = pts[(clear > scrub[1] * world.track.size / 2 + 1.0) & (clear < 14.0) & dry]
     near = near[[ctx.props.free(x, z, 1.5) for x, z in near]][:900]
-    foliage.clumps("Scrub", "Scrub", near, (2.4, 3.6), (1.8, 3.0))
+    foliage.clumps("Scrub", "Scrub", near, scrub, (1.8, 3.0))
     far = pts[(clear > 14.0) & dry][:1600]
     far = far[[ctx.props.free(x, z, 1.0) for x, z in far]]
     foliage.clumps("Tufts", "Tuft", far, (1.4, 2.2), (0.8, 1.3))
@@ -497,11 +592,12 @@ def plants(ctx) -> None:
     p.scatter("ag_olive", "Olives", 60, (x0 + 40, z0 + 40, x0 + w - 40, z0 + h - 40), (0.8, 1.2), 3.0, open_ground)
     hx, hz = w / 2 - 50.0, h / 2 - 40.0
 
-    def above_sea(q: np.ndarray) -> np.ndarray:
-        return terrain.surface(q) > 4.0
+    def distant_grove(across: np.ndarray) -> np.ndarray:
+        # The eastern bands cross the vineyard bend. Keep the full card, including its tips, beyond the rails.
+        return (terrain.surface(across) > 4.0) & (world.bound_clearance(across) > 20.0)
 
     foliage.tree_bands(
-        "Grove", ((hx + 30.0, hz + 26.0, 12.0), (hx, hz, 11.0), (hx - 30.0, hz - 26.0, 9.0)), GROVE_ASPECT, above_sea
+        "Grove", ((hx + 30.0, hz + 26.0, 12.0), (hx, hz, 11.0), (hx - 30.0, hz - 26.0, 9.0)), GROVE_ASPECT, distant_grove
     )
 
     def hillside(x: float, z: float) -> bool:

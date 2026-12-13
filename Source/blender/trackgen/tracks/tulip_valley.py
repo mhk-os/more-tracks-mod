@@ -2,17 +2,17 @@
 """Tulip Valley: a long country circuit from the Dutch polder up into a green valley with cows, a river and farms.
 
 The main loop runs counter-clockwise seen from above. The grid stands on the start straight along the south of the
-polder, heading east. The road follows the canal past a row of windmills, jumps the canal where the drawbridge is up
-and runs north through the village. It turns west across the tulip fields, climbs the pass into the valley and runs
-east along its floor between the pastures and the river (the barn shortcut cuts through the farm there). At the head
-of the valley it climbs to the balcony road along the northern slope, high above the cows, and runs back west. From
-the top of the valley it winds down through the woods on the western hills to the polder and the start.
+polder, heading east. The road climbs onto a winding timber causeway between paddle wheels, jumps the canal and
+runs north through the village. West across the bulb fields it climbs the pass into the valley and runs east
+through the open orchard. Behind the poplars a cart track cuts through the barn. On the balcony above the river, drivers
+can brave the tractors crossing the cheese market or drop to the dairy lane below. Both roads lead to the woods
+on the western hills and the last bridge back to the polder.
 """
 import numpy as np
 
 from ..meshdata import MeshData
 from ..track import CoverSpec, JumpSpec, RoadSpec, Track, WaterSpec, side_uv, smooth
-from . import tulip_props
+from . import tulip_props, tulip_valley_works
 
 COLOURS = ("red", "yellow", "pink", "orange", "purple")
 FIELD_SLOT = 3  # ground material index of the first tulip field colour
@@ -39,15 +39,17 @@ def _floor(x, z, lift=0.9, half=7.0):
 LAYOUT = (
     # The start straight along the south of the polder, heading east.
     (-380, -410, 0.0, 7.5), (-300, -412, 0.0, 7.5), (-220, -410, 0.0, 7.5), (-140, -406, 0.0, 7.5),
-    # Along the canal past the windmills.
-    (-70, -392, 0.0, 7.0), (0, -370, 0.0, 7.0), (70, -356, 0.0, 7.0), (150, -360, 0.0, 7.0), (230, -352, 0.0, 7.0),
-    (300, -356, 0.0, 7.0), (346, -346, 0.0, 7.0),
-    # Over the canal, jumping the raised drawbridge, and north through the village.
-    (378, -326, 0.0, 7.0), (392, -300, 0.0, 7.0), (398, -262, 0.0, 7.0), (404, -200, 0.4, 6.5), (412, -140, 0.6, 6.5),
+    # Rise off the towpath and turn twice over the millpond before the drawbridge run-up.
+    (-112, -401, 0.2, 7.0), (-62, -381, 1.8, 6.8), (-12, -367, 3.8, 6.8), (42, -386, 4.3, 6.8),
+    (100, -376, 4.3, 6.8), (153, -350, 3.8, 6.7), (211, -360, 2.4, 6.7), (262, -376, 0.3, 7.0),
+    (312, -395, 0.0, 7.0), (354, -393, 0.0, 7.5), (380, -369, 0.0, 8.0),
+    # Straight across both leaves, including the run-out for the reverse race.
+    (388, -333, 0.0, 8.0), (392, -300, 0.0, 8.0), (396, -267, 0.0, 8.0), (404, -200, 0.4, 6.5), (412, -140, 0.6, 6.5),
     (404, -80, 0.8, 6.5), (410, -24, 0.8, 6.5),
     # West across the tulip fields.
-    (392, 28, 0.6, 7.0), (340, 50, 0.4, 7.0), (270, 38, 0.3, 7.0), (200, 58, 0.3, 7.0), (130, 42, 0.3, 7.0),
-    (60, 60, 0.3, 7.0), (-10, 44, 0.3, 7.0), (-80, 62, 0.3, 7.0), (-150, 48, 0.4, 7.0), (-212, 64, 0.8, 7.0),
+    (392, 28, 0.6, 7.0), (330, 50, 0.4, 7.0), (232, 24, 0.3, 7.2), (151, 40, 0.3, 7.8),
+    (80, 70, 0.3, 7.0), (22, 68, 0.3, 7.0), (-35, 38, 0.3, 6.5), (-92, 26, 0.3, 6.5),
+    (-157, 44, 0.4, 7.0), (-212, 64, 0.8, 7.0),
     # Up the pass into the valley.
     (-258, 96, 2.0, 7.0), (-276, 146, 5.5, 7.0), (-262, 196, 9.5, 7.0), (-226, 236, 12.5, 7.0),
     # East along the valley floor, round the farm (the shortcut runs through its barn).
@@ -55,23 +57,31 @@ LAYOUT = (
     _floor(206, 280), _floor(260, 304), _floor(320, 300), _floor(372, 308),
     # Up to the balcony road at the head of the valley.
     (420, 330, 9.0, 7.0), (444, 370, 12.5, 7.0), (430, 410, 16.5, 7.0), (390, 432, 20.0, 7.0),
-    # West along the northern slope, high above the valley.
-    (320, 446, 22.5, 7.0), (240, 452, 24.5, 7.0), (160, 444, 26.5, 7.0), (80, 456, 28.5, 7.0), (0, 448, 30.0, 7.0),
-    (-80, 458, 31.5, 7.0), (-160, 448, 32.5, 7.0), (-240, 456, 33.5, 7.0), (-316, 444, 34.0, 7.0), (-380, 424, 34.0, 7.0),
-    # Down through the woods on the western hills.
-    (-430, 392, 32.5, 7.0), (-466, 344, 30.0, 7.0), (-488, 284, 27.0, 7.0), (-494, 214, 23.0, 7.0), (-478, 146, 19.0, 7.0),
-    (-494, 76, 15.0, 7.0), (-476, 6, 11.0, 7.0), (-494, -64, 7.5, 7.0), (-476, -134, 4.5, 7.0), (-488, -204, 2.2, 7.0),
+    # West along the northern slope. The middle of the cheese market is a level crossing.
+    (310, 438, 22.5, 7.0), (214, 434, 24.0, 7.0), (155, 442, 26.5, 7.0), (97, 467, 30.0, 8.0),
+    (60, 470, 30.0, 9.0), (45, 470, 30.0, 10.0), (-45, 470, 30.0, 10.0), (-60, 470, 30.0, 9.0),
+    (-97, 467, 30.0, 8.0), (-155, 442, 32.0, 7.0), (-214, 434, 33.0, 7.0), (-300, 451, 34.0, 7.0),
+    (-380, 424, 34.0, 7.0),
+    # Down through the woods, opening towards the polder then swinging back into the trees.
+    (-430, 392, 32.5, 7.0), (-466, 344, 30.0, 7.0), (-490, 274, 27.0, 7.0), (-472, 207, 23.0, 7.0),
+    (-446, 149, 19.0, 7.0), (-460, 94, 15.0, 7.0), (-495, 15, 11.0, 7.0), (-496, -57, 7.0, 7.0),
+    (-468, -142, 4.0, 7.0), (-462, -209, 2.0, 7.0),
     (-470, -276, 0.8, 7.0), (-446, -346, 0.2, 7.2), (-420, -394, 0.0, 7.5),
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
-SHORTCUT = [(40, float(valley_floor(40)) + 0.9, 302), (96, float(valley_floor(96)) + 0.9, 306),
-            (150, float(valley_floor(150)) + 0.9, 300), (206, float(valley_floor(206)) + 0.9, 282)]
-BARN = ((88, 306), (130, 304))  # the shortcut runs through the barn between these points
+# Both cart tracks follow the bend of the main road before turning behind the windbreaks.
+SHORTCUT = [(x, float(valley_floor(x)) + 0.9, z) for x, z in
+            ((40, 302), (70, 290), (113, 305), (151, 301), (206, 282))]
+BARN = ((100, 301), (143, 303))
+DAIRY = [(210, 24, 434), (165, 26, 432), (122, 28, 403), (65, 23, 389), (5, 20, 382),
+         (-69, 24, 393), (-119, 30.5, 402), (-164, 32, 432), (-210, 33, 434)]
 
 # The canal ends in rounded basins short of the hills, the river runs down the valley and south into the canal.
 CANAL = [(-520, 0, CANAL_Z - 20), (-400, 0, CANAL_Z - 22), (-200, 0, CANAL_Z - 18), (0, 0, CANAL_Z - 16),
          (200, 0, CANAL_Z - 14), (392, 0, CANAL_Z), (520, 0, CANAL_Z + 12)]
+MILLPOND = [(-126, 0, -315), (-96, 0, -353), (-62, 0, -381), (-12, 0, -364), (42, 0, -390),
+            (100, 0, -376), (153, 0, -350), (203, 0, -360), (238, 0, -335), (255, 0, -310)]
 RIVER_PATH = [(-380, 352), (-300, 350), (-200, 346), (-100, 352), (0, 346), (100, 350), (180, 342), (260, 344),
               (330, 338), (380, 318), (420, 270), (466, 200), (482, 120), (476, 40), (486, -50), (480, -150),
               (484, -230), (490, CANAL_Z + 4)]
@@ -88,6 +98,9 @@ def _fields() -> list:
             if (i * 7 + j * 3) % 9 == 4:
                 continue
             out.append((x, z, 44, 40, (i * 3 + j * 2) % 5, (i + j) % 2 == 0))
+    for i, x in enumerate(range(-232, 360, 52)):
+        out.append((x, 30, 48, 44, (i + 1) % 5, False))
+        out.append((x, 78, 48, 32, (i + 3) % 5, True))
     for i, x in enumerate(range(-420, 340, 52)):
         out.append((x, -478, 48, 42, (i * 2 + 1) % 5, True))
     return out
@@ -139,30 +152,53 @@ class TulipValley(Track):
     sky_radius = 1300.0
     road_blend = 16.0
     roads = (RoadSpec("Main", MAIN, 6.5, 4.5, widths=WIDTHS),
-             RoadSpec("Shortcut", SHORTCUT, 4.2, 1.6, zone="farm", route="Route 1 (barn)"))
+             RoadSpec("Shortcut", SHORTCUT, 4.2, 1.6, zone="farm", route="Route 1 (barn)"),
+             RoadSpec("Dairy", DAIRY, 5.2, 1.8, zone="dairy", route="Route 2 (dairy lane)"))
     finish_at = (-260.0, -411.0)
-    zones = (("Main", (404.0, -200.0), (410.0, -24.0), "village"),
-             ("Main", (-170.0, 262.0), (372.0, 308.0), "lane"),
-             ("Main", (-430.0, 392.0), (-470.0, -276.0), "woods"))
+    zones = (("Main", (-112, -401), (262, -376), "mill"),
+             ("Main", (404, -200), (410, -24), "village"),
+             ("Main", (330, 50), (-212, 64), "bulbs"),
+             ("Main", (-170, 262), (372, 308), "lane"),
+             ("Main", (-201, 248), (-28, 296), "orchard"),
+             ("Shortcut", (40, 302), (96, 299), "headland"),
+             ("Shortcut", (163, 302), (206, 282), "headland"),
+             ("Dairy", (210, 434), (129, 406), "headland"),
+             ("Dairy", (-126, 405), (-210, 434), "headland"),
+             ("Main", (310, 438), (-300, 451), "balcony"),
+             ("Main", (97, 467), (-97, 467), "quay"),
+             ("Main", (60, 470), (-60, 470), "market"),
+             ("Main", (-430, 392), (-470, -276), "woods"))
     covers = (CoverSpec("Shortcut", BARN[0], BARN[1], "barn", height=5.0),)
     jumps = (JumpSpec("Main", (392.0, -300.0), gap=9.0, lip=1.5, ramp=12.0, drop=-2.0),)
     surfaces = {"country": "Road", "village": "Cobble", "lane": "Dirt", "woods": "Road", "farm": "Dirt",
+                "mill": "LockDeck", "bulbs": "Dirt", "balcony": "Road", "quay": "Cobble", "market": "Cobble",
+                "dairy": "Dirt", "orchard": "Meadow", "headland": "Grass",
                 "bridge": "Road", "ramp": "Planks", "bridge_deck": "Planks"}
-    surface_tiles = {"Cobble": 2.6, "Dirt": 6.0, "Planks": 3.0}
-    surface_across = {"Road": 14.0, "Dirt": 14.0}
-    surface_physics = {"Dirt": "Dirt", "Cobble": "Road"}
+    surface_tiles = {"Cobble": 2.6, "Planks": 3.0}
+    surface_across = {"Road": 14.0, "Dirt": 14.0, "LockDeck": 11.0}
+    surface_physics = {"Dirt": "Dirt", "LockDeck": "Wood", "Grass": "Dirt", "Meadow": "Dirt"}
+    ground_physics = {"Meadow": "Dirt"}
     runoff_physics = "Grass"
+    dust_colours = {"Dirt": (0.67, 0.48, 0.27, 0.95), "Grass": (0.43, 0.53, 0.23, 0.8)}
+    stilt_zones = ("mill",)
+    open_zones = {"market": 33.0, "orchard": 42.0}
+    line_widths = {"market": 8.5, "mill": 10.0}
+    runoff_surfaces = {"market": "Wall", "orchard": "Meadow"}
+    runoff_zone_physics = {"market": "Road", "orchard": "Dirt", "headland": "Dirt"}
     fade_surfaces = ("Dirt", "Cobble", "Road")
     soft_edges = ("Dirt",)
     barrier_styles = {"country": "fence", "village": "hedge", "bridge": "wall", "lane": "woodrail", "woods": "rail",
-                      "farm": "fence"}
-    runoff_zones = {"bridge": 0.9, "village": 2.5, "lane": 2.0}
+                      "farm": "fence", "mill": "rope", "bulbs": "woodrail", "balcony": "wall", "quay": "hedge",
+                      "dairy": "fence", "headland": "hedge"}
+    runoff_zones = {"bridge": 0.9, "village": 2.5, "lane": 2.0, "orchard": 2.0, "mill": 1.0, "bulbs": 1.8, "balcony": 2.2,
+                    "quay": 3.0, "market": 6.0}
     curb_zones = ("country", "woods")
     shoulder_zones = ("country", "woods")
     gutter_zones = ("village",)
-    tinted_surfaces = ("Cobble", "Dirt")
+    tinted_surfaces = ("Cobble", "Dirt", "Meadow", "Grass")
     waters = (WaterSpec("Canal", CANAL, 9.0, 6.0, -2.6, -1.4),
-              WaterSpec("River", RIVER, 5.0, 6.0, -1.8, -0.7, sloped=True))
+              WaterSpec("River", RIVER, 5.0, 6.0, -1.8, -0.7, sloped=True),
+              WaterSpec("Millpond", MILLPOND, 24.0, 6.0, -4.5, -1.5))
     ground_materials = ("Grass", "Rock", "Meadow", *(f"TulipField_{c}" for c in COLOURS))
     ground_tiles = {"Grass": 10.0, "Rock": 8.0, "Meadow": 10.0}
     ground_fades = ("Grass", "Meadow")
@@ -170,10 +206,10 @@ class TulipValley(Track):
                  "snow_mat": "Grass", "forest": ("TreeLine", 1.52, 70, (9, 15)),
                  "houses": ("farmhouse", "barn", "house_a", "house_b", "windmill", "church")}
     unity = {
-        "sky": "tv_sky", "sun": [46, 68, 0], "sunColor": [1.0, 0.95, 0.86], "sunIntensity": 1.25,
-        "fill": [35, -115, 0], "fillColor": [0.75, 0.85, 1.0], "fillIntensity": 0.3,
+        "sky": "tv_sky", "sun": [34, 68, 0], "sunColor": [1.0, 0.91, 0.76], "sunIntensity": 1.35,
+        "fill": [35, -115, 0], "fillColor": [0.75, 0.85, 1.0], "fillIntensity": 0.2,
         "ambientSky": [0.62, 0.7, 0.82], "ambientEquator": [0.56, 0.62, 0.6], "ambientGround": [0.36, 0.34, 0.28],
-        "fog": [0.62, 0.86, 0.93], "fogDensity": 0.0009, "killHeight": -4.0,
+        "fog": [0.62, 0.86, 0.93], "fogDensity": 0.0009, "drawDistance": 120, "killHeight": -4.0,
     }
 
     def natural(self, xz: np.ndarray) -> np.ndarray:
@@ -195,6 +231,9 @@ class TulipValley(Track):
         # A few low rises in the polder, where the windmills catch the wind.
         rises = 2.5 * _bump(x, z, 140, -160, 45, 35) + 2.0 * _bump(x, z, -260, -140, 50, 40)
         h = np.maximum.reduce([polder + rises, ridge, valley, west])
+        # The south aisle of the orchard meets a terrace, not the steep back of the pass.
+        terrace = smooth((134 - np.abs(x + 116)) / 26) * smooth((z - 181) / 22) * smooth((281 - z) / 30)
+        h += (floor + .5 - h) * terrace
         r = rim(xz)
         crags = 4.0 * np.sin(x / 13.0 + z / 11.0) * np.cos(x / 7.0 - z / 9.0)
         return h + smooth(r / 90.0) * (30.0 + 8.0 * np.sin(x / 47.0) + crags) + np.maximum(r - 70.0, 0) * 0.3
@@ -215,6 +254,7 @@ class TulipValley(Track):
         out = np.zeros(len(centres), int)
         patches = np.sin(x / 41.0 + 0.4) * np.cos(z / 37.0 - 1.1) + 0.5 * np.sin(x / 17.0 + z / 23.0)
         out[((z > 200.0) | (x < -360.0)) & (patches > -0.6)] = 2
+        out[(x > -230) & (x < -10) & (z > 202) & (z < 344)] = 2
         out[(normals[:, 1] < 0.8) | ((rim(centres) > 40) & (patches > 0.2))] = 1
         idx = field_at(centres)
         corners = np.concatenate([centres + np.array(o) for o in ((-4, -4), (4, -4), (-4, 4), (4, 4))])
@@ -238,6 +278,7 @@ class TulipValley(Track):
         terrain = ctx.terrain
         ctx.props.blocked = lambda x, z, r: planted(terrain, x, z, r)
         hub = np.array(ctx.report["windmill"]["hub"])
+        tulip_valley_works.build(ctx)
         tulip_props.place_all(ctx, float(np.degrees(np.arctan2(hub[0], hub[2]))), ditches())
         ctx.shade.update({k: 0.42 for k in ("house_a", "house_b", "barn", "farmhouse", "church", "windmill", "grandstand")})
         ctx.shade.update({k: 0.33 for k in ("tree_round", "tree_poplar", "willow", "bush", "flower_stall", "tractor")})
@@ -330,7 +371,7 @@ def ground_cover(ctx, banks: list) -> None:
     for road in world.roads:
         s = road.spline
         for d in np.arange(0.0, s.length, 1.6):
-            if road.zone(d).item() in ("bridge", "ramp", "gap"):
+            if road.zone(d).item() in ("bridge", "ramp", "gap", "mill", "market", "orchard"):
                 continue
             for side in (-1, 1):
                 if rng.random() < 0.55:
@@ -370,13 +411,15 @@ def sails() -> MeshData:
     """Four windmill sails in the local XY plane around the hub (local +Z points out of the windmill)."""
     mesh = MeshData("WindmillSails", ["TV_Wood", "TV_Sail"])
     length, inner, width = 8.2, 1.6, 1.7
-    mesh.box(0, (0, 0, 0), (0.45, 0, 0), (0, 0.45, 0), (0, 0, 0.35))
+    # Extend the cap's spindle past the gallery. The lowest corner of a turning sail passes the balcony rail.
+    spindle = np.array([0.0, 0.0, 1.1])
+    mesh.box(0, (0, 0, 0.4), (0.32, 0, 0), (0, 0.32, 0), (0, 0, 1.0))
     for k in range(4):
         a = np.radians(k * 90)
         d = np.array([-np.sin(a), np.cos(a), 0])
         s = np.array([np.cos(a), np.sin(a), 0])
-        mesh.box(0, d * length / 2, s * 0.12, d * length / 2, (0, 0, 0.12))
-        f = np.array([0, 0, 0.05])
+        mesh.box(0, spindle + d * length / 2, s * 0.12, d * length / 2, (0, 0, 0.12))
+        f = spindle + np.array([0, 0, 0.05])
         mesh.flat_quad(1, (d * inner + s * 0.12 + f, d * length + s * 0.12 + f, d * length + s * (0.12 + width) + f,
                            d * inner + s * (0.12 + width) + f), ((0, 0), (0, 1), (1, 1), (1, 0)))
     return mesh

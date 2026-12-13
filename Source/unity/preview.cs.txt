@@ -5,22 +5,98 @@ var scenePath = Root + "/moretracks_" + Track + ".unity";
 if (UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path != scenePath)
     UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
 var path = GameObject.Find("Shared/Track/RacingLine").GetComponent<MHK.Race.TrackPath>();
-var back = path.GetPoint(-30f);
-var side = Vector3.Cross(Vector3.up, path.GetTangent(-30f)).normalized;
+var recipe = "Source/unity/recipes/" + Track + ".json";
+var settings = System.IO.File.Exists(recipe) ? Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(recipe)) : null;
+var shot = settings == null ? null : settings["preview"];
+System.Func<string, float, float> value = (key, fallback) => shot == null ? fallback : (float)shot[key];
+var from = value("from", -30f);
+var side = Vector3.Cross(Vector3.up, path.GetTangent(from)).normalized;
 var go = new GameObject("PreviewCamera");
 go.hideFlags = HideFlags.HideAndDontSave;
 var cam = go.AddComponent<Camera>();
-cam.transform.position = back + Vector3.up * 6.5f + side * 1.5f;
-cam.transform.LookAt(path.GetPoint(30f) + Vector3.up * 1.5f);
-cam.fieldOfView = 55f;
+cam.transform.position = path.GetPoint(from) + Vector3.up * value("height", 6.5f) + side * value("offset", 1.5f);
+cam.transform.LookAt(path.GetPoint(value("aim", 30f)) + Vector3.up * value("lift", 1.5f));
+cam.fieldOfView = value("fov", 55f);
 cam.nearClipPlane = 0.3f;
 cam.farClipPlane = 2000f;
 cam.clearFlags = CameraClearFlags.SolidColor;
 cam.backgroundColor = RenderSettings.fogColor;
+// Capture a fallback for editor previews and players without linked cameras. The race replaces this material.
+var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
+var sky = GameObject.Find("Shared/Environment/Sky").GetComponent<MHK.Race.WorldSkyDome>();
+if (sky.FadesToSky)
+    cam.farClipPlane = sky.defaultSky.bounds.size.magnitude;
+System.Action<Camera, Vector3> render = (camera, eye) =>
+{
+    sky.SetView(eye);
+    if (!sky.FadesToSky)
+    {
+        camera.Render();
+        return;
+    }
+    UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).requiresDepthTexture = true;
+    var shell = sky.defaultSky;
+    foreach (var region in sky.regions)
+        if (region.sky.enabled) shell = region.sky;
+    var original = shell.sharedMaterial;
+    var panorama = sky.CreatePanorama(original, Shader.Find("MHK/Horizon"), sky.exteriorPanorama);
+    try
+    {
+        shell.sharedMaterial = panorama;
+        camera.Render();
+    }
+    finally
+    {
+        shell.sharedMaterial = original;
+        UnityEngine.Object.DestroyImmediate(panorama);
+    }
+};
+if (layout["zones"] != null)
+    foreach (var zone in layout["zones"])
+    {
+        if (zone["window"] == null) continue;
+        var name = (string)zone["window"];
+        var exit = zone["exit"];
+        var at = new Vector3((float)exit[0], (float)exit[1], (float)exit[2]);
+        var turn = Quaternion.Euler(0, (float)zone["exitYaw"], 0);
+        var width = (float)zone["size"][0] * 1.225f;
+        var capture = new GameObject("GateCamera");
+        var view = capture.AddComponent<Camera>();
+        view.CopyFrom(cam);
+        view.nearClipPlane = width * 0.8f;
+        view.transform.SetPositionAndRotation(at - turn * Vector3.forward * view.nearClipPlane - Vector3.up * 2.8f, turn);
+        var target = RenderTexture.GetTemporary(512, 512, 24);
+        var before = RenderTexture.active;
+        var image = new Texture2D(512, 512, TextureFormat.RGB24, false);
+        var output = Root + "/Textures/" + name.ToLowerInvariant() + ".jpg";
+        try
+        {
+            view.targetTexture = target;
+            view.projectionMatrix = Matrix4x4.Frustum(-width / 2, width / 2, 2.8f - width / 2, 2.8f + width / 2, view.nearClipPlane, view.farClipPlane);
+            render(view, at);
+            RenderTexture.active = target;
+            image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+            System.IO.File.WriteAllBytes(output, image.EncodeToJPG(94));
+        }
+        finally
+        {
+            sky.SetView(Vector3.positiveInfinity);
+            RenderTexture.active = before;
+            view.targetTexture = null;
+            RenderTexture.ReleaseTemporary(target);
+            UnityEngine.Object.DestroyImmediate(capture);
+            UnityEngine.Object.DestroyImmediate(image);
+        }
+        AssetDatabase.ImportAsset(output, ImportAssetOptions.ForceSynchronousImport);
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/" + name + ".mat");
+        mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(output));
+        EditorUtility.SetDirty(mat);
+    }
 var rt = new RenderTexture(1280, 720, 24);
 rt.antiAliasing = 4;
 cam.targetTexture = rt;
-cam.Render();
+render(cam, cam.transform.position);
+sky.SetView(Vector3.positiveInfinity);
 var previous = RenderTexture.active;
 RenderTexture.active = rt;
 var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);

@@ -8,17 +8,17 @@ jumps off its far edge onto the stadium's concourse, a deck on stilts round the 
 along the concourse past kiosks and scarf stands, round the north-east of the bowl, and spirals down along it to the
 ground. Through the players' tunnel under the south-east stand it comes out onto the red running track round the pitch
 in the middle of the match, and runs round the south straight and the west bend. The pitch route cuts across the grass
-between the players instead, where the giant ball rolls across now and then. Out through the tunnel under the west
+between the players instead, under the giant ball as it flies across. Out through the tunnel under the west
 stand, the road passes the giant trophy on its island in the trophy plaza and runs on a green tartan path through the
-training ground between its pitches, round the clubhouse and past the club museum. It follows the boulevard with the
-tram rails in its tree-lined median, crosses the river on the red arch bridge between the quays with the TV tower
-over them, dives under the tram station, winds through the old town's cobbled streets behind its gate and comes back
-to the fan mile along the fan street, under bunting between fan fences and crowds.
+training ground through a pair of goals defended by flapping keepers, round the clubhouse and past the club museum.
+A shuttle shares the boulevard's fast lane. The road crosses the river on the red arch bridge by the TV tower,
+dives under the tram station, dodges a stray ball on the old town's cobbles and comes back
+to the fan mile through alternating team boost gates between fan fences and crowds.
 """
 import numpy as np
 
 from ..track import JumpSpec, RoadSpec, Track, WaterSpec
-from . import stadium_bowl, stadium_city, stadium_movers
+from . import stadium_bowl, stadium_city, stadium_drills, stadium_movers
 from .stadium_plan import (A, CONCOURSE, DECK, FLOOR, GROUND, HARBOUR, R0, RIVER, RIVER_HALF, TRAM_X, WATER_LEVEL, in_club,
                            offset, oval, park)
 
@@ -59,8 +59,8 @@ MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
 # The pitch route leaves the running track's south straight and crosses the grass diagonally between the players,
 # behind the west goal, to the west bend. It lies flush in the pitch, the grass being its surface.
-PITCH_ROUTE = [(22, FLOOR, -76.5), (-12, GROUND, -62), (-48, GROUND, -44), (-84, GROUND, -29), (-111, GROUND, -13),
-               (-130, GROUND, 6), (-150, FLOOR, 18)]
+PITCH_ROUTE = [(22, FLOOR, -76.5), (-1, GROUND, -73), (-23, GROUND, -61), (-48, GROUND, -44),
+               (-84, GROUND, -29), (-110, GROUND, -17), (-132, GROUND, -3), (-150, FLOOR, 18)]
 JUMP = (-118.0, 150.0)
 
 
@@ -86,9 +86,11 @@ class Stadium(Track):
              ("Main", (78.0, -90.0), (-155.0, 26.0), "track"),
              ("Main", (-155.0, 26.0), (-193.0, 62.0), "tunnel"),
              ("Main", (-193.0, 62.0), (-433.0, 5.0), "plaza"),
+             ("Main", (-247, 81), (-365, 68), "island"),
              ("Main", (-433.0, 5.0), (-300.0, -372.0), "training"),
              ("Main", (-300.0, -372.0), (-520.0, -371.0), "boulevard"),
              ("Main", (-520.0, -371.0), (TRAM_X + 30.0, -399.0), "quay"),
+             ("Main", (-528, -372), (-596, -382), "esplanade"),
              ("Main", (TRAM_X + 30.0, -399.0), (TRAM_X - 30.0, -399.0), "underpass"),
              ("Main", (TRAM_X - 30.0, -399.0), (-975.0, -228.0), "oldtown"),
              ("Main", (-975.0, -228.0), (-1010.0, 40.0), "fanstreet"))
@@ -102,6 +104,7 @@ class Stadium(Track):
     surfaces = {"city": "Asphalt", "fanmile": "Plaza", "parkramp": "ParkDeck", "parkdeck": "ParkDeck", "ramp": "ParkDeck",
                 "concourse": "Concourse", "descent": "Concourse", "apron": "Concourse", "tunnel": "Asphalt",
                 "track": "Track", "pitch": "Pitch", "plaza": "Granite", "training": "Tartan", "boulevard": "Asphalt",
+                "island": "Granite", "esplanade": "Promenade",
                 "quay": "Promenade", "underpass": "Asphalt", "oldtown": "Cobble", "fanstreet": "FanRoad", "bridge": "Asphalt",
                 "bridge_deck": "Concrete", "bridge_walk": "Concrete"}
     surface_tiles = {"Plaza": 6.0, "Pitch": 8.0, "Cobble": 2.6, "Granite": 7.0, "Promenade": 5.0}
@@ -112,22 +115,21 @@ class Stadium(Track):
     ground_physics = {"Pitch": "Dirt", "Meadow": "Grass", "Grass": "Grass"}
     dust_colours = {"Dirt": (0.42, 0.62, 0.3, 0.8), "Grass": (0.42, 0.6, 0.3, 0.8)}
     fade_surfaces = ("Asphalt", "Plaza", "Track", "Cobble", "Granite", "Tartan", "Promenade", "FanRoad")
-    # Each street has barriers of its own. Hedges line the plaza, low wooden fences the training ground and guard rails
-    # the boulevard. The quay's iron railing, the old town's bollards and the fan street's fan fences are drawn by
-    # stadium_streets, the barrier itself an invisible wall there.
+    # stadium_streets draws the iron railing on the bridge approaches, the bollards and the fan fences.
     barrier_styles = {"city": "rail", "fanmile": "none", "parkramp": "wall", "parkdeck": "wall", "ramp": "wall",
                       "concourse": "wall", "descent": "wall", "apron": "wall", "tunnel": "wall", "track": "wall",
-                      "plaza": "hedge", "training": "fence", "boulevard": "rail", "quay": "none", "underpass": "wall",
+                      "training": "fence", "boulevard": "rail", "quay": "none", "underpass": "wall",
                       "oldtown": "none", "fanstreet": "none", "bridge": "rail", "country": "rail"}
     runoff_zones = {"bridge": 0.9, "fanmile": 2.5, "parkramp": 0.6, "parkdeck": 0.8, "concourse": 0.8, "descent": 0.8,
                     "apron": 0.8, "tunnel": 0.8, "track": 2.0, "underpass": 0.8, "plaza": 2.5, "training": 1.6, "quay": 1.6,
-                    "oldtown": 1.2, "fanstreet": 1.2}
-    # The fan mile is open to its plaza, the pitch route to the grass round it.
-    open_zones = {"fanmile": 46.0, "pitch": 75.0}
+                    "island": 2.5, "esplanade": 1.6, "oldtown": 1.2, "fanstreet": 1.2}
+    # The broadest part of the plaza wraps behind the cup to the practice net.
+    open_zones = {"fanmile": 46.0, "pitch": 75.0, "plaza": 46.0, "island": 71.0, "esplanade": 45.0}
+    line_widths = {"pitch": 8.0}
     flush_zones = ("pitch",)
     runoff_surfaces = {"track": "TrackApron", "tunnel": "Concrete", "apron": "Concrete", "fanmile": "Pavement", "training": "Grass",
-                       "quay": "Promenade", "oldtown": "Cobble", "plaza": "Granite"}
-    curb_zones = ("city", "boulevard", "plaza", "fanstreet")
+                       "quay": "Promenade", "esplanade": "Promenade", "oldtown": "Cobble", "plaza": "Granite", "island": "Granite"}
+    curb_zones = ("city", "boulevard", "fanstreet")
     shoulder_zones = ()
     gutter_zones = ("city", "boulevard", "underpass", "oldtown", "fanstreet")
     tinted_surfaces = ("Plaza", "Asphalt", "Cobble", "Granite", "Promenade", "FanRoad", "Tartan")
@@ -141,7 +143,7 @@ class Stadium(Track):
                  "forest": ("Skyline", 0.93, 400, (26, 44), 900)}
     unity = {
         "sky": "sd_sky", "sun": [36, 235, 0], "sunColor": [1.0, 0.9, 0.76], "sunIntensity": 1.3,
-        "fill": [30, 60, 0], "fillColor": [0.74, 0.82, 1.0], "fillIntensity": 0.3,
+        "fill": [30, 60, 0], "fillColor": [0.72, 0.8, 1.0], "fillIntensity": 0.19,
         "ambientSky": [0.66, 0.74, 0.9], "ambientEquator": [0.78, 0.72, 0.66], "ambientGround": [0.42, 0.4, 0.38],
         "fog": [0.9, 0.84, 0.78], "fogDensity": 0.0007, "killHeight": -4.0,
     }
@@ -164,6 +166,9 @@ class Stadium(Track):
         shore = np.min([w.distance(centres) - w.spec.half for w in world.waters if w.spec.material], axis=0)
         out[(park(centres) > 0) | (shore < 18.0)] = 2
         out[in_club(centres)] = 3
+        # The paved walk between the hedge and the practice net continues behind the trophy.
+        x, z = centres.T
+        out[(x > -380) & (x < -270) & (z > 10) & (z <= 40)] = 0
         out[offset(centres) < 0.0] = 1
         return out
 
@@ -177,20 +182,21 @@ class Stadium(Track):
         stadium_movers.build(ctx)
         stadium_bowl.build(ctx)
         stadium_city.build(ctx)
+        stadium_drills.build(ctx)
         # The floodlights light the bowl and the lamps light the tunnels and streets. Big meshes of many small parts
         # stay out of the bake, where they would take the roads' lightmap resolution.
         ctx.layout["lighting"] = {
-            "minimum": 0.14, "sunShadowStrength": 0.65, "unbaked": "Buildings*|Crowd*|ParkedCars*|FanMile*",
+            "minimum": 0.11, "sunShadowStrength": 0.78, "indirectIntensity": 0.86,
+            "unbaked": "Buildings*|Crowd*|ParkedCars*|FanMile*",
             "emitters": [
                 {"label": "Floodlight", "objectPattern": "Floodlights*", "materialPattern": "SD_FloodLamp*",
-                 "glowColor": [1.0, 0.96, 0.86], "glowBake": 3, "lights": "Spot", "lightColor": [1.0, 0.97, 0.9],
-                 "lightIntensity": 3.0, "lightRange": 110, "offset": 1.0, "mergeDistance": 14},
+                 "glowColor": [0.79, 0.91, 1.0], "glowBake": 4, "lights": "Spot", "lightColor": [0.65, 0.81, 1.0],
+                 "lightIntensity": 5.0, "lightRange": 88, "offset": 1.0, "mergeDistance": 14},
                 {"label": "Tunnel lamp", "objectPattern": "Tunnels*", "materialPattern": "SD_TunnelLamp*",
-                 "glowColor": [1.0, 0.94, 0.8], "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.92, 0.78],
-                 "lightIntensity": 1.6, "lightRange": 9, "offset": 0.4, "mergeDistance": 5},
+                 "glowColor": [1.0, 0.73, 0.46], "glowBake": 3, "lights": "None"},
                 {"label": "Underpass lamp", "objectPattern": "TramViaduct*", "materialPattern": "SD_TunnelLamp*",
-                 "glowColor": [1.0, 0.94, 0.8], "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.92, 0.78],
-                 "lightIntensity": 1.6, "lightRange": 9, "offset": 0.4, "mergeDistance": 5},
+                 "glowColor": [0.73, 0.92, 1.0], "glowBake": 4, "lights": "Point", "lightColor": [0.42, 0.8, 1.0],
+                 "lightIntensity": 2.4, "lightRange": 8, "offset": 0.4, "mergeDistance": 5},
                 {"label": "Street lamp", "objectPattern": "StreetLamps*", "materialPattern": "SD_StreetLamp*",
                  "glowColor": [1.0, 0.9, 0.7], "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.88, 0.68],
                  "lightIntensity": 1.5, "lightRange": 12, "offset": 0.6, "mergeDistance": 3},

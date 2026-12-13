@@ -1,4 +1,5 @@
 {
+  "cullBelow": {"mb_tree": 0.034, "mb_robot": 0.022, "mb_astronaut": 0.022},
   "materials": {
     "MB_Boulevard": [
       "mb_road",
@@ -90,55 +91,41 @@
     ],
     "MB_TowerWindows": [
       "mb_facade",
-      "tint"
+      "tint emit0.22"
     ],
-    "MB_Neon_Cyan": [
+    "MB_Neon": [
       "mb_neon",
-      "emit1 rgb0.35,1,1.1"
-    ],
-    "MB_Neon_Pink": [
-      "mb_neon",
-      "emit1 rgb1.1,0.35,0.9"
-    ],
-    "MB_Lamp": [
-      "mb_neon",
-      "emit1 rgb1,0.95,0.8"
+      "tint emit1 rgb1.3,1,1.1"
     ],
     "MB_HoloNeon": [
       "mb_holo",
-      "add"
+      "emit1 noreceive"
+    ],
+    "MB_TickerNeon": [
+      "mb_ticker",
+      "add emit1 noreceive scroll0.12,0"
     ],
     "MB_ShopWindow": [
       "mb_shop",
       "emit0.35"
     ],
-    "MB_ArcadeRoof": [
-      "mb_panels",
-      "rgb0.5,0.48,0.6"
-    ],
     "MB_Glass": [
       "mb_glass",
       "alpha0.35"
     ],
+    "MB_GlassFloor": ["mb_glass", "two alpha0.44 emit0.25"],
+    "MB_IonJet": ["mb_neon", "add tint emit1 noreceive scroll0,2.4"],
     "MB_Space": [
       "mb_space",
       "emit1 nofog noreceive"
     ],
-    "MB_DomeWindows": [
-      "mb_hull",
-      ""
-    ],
+    "MB_WindowA": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowB": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowC": ["mb_space", "emit1 nofog noreceive"],
+    "MB_WindowD": ["mb_space", "emit1 nofog noreceive"],
     "MB_PortalFrame": [
       "mb_hull",
       "rgb0.8,0.85,1"
-    ],
-    "MB_PortalNeon": [
-      "mb_neon",
-      "emit1 rgb0.4,0.95,1.2"
-    ],
-    "MB_PortalLamp": [
-      "mb_neon",
-      "emit1 rgb1,0.8,0.4"
     ],
     "MB_PortalFilm": [
       "mb_portal",
@@ -156,9 +143,11 @@
       "mb_moonrock",
       "tint nofog"
     ],
+    "MB_CraterScuff": ["mb_regolith", "tint nofog"],
+    "MB_RoverLamp": ["mb_neon", "emit1 nofog rgb1,0.55,0.18"],
     "MB_Skyline": [
       "mb_cut_skyline",
-      "cutout"
+      "cutout tint emit0.28"
     ],
     "Prop_mb_rover": [
       "mb_rover",
@@ -211,6 +200,9 @@
     ],
     "aniso": [
       "mb_deckroad",
+      "mb_ticker",
+      "mb_holo",
+      "mb_shop",
       "mb_pad",
       "mb_plaza",
       "mb_regolith"

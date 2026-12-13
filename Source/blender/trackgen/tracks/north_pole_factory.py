@@ -19,6 +19,9 @@ DOOR_H = 12.0      # clear height of the doors
 TRUSS_STEP = 30.0  # spacing of the roof trusses along the hall
 STOMPERS = (130.0, 190.0, 250.0, 310.0)  # x of the stompers over the belt, halfway between the roof trusses
 PERIOD = 3.2       # one stomp cycle (s)
+# Unity puts the presses and post sleighs in one physical clip. Repeat the presses through a whole flight.
+STAMPS_PER_FLIGHT = 5
+FLIGHT_PERIOD = STAMPS_PER_FLIGHT * PERIOD
 WAVE = 0.9         # each stomper's cycle runs this much later than the one before (s), a fast kart's travel time
 UP_AT, DOWN_AT = 7.0, 0.25  # height of the press head's bottom over the belt when raised and when down
 # Press head across the belt, high, along it. Each covers two fifths of the belt from its own side, so the swerve from
@@ -51,6 +54,7 @@ def build(ctx, hall: tuple, belt_z: float) -> None:
     _side_conveyor(ctx, machines, movers, hall, fy)
     _stompers(ctx, machines, movers, hall, fy, belt_z)
     _gears(ctx, movers, hall, fy)
+    _sorting_racks(ctx, fy)
     _workshop(ctx, machines, hall, fy)
     ctx.details.append(machines)
     x0, z0, x1, z1 = hall
@@ -60,11 +64,37 @@ def build(ctx, hall: tuple, belt_z: float) -> None:
     ctx.layout.setdefault("sounds", []).extend(
         {"clip": "np_factory.ogg", "pos": [x, fy + 6.0 * g, (z0 + z1) / 2], "volume": 0.75, "full": 24.0, "fade": 80.0}
         for x in (x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75))
-    lighting = ctx.layout.setdefault("lighting", {"minimum": 0.3, "sunShadowStrength": 0.6})
+    lighting = ctx.layout.setdefault("lighting", {"minimum": 0.18, "sunShadowStrength": 0.82, "indirectIntensity": 0.85})
     lighting.setdefault("emitters", []).append(
         {"label": "Hall lamp", "objectPattern": "HallLamps*", "materialPattern": "NP_HallLamp*", "glowColor": [1.0, 0.78, 0.5],
          "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.82, 0.6], "lightIntensity": 4.0, "lightRange": 20,
          "offset": 0.5, "mergeDistance": 1})
+
+
+def _sorting_racks(ctx, fy: float) -> None:
+    """Loaded parcel racks screen the belt from the west doors without crossing either driving corridor."""
+    t = ctx.world.track
+    x, z = np.array([1., 0., 0.]), np.array([0., 0., 1.])
+    mesh = MeshData("ParcelSorting", [t.mat(m) for m in ("Wood", "Wrap", "Brass", "HallLamp", "Iron")])
+    walls = MeshData("COL_ParcelSorting", ["COL"])
+    for cx, length, height in ((86., 14., 10.), (113., 10., 8.)):
+        c = np.array([cx, fy + height / 2 - 0.25, -216.])
+        mesh.box(1, c, x * length, UP * height / 2, z * 5, uv_scale=6)
+        walls.box(0, c, x * length, UP * height / 2, z * 5)
+        for along in (-length, 0., length):
+            mesh.box(0, c + x * along, x * 0.4, UP * (height / 2 + 0.7), z * 5.55, uv_scale=3)
+        for lift in (-height / 2 + 0.5, 0., height / 2):
+            mesh.box(0, c + UP * lift, x * (length + 0.5), UP * 0.35, z * 5.4, uv_scale=3)
+        mesh.box(2, c, x * (length + 0.1), UP * (height / 2 + 0.1), z * 0.65, uv_scale=3)
+        # A low work light and the parcels around the corner become visible only once alongside the racks.
+        light = np.array([cx, fy + height + 0.4, -210.4])
+        mesh.box(4, light + UP * 0.45, x * 1.5, UP * 0.25, z * 0.8)
+        mesh.box(3, light, x * 1.1, UP * 0.18, z * 0.55)
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": (light - UP * 0.5).tolist(), "color": [1., 0.67, 0.3], "intensity": 2.6, "range": 11.})
+        ctx.props.occupied.append((cx, -216., float(np.hypot(length, 5.5)) + 1))
+    ctx.details.append(mesh)
+    ctx.walls.append(walls)
 
 
 def _crossings(world, x: float) -> list:
@@ -97,29 +127,36 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
     top = fy + WALL_H * g
     base = fy - 1.5
     tile = BRICK_TILE * g
+    walls = MeshData("COL_ToyFactoryWalls", ["COL"])
     for z, out in ((z0, -1.0), (z1, 1.0)):
         mesh.box(0, np.array([(x0 + x1) / 2, (base + top) / 2, z]), np.array([(x1 - x0) / 2 + t, 0, 0]), UP * (top - base) / 2,
                  np.array([0, 0, t]), uv_scale=tile)
+        walls.box(0, np.array([(x0 + x1) / 2, (base + top) / 2, z]), np.array([(x1 - x0) / 2 + t, 0, 0]), UP * (top - base) / 2,
+                  np.array([0, 0, t]))
         _bands(mesh, np.array([x0 - t, 0, z]), np.array([x1 + t, 0, z]), np.array([0, 0, out]), t, base, top, fy, g)
+        # Seat pilasters inside the plinth and finish them inside the cornice.
+        foot, cap = fy, top - 0.5 * g
         for x in np.arange(x0 + 6.0 * g, x1, 16.0 * g):
-            mesh.box(0, np.array([x, (base + top) / 2, z + out * (t + 0.35 * g)]), np.array([1.0 * g, 0, 0]), UP * (top - base) / 2,
+            mesh.box(0, np.array([x, (foot + cap) / 2, z + out * (t + 0.35 * g)]), np.array([1.0 * g, 0, 0]), UP * (cap - foot) / 2,
                      np.array([0, 0, 0.4 * g]), uv_scale=tile)
         for x in np.arange(x0 + 14.0 * g, x1 - 8.0 * g, 16.0 * g):
             for y in (fy + 7.0 * g, fy + 12.5 * g):
                 _window(mesh, np.array([x, y, z]), t, g, out)
     for x in (x0, x1):
         doors = sorted((max(a - 1.2 * g, z0), min(b + 1.2 * g, z1)) for a, b in _crossings(ctx.world, x) if b > z0 and a < z1)
-        solid, at = [], z0
+        solid, at = [], z0 + t
         for a, b in doors:
             if a > at:
                 solid.append((at, a))
             at = max(at, b)
-        if at < z1:
-            solid.append((at, z1))
+        if at < z1 - t:
+            solid.append((at, z1 - t))
         out = -1.0 if x == x0 else 1.0
         for a, b in solid:
             mesh.box(0, np.array([x, (base + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - base) / 2,
                      np.array([0, 0, (b - a) / 2]), uv_scale=tile)
+            walls.box(0, np.array([x, (base + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - base) / 2,
+                      np.array([0, 0, (b - a) / 2]))
             _bands(mesh, np.array([x, 0, a]), np.array([x, 0, b]), np.array([out, 0, 0]), t, base, top, fy, g)
         main_door = max(doors, key=lambda door: abs((door[0] + door[1]) / 2 - belt_z))
         for a, b in doors:
@@ -132,11 +169,13 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
             lintel = fy + DOOR_H * g
             mesh.box(0, np.array([x, (lintel + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - lintel) / 2,
                      np.array([0, 0, (b - a) / 2]), uv_scale=tile)
+            walls.box(0, np.array([x, (lintel + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - lintel) / 2,
+                      np.array([0, 0, (b - a) / 2]))
             for z in (a, b):
                 mesh.box(4, np.array([x, fy + DOOR_H * g / 2 - 0.5, z]), np.array([t + 0.5 * g, 0, 0]), UP * (DOOR_H * g / 2 + 0.5),
                          np.array([0, 0, 0.8 * g]), uv_scale=2.0 * g)
-            mesh.box(4, np.array([x, lintel + 0.6 * g, (a + b) / 2]), np.array([t + 0.5 * g, 0, 0]), UP * 0.6 * g,
-                     np.array([0, 0, (b - a) / 2 + 0.8 * g]), uv_scale=2.0 * g)
+            mesh.box(4, np.array([x, lintel + 0.55 * g, (a + b) / 2]), np.array([t + 0.6 * g, 0, 0]), UP * 0.65 * g,
+                     np.array([0, 0, (b - a) / 2 + 0.9 * g]), uv_scale=2.0 * g)
         # The gable over the end wall, seen from both sides.
         zm = (z0 + z1) / 2
         for face in (-1.0, 1.0):
@@ -148,6 +187,7 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
                 mesh.tri(0, *ids)
             else:
                 mesh.tri(0, ids[2], ids[1], ids[0])
+    ctx.walls.append(walls)
 
 
 def _window(mesh: MeshData, centre: np.ndarray, t: float, g: float, out: float) -> None:
@@ -163,8 +203,8 @@ def _window(mesh: MeshData, centre: np.ndarray, t: float, g: float, out: float) 
     z = centre[2] + out * (t + 0.15 * g)
     mid = np.array([centre[0], centre[1] + 1.8 * g, z])
     for dx in (-2.55, 2.55):
-        mesh.box(5, mid + np.array([dx * g, 0, 0]), np.array([0.2 * g, 0, 0]), UP * 2.0 * g, np.array([0, 0, 0.15 * g]), uv_scale=g)
-    mesh.box(5, mid + UP * 1.95 * g, np.array([2.75 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.2 * g]), uv_scale=g)
+        mesh.box(5, mid + np.array([dx * g, 0, 0]), np.array([0.2 * g, 0, 0]), UP * 1.8 * g, np.array([0, 0, 0.15 * g]), uv_scale=g)
+    mesh.box(5, mid + UP * 1.95 * g, np.array([2.9 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.2 * g]), uv_scale=g)
     mesh.box(5, mid - UP * 1.95 * g + np.array([0, 0, out * 0.2 * g]), np.array([3.0 * g, 0, 0]), UP * 0.2 * g,
              np.array([0, 0, 0.4 * g]), uv_scale=g)
 
@@ -174,9 +214,10 @@ def _bands(mesh: MeshData, a: np.ndarray, b: np.ndarray, out: np.ndarray, t: flo
     """A stone plinth along the foot of a wall from a to b and a white cornice along its top, on its outer face."""
     centre = (a + b) / 2
     along = (b - a) / 2
+    base += 0.2 * g
     mesh.box(6, np.array([centre[0], (base + fy + 2.2 * g) / 2, centre[2]]) + out * (t + 0.1 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.3 * g,
              UP * (fy + 2.2 * g - base) / 2, out * 0.35 * g, uv_scale=3.0 * g)
-    mesh.box(5, np.array([centre[0], top - 0.5 * g, centre[2]]) + out * (t + 0.2 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.5 * g,
+    mesh.box(5, np.array([centre[0], top - 0.6 * g, centre[2]]) + out * (t + 0.2 * g), along + along / max(np.linalg.norm(along), 1e-6) * 0.5 * g,
              UP * 0.5 * g, out * 0.5 * g, uv_scale=2.0 * g)
 
 
@@ -264,9 +305,8 @@ def _roof(ctx, mesh: MeshData, lights: MeshData, hall: tuple, fy: float) -> None
                      np.array([0, 0, 2.9 * g]), uv_scale=g)
         mesh.box(0, np.array([x, roof_y + height + 0.3 * g, z]), np.array([3.2 * g, 0, 0]), UP * 0.4 * g,
                  np.array([0, 0, 3.2 * g]), uv_scale=BRICK_TILE * g)
-        # Only the 2 outer chimneys smoke. Each smoke is some 90 particles, and the Low preset allows 500 in a frame,
-        # the tyre dust included.
-        if k in (0, 3):
+        # Leave particle headroom for snow bursts and all 6 karts kicking up powder.
+        if k == 0:
             smoke.append({"prefab": "VFX_Smoke", "pos": [x, roof_y + height + 1.5 * g, z], "scale": 3.0})
 
 
@@ -293,7 +333,9 @@ def _trusses(ctx, frame: MeshData, lamps: MeshData, hall: tuple, fy: float, belt
     for k, x in enumerate(np.arange(x0 + TRUSS_STEP * g / 2, x1, TRUSS_STEP * g)):
         frame.box(0, np.array([x, tie, zm]), np.array([0.5 * g, 0, 0]), UP * 0.5 * g, np.array([0, 0, (z1 - z0) / 2]), uv_scale=1.5 * g)
         for z in (z0, z1):
-            _strut(frame, 0, (x, tie + 0.4 * g, z), (x, ridge - 1.0 * g, zm), 0.9 * g)
+            # Butt the rafters against opposite sides of the king post at the ridge.
+            end = zm + np.sign(z - zm) * 0.25 * g
+            _strut(frame, 0, (x, tie + 0.4 * g, z), (x, ridge - 1.0 * g, end), 0.9 * g)
             _strut(frame, 0, (x, tie, (z + zm) / 2), (x, tie + (ridge - tie) * 0.5 - 0.5 * g, (z + zm) / 2), 0.6 * g)
         _strut(frame, 0, (x, tie, zm), (x, ridge - 1.0 * g, zm), 0.7 * g)
         aisle = _aisle_z(main, x, z0, z1)
@@ -339,7 +381,7 @@ def _side_conveyor(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float) ->
         quad, uvs = quad[::-1], uvs[::-1]
     mesh.flat_quad(2, quad, uvs)
     for x in (xa - 6.0 * g, xb + 6.0 * g):
-        mesh.box(0, np.array([x, fy + 4.5 * g, zc]), np.array([7.0 * g, 0, 0]), UP * 4.5 * g, np.array([0, 0, 3.6 * g]), uv_scale=2.0 * g)
+        mesh.box(0, np.array([x, fy + 4.4 * g, zc]), np.array([7.0 * g, 0, 0]), UP * 4.6 * g, np.array([0, 0, 3.6 * g]), uv_scale=2.0 * g)
         mesh.box(1, np.array([x, fy + 4.5 * g, zc]), np.array([7.1 * g, 0, 0]), UP * 1.2 * g, np.array([0, 0, 3.7 * g]), uv_scale=3.0 * g)
         mesh.box(5, np.array([x, fy + 9.6 * g, zc]), np.array([7.3 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, 3.9 * g]), uv_scale=2.0 * g)
     speed = PUSH * 2.0  # the layout's metres a second, twice the game's
@@ -360,7 +402,7 @@ def _side_conveyor(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float) ->
             w, h, dd = (float(rng.uniform(1.4, 2.4)) * g for _ in range(3))
             gift.box(0, np.array([0, h / 2, 0]), np.array([w / 2, 0, 0]), UP * h / 2, np.array([0, 0, dd / 2]), uv_scale=2.0 * g)
             gift.box(1, np.array([0, h / 2, 0]), np.array([w / 2 + 0.03, 0, 0]), UP * (h / 2 + 0.03), np.array([0, 0, 0.18 * g]), uv_scale=g)
-            gift.box(1, np.array([0, h / 2, 0]), np.array([0.18 * g, 0, 0]), UP * (h / 2 + 0.03), np.array([0, 0, dd / 2 + 0.03]), uv_scale=g)
+            gift.box(1, np.array([0, h / 2, 0]), np.array([0.18 * g, 0, 0]), UP * (h / 2 + 0.06), np.array([0, 0, dd / 2 + 0.03]), uv_scale=g)
             gift.box(1, np.array([0, h + 0.25 * g, 0]), np.array([0.5 * g, 0, 0]), UP * 0.25 * g, np.array([0, 0, 0.5 * g]), uv_scale=g)
             movers.append(gift)
             entry = {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name}
@@ -405,8 +447,8 @@ def _stompers(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float, belt_z:
         for side in (-1.0, 1.0):
             foot = np.array([x, y0 - 0.5, belt_z + side * post])
             mesh.box(0, foot + UP * 9.0 * g, np.array([0.9 * g, 0, 0]), UP * 9.0 * g, np.array([0, 0, 0.9 * g]), uv_scale=2.0 * g)
-            mesh.box(5, foot + UP * 3.0 * g, np.array([1.0 * g, 0, 0]), UP * 3.0 * g, np.array([0, 0, 1.0 * g]), uv_scale=2.0 * g)
-        mesh.box(0, np.array([x, y0 + 16.0 * g, belt_z]), np.array([1.1 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, post + 0.9 * g]),
+            mesh.box(5, foot + UP * 3.1 * g, np.array([1.0 * g, 0, 0]), UP * 2.9 * g, np.array([0, 0, 1.0 * g]), uv_scale=2.0 * g)
+        mesh.box(0, np.array([x, y0 + 16.0 * g, belt_z]), np.array([1.1 * g, 0, 0]), UP * 0.6 * g, np.array([0, 0, post + 1.1 * g]),
                  uv_scale=2.0 * g)
         housing_lo, housing_hi = y0 + (UP_AT + HEAD[1] + 0.2) * g, y0 + 18.0 * g
         mesh.box(1, np.array([x, (housing_lo + housing_hi) / 2, zc]), np.array([head_z / 2 + 0.6 * g, 0, 0]),
@@ -421,16 +463,18 @@ def _stompers(ctx, mesh: MeshData, movers: list, hall: tuple, fy: float, belt_z:
                  uv_scale=2.0 * g)
         for axis in (np.array([head_x / 2 + 0.05, 0, 0]), np.array([0, 0, head_z / 2 + 0.05])):
             other = np.array([0, 0, 0.5 * g]) if axis[0] else np.array([0.5 * g, 0, 0])
-            head.box(2, UP * (head_y / 2 + 0.4 * g), axis, UP * (head_y / 2 - 0.35 * g), other, uv_scale=g)
+            inset = 0.35 if axis[0] else 0.3
+            head.box(2, UP * (head_y / 2 + 0.4 * g), axis, UP * (head_y / 2 - inset * g), other, uv_scale=g)
         head.box(1, UP * (head_y + rod / 2), np.array([0.7 * g, 0, 0]), UP * rod / 2, np.array([0, 0, 0.7 * g]), uv_scale=2.0 * g)
         movers.append(head)
         phase = k * WAVE
-        times = sorted({0.0, PERIOD, *((b + phase) % PERIOD for b in (0.0, 1.4, 1.65, 2.3))})
+        times = sorted({0.0, FLIGHT_PERIOD, *(round((t + phase + i * PERIOD) % FLIGHT_PERIOD, 6)
+                                               for i in range(STAMPS_PER_FLIGHT) for t in (0.0, 1.4, 1.65, 2.3))})
         # Turned so the head's local x runs across the belt (the computer drivers' dodge reads its width there).
         rot = [0.0, 0.70710678, 0.0, 0.70710678]
         keys = [[t, x, y0 + stomp_height(t, phase) * g, zc, *rot] for t in times]
         ctx.layout.setdefault("movers", []).append(
-            {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name, "period": PERIOD, "keys": keys,
+            {"name": name, "model": f"{world.track.prefix.lower()}_movers", "object": name, "period": FLIGHT_PERIOD, "keys": keys,
              "hazard": "Stomp", "aiAvoids": True, "collider": [head_x + 0.4 * g, head_y + rod, head_z + 0.4 * g],
              "sound": "np_stomp.ogg", "soundVolume": 0.85, "soundRange": [5.0, 40.0]})
         ctx.props.occupied.append((x, zc, 2.0 * g))

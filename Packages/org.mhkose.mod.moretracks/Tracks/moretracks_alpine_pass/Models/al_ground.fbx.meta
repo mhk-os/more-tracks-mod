@@ -12,6 +12,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Crossroad
+    second: {fileID: 2100000, guid: 63d8b8d7b7c7d465db1edd3c554c1740, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_GlacierSnow
+    second: {fileID: 2100000, guid: 236f38491f1984a2981520a1ec07fe99, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Gravel
     second: {fileID: 2100000, guid: e6df84b42971249e7b5b4d97e5ce757a, type: 2}
   - first:
@@ -29,6 +39,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AL_Kerb
     second: {fileID: 2100000, guid: b444afb69da93452c824a733a3421eab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Piste
+    second: {fileID: 2100000, guid: 676d801eea39447cf89a4f949fb279d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Piste_Blend
+    second: {fileID: 2100000, guid: 50bfabdde27614f559037c917a061fd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Planks
+    second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -54,6 +79,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: AL_Snow_Blend
     second: {fileID: 2100000, guid: af93a2e26dd194b8b9a9d5452a2912cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Wall
+    second: {fileID: 2100000, guid: bc70003f0f083414d9d245601d1e9b2f, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

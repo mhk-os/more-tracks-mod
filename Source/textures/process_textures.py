@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import cave_snow
 import texlib as tx
 
 TULIP_COLOURS = {"red": None, "yellow": 0.13, "pink": 0.93, "orange": 0.06, "purple": 0.78}
@@ -77,11 +78,15 @@ def tulip_valley(img, out: Path) -> None:
 def alpine_pass(img, bands: Path, out: Path) -> None:
     band(tx.alpha_crop(bands / "al_pines.png"), out / "al_cut_pines.png")
     band(tx.alpha_crop(bands / "al_pine_cards.png"), out / "al_cut_pine.png")
-    road_surface(img("al_snowroad"), out / "al_snowroad.png")
+    snow = tx.vertical_tile(tx.load(img("al_snowroad"), 512))
+    alpha = tx.blob_alpha(512, 512, 14)
+    tx.save(np.dstack([snow, alpha]), out / "al_snowroad.png")
     tx.save(tx.tone(tx.crossfade_tile(tx.load(img("al_ice"), 1024)), 0.55, 0.18), out / "al_ice.jpg")
     tx.save(tx.tone(tx.crossfade_tile(tx.load(img("al_caveice"), 1024)), 0.6, 0.22), out / "al_caveice.jpg")
     tx.save(tx.crossfade_tile(tx.load(img("al_gallery"), 512)), out / "al_gallery.jpg")
     tx.skies(img("tex_al_sky"), out, "al_sky", ("snow",))
+    ice = tx.crossfade_tile(tx.load(img("al_ice"), 512))
+    tx.save(np.dstack([cave_snow.glacier(snow, ice), alpha]), out / "al_glaciersnow.png")
 
 
 def dusty_gulch(img, out: Path) -> None:
@@ -96,7 +101,7 @@ def dusty_gulch(img, out: Path) -> None:
     tx.cutout(tx.fit(tx.alpha_crop(img("cut_dg_scrub")), 512, 512, pad=True), out / "dg_cut_scrub.png")
     tx.save(tx.vertical_tile(tx.load(img("dg_railbed"), 512)), out / "dg_railbed.jpg")
     tx.save(railroad(tx.load(img("dg_railbed"), 512), tx.load(img("dg_trail"), 512)), out / "dg_railroad.jpg")
-    tx.skies(img("tex_dg_sky"), out, "dg_sky", ("rain", "sandstorm"))
+    tx.skies(img("tex_dg_sky"), out, "dg_sky", ("sandstorm",))
 
 
 def coconut_cove(img, bands: Path, out: Path) -> None:

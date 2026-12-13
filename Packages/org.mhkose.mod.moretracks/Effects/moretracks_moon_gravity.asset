@@ -19,7 +19,7 @@ MonoBehaviour:
   hidden: 0
   reaction: {fileID: 0}
   overrides: []
-  duration: 0.35
+  duration: 0.18
   durationFromAnimation: 0
   refreshOnReapply: 1
   exclusiveBuff: 0
@@ -39,6 +39,7 @@ MonoBehaviour:
   invertSteering: 0
   freezeKart: 0
   spinTurns: 0
+  spinTurnsPerSecond: 0
   spinSeconds: 1.5
   steadySpin: 0
   upwardImpulse: 0
@@ -68,6 +69,7 @@ MonoBehaviour:
   ploughsThrough: 0
   knocksProps: 0
   propKnockSpeed: 8
+  hazardBurst: {fileID: 0}
   attachedVfxPrefab: {fileID: 0}
   attachToVisual: 0
   attachMount: 3

@@ -52,7 +52,7 @@ def build(world: World, terrain: Terrain, spec: CoverSpec, rng: np.random.Genera
         case "arch":
             _arch(mesh, m(spec.material), frames, height, rng, g)
         case "icecave":
-            cave = IceCave(frames, height, rng, g)
+            cave = IceCave(frames, height, rng, g, polar=world.track.prefix == "NP")
             cave.build(mesh, m)
             _cap(mesh, world, terrain, road, cave)
         case "tunnel":
@@ -199,7 +199,8 @@ class IceCave:
     the ice (icy False) it is a bare rock tunnel of the inner material through the mountain."""
 
     def __init__(self, frames: list, height: float, rng: np.random.Generator, g: float, inner: str = "CaveIce",
-                 shell: str = "Rock", icy: bool = True):
+                 shell: str = "Rock", icy: bool = True, polar: bool = False):
+        self.polar = polar
         self.frames = frames
         self.rng = rng
         self.g = g
@@ -214,11 +215,106 @@ class IceCave:
         self.swell = [max(a * np.exp(-((f.d - c) / w) ** 2) for c, w, a in bumps) * calm for f, calm in zip(frames, self.calm)]
         self.spans = [f.w + (CAVE_MARGIN + 2.5 * sw) * g for f, sw in zip(frames, self.swell)]
         self.heights = [height * (1.0 + 0.5 * sw) for sw in self.swell]
-        self.rings = [self._ring(k) for k in range(len(frames))]
+        self.rings = [self._ice_ring(k) if icy else self._ring(k) for k in range(len(frames))]
+        if icy:
+            self.profiles = [np.array([[(q - f.c) @ f.r, q[1] - f.c[1]] for q in ring])
+                             for f, ring in zip(frames, self.rings)]
 
     def roof(self, k: int, x: float) -> float:
         """Height of the vault over the road at the fraction x of the half span (-1 to 1) at frame k."""
         return float(np.sqrt(max(1.0 - x * x, 0.0)) * self.heights[k])
+
+    def _ice_ring(self, k: int) -> list:
+        """Fold the Alpine glacier along a tilted fault. In the polar ridge, alternating flutes scallop the walls."""
+        f, g = self.frames[k], self.g
+        t, blend = (f.d - self.frames[0].d) / g, self.calm[k]
+        span, h = self.spans[k], self.heights[k]
+        tilt = np.sin(t * 0.095 + 0.6)
+        row = []
+        for j, a in enumerate(self.angles):
+            x, y = -np.cos(a), np.sin(a)
+            side, i = np.sign(x), min(j, 16 - j)
+            if self.polar:
+                flute = 0.5 + 0.5 * np.cos(t * 0.78 + side * 2.2 + y * 1.8)
+                reach = (1.7 * flute + 0.8 * np.sin(t * 0.16 + side)) * g
+                rise = (1.25 * flute + 0.5 * np.sin(t * 0.32 - j) + 1.5 * tilt * x) * g
+                u = x * (span + reach) + 2.4 * tilt * y * g
+                v = h * y ** 0.68 + y * rise
+            else:
+                shelf = (0.45, 0.2, 1.65, 0.1, 0.85, 0.0, 0.0, 0.0, 0.0)[i]
+                reach = (shelf + 0.72 * np.sin(t * 0.33 + j) + 0.8 * side * tilt) * g
+                u = x * (span + reach) + 2.8 * tilt * y * g
+                ridge = (0.0, 0.1, 0.25, 0.8, 0.9, 0.2, 1.5, 0.4, 1.7)[i]
+                v = h * y ** 0.8 + (ridge + 2.2 * x * tilt + 0.45 * np.sin(t * 0.53 + j)) * y * g
+            # The toes and low shelves never steal space from a lane, even where the high roof leans across it.
+            if i < 4:
+                u = side * max(abs(u), f.w + (0.65 if i == 3 else 1.05) * g)
+            else:
+                v = max(v, 4.35 * g)
+            lat = x * span + (u - x * span) * blend
+            height = y * h + (v - y * h) * blend if i else -1.2 * g
+            row.append(f.c + f.r * lat + UP * height)
+        return row
+
+    def _ceiling(self, k: int, lat: float) -> float:
+        """Lowest actual intersection with the folded roof, including any overhanging shelf."""
+        points = self.profiles[k]
+        hits = [y + (lat - x) * (v - y) / (u - x) for (x, y), (u, v) in zip(points, points[1:])
+                if min(x, u) <= lat <= max(x, u) and x != u]
+        return min(hits, default=0.0)
+
+    def _banks(self, mesh: MeshData, ice: int, snow: int) -> None:
+        """Aprons of broken ice and wind-packed snow taper to the ground at both portals."""
+        g = self.g
+        for side in (-1, 1):
+            last = None
+            for k, f in enumerate(self.frames):
+                t = (f.d - self.frames[0].d) / g
+                drift = 0.52 + 0.26 * np.sin(t * 0.51 + side) + 0.21 * np.cos(t * 1.22 - side)
+                crest = (0.45 + drift + self.swell[k]) * self.calm[k]
+                toe = 0.14 + 0.32 * drift
+                if self.polar:
+                    profile = ((toe, -0.3), (toe + 0.22, crest * 0.45), (0.85, crest * 0.82),
+                               (1.45, crest), (2.5, crest * 0.72), (4.4, -0.6))
+                else:
+                    profile = ((toe, -0.3), (toe + 0.18, crest * 0.52), (1.0, crest * 0.36),
+                               (1.28, crest), (2.5, crest * 0.64), (4.4, -0.6))
+                row = [f.c + f.r * side * (f.w + u * g) + UP * v * g for u, v in profile]
+                if last:
+                    for j in range(len(row) - 1):
+                        quad = (last[j], row[j], row[j + 1], last[j + 1])
+                        uv = tuple((p[0] / (3 * g), p[2] / (3 * g)) for p in quad)
+                        slot = snow if j in ((1, 2, 3) if self.polar else (1, 3)) else ice
+                        mesh.flat_quad(slot, quad[::side], uv[::side])
+                last = row
+
+    def _lip(self, mesh: MeshData, ice: int, snow: int, k: int, outward: int) -> None:
+        """A broken cornice of blue ice and snow projects from the rock around each entrance."""
+        f, g = self.frames[k], self.g
+        direction = outward * f.f
+        rows = []
+        for j, (q, angle) in enumerate(zip(self.rings[k], self.angles)):
+            normal = -np.cos(angle) * f.r + np.sin(angle) * UP
+            shelf = 1.4 + 0.6 * np.sin(2.6 * j + outward) + 0.35 * np.cos(0.7 * j)
+            depth = (1.0 + 0.65 * np.cos(1.7 * j + outward)) if self.polar else (0.6 + 0.6 * (j % 3))
+            rows.append((q, q + g * (direction * depth + normal * 0.16),
+                         q + g * (direction * (depth + 0.35) + normal * shelf),
+                         q + g * (direction * 0.8 + normal * (shelf + 0.6)),
+                         q + g * (normal * (shelf + 1.1) - direction * 0.25)))
+        for j, (a, b) in enumerate(zip(rows, rows[1:])):
+            for i in range(len(a) - 1):
+                slot = snow if i >= 2 and 2 <= j <= 13 else ice
+                quad = (a[i], a[i + 1], b[i + 1], b[i])
+                uv = tuple((u / 3, v / 4) for u, v in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)))
+                mesh.flat_quad(slot, quad[::-outward], uv[::-outward])
+
+    def _ice_tint(self, k: int, j: int) -> tuple:
+        t = (self.frames[k].d - self.frames[0].d) / self.g
+        if self.polar:
+            wave = 0.5 + 0.5 * np.sin(t * 0.17 + j * 0.65)
+            return 0.26 + 0.58 * wave, 0.95 - 0.57 * wave, 1.0
+        shade = 0.52 + 0.15 * np.cos(t * 0.34 - j) + (0.25 if j in (2, 5, 10, 13) else 0)
+        return 0.36 * shade, 0.96 * shade, min(1.0, 1.34 * shade)
 
     def _ring(self, k: int) -> list:
         f, span, h, ph, g = self.frames[k], self.spans[k], self.heights[k], self.phase, self.g
@@ -255,16 +351,25 @@ class IceCave:
             for j in range(len(self.angles) - 1):
                 v0, v1 = j * 1.4 / 3.0, (j + 1) * 1.4 / 3.0
                 ia, ib, oa, ob = rings[k], rings[k + 1], outer[k], outer[k + 1]
-                s = deep * (0.86 + 0.14 * np.sin(k * 0.61 + j * 1.27 + self.phase[0]) * np.sin(k * 0.23 - j * 0.71))
-                tint = (0.82 * s + 0.1, 0.92 * s + 0.05, s) if self.icy else (s, s, s)
-                _both(mesh, ice, (ia[j], ib[j], ib[j + 1], ia[j + 1]), ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), tint)
-                _both(mesh, shell, (oa[j], oa[j + 1], ob[j + 1], ob[j]), ((u0, v0), (u0, v1), (u1, v1), (u1, v0)))
+                if self.icy:
+                    # The ice faces the lane and the rock faces the mountain.
+                    uv = ((u0, v0), (u0, v1), (u1, v1), (u1, v0))
+                    mesh.flat_quad(ice, (ia[j], ia[j + 1], ib[j + 1], ib[j]), uv, self._ice_tint(k, j))
+                    mesh.flat_quad(shell, (oa[j], ob[j], ob[j + 1], oa[j + 1]), ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+                else:
+                    s = deep * (0.86 + 0.14 * np.sin(k * 0.61 + j * 1.27 + self.phase[0]) * np.sin(k * 0.23 - j * 0.71))
+                    _both(mesh, ice, (ia[j], ib[j], ib[j + 1], ia[j + 1]), ((u0, v0), (u1, v0), (u1, v1), (u0, v1)), (s, s, s))
+                    _both(mesh, shell, (oa[j], oa[j + 1], ob[j + 1], ob[j]), ((u0, v0), (u0, v1), (u1, v1), (u1, v0)))
         for inside, outside in ((rings[0], outer[0]), (rings[-1], outer[-1])):
             for j in range(len(self.angles) - 1):
                 uvs = ((j * 0.4, 0), (j * 0.4, 0.9), ((j + 1) * 0.4, 0.9), ((j + 1) * 0.4, 0))
                 _both(mesh, ice, (inside[j], outside[j], outside[j + 1], inside[j + 1]), uvs)
         if not self.icy:
             return
+        snow = mesh.slot(m("CaveSnow"))
+        self._lip(mesh, ice, snow, 0, -1)
+        self._lip(mesh, ice, snow, -1, 1)
+        self._banks(mesh, ice, snow)
         self._icicles(mesh, ice)
         self._spikes(mesh, ice)
         self._columns(mesh, ice)
@@ -277,9 +382,14 @@ class IceCave:
             f, span, sw = self.frames[k], self.spans[k], self.swell[k]
             for _ in range(2 + int(4 * sw)):
                 x = rng.uniform(0.45, 0.95) * (1 if rng.random() < 0.5 else -1)
-                top = f.c + f.r * (x * span) + UP * (self.roof(k, x) - 0.1 * g)
+                ceiling = self._ceiling(k, x * span)
                 length = rng.uniform(0.6, 1.8) * (abs(x) + 0.2) * (1.0 + 0.8 * sw) * g
-                _spike(mesh, ice, top, top - UP * length, rng.uniform(0.12, 0.25) * (1.0 + sw) * g, f)
+                radius = rng.uniform(0.12, 0.25) * (1.0 + sw) * g
+                clearance = 3.8 * g if abs(x) * span < f.w + radius else 1.0 * g
+                length = min(length, ceiling - clearance)
+                if length > 0.25 * g:
+                    root = f.c + f.r * (x * span) + UP * ceiling
+                    _spike(mesh, ice, root + UP * radius, root - UP * length, radius, f)
 
     def _spikes(self, mesh: MeshData, ice: int) -> None:
         """Big ice spikes in clusters, hanging from the vault beyond the barriers and rising from the floor beside the
@@ -299,13 +409,17 @@ class IceCave:
                 if rng.random() < 0.55:
                     # From the vault, over the floor beside the road or (in a chamber) over the road itself.
                     x = side * (rng.uniform(beyond, 0.95) if sw < 0.35 or rng.random() < 0.6 else rng.uniform(0.0, beyond))
-                    top = f.c + f.r * (x * span) + f.f * rng.uniform(-1.0, 1.0) * g + UP * (self.roof(k, x) + 0.3 * g)
-                    length = rng.uniform(0.4, 0.85) * self.roof(k, x) * (1.0 + 0.4 * sw)
-                    # Clear of the floor, and well above the karts over the road.
-                    length = min(length, self.roof(k, x) - (clearance if abs(x) * span < f.w + 0.6 * g else 1.0 * g))
+                    embed = rng.uniform(0.8, 1.2) * g
+                    vault = self.roof(k, x)
+                    length = rng.uniform(0.4, 0.85) * vault * (1.0 + 0.4 * sw)
+                    length = min(length, vault - (clearance if abs(x) * span < f.w + 0.6 * g else 1.0 * g))
                     if length < 1.5 * g:
                         continue
-                    tip = top - UP * length + (f.r * rng.uniform(-0.4, 0.4) + f.f * rng.uniform(-0.4, 0.4)) * g
+                    ceiling = self._ceiling(k, x * span)
+                    top = f.c + f.r * (x * span) + UP * (ceiling + embed)
+                    room = clearance if abs(x) * span < f.w + 0.3 * length else 1.0 * g
+                    tip = top - UP * (embed + min(length, ceiling - room))
+                    tip += (f.r * rng.uniform(-0.4, 0.4) + f.f * rng.uniform(-0.4, 0.4)) * g
                 else:
                     # From the floor between the barrier and the wall, leaning out of the road's way.
                     lat = rng.uniform(f.w + 0.9 * g, max(span - 0.6 * g, f.w + 1.0 * g))
@@ -313,7 +427,10 @@ class IceCave:
                     length = rng.uniform(3.0, 7.5) * (1.0 + 0.6 * sw) * g
                     lean = f.r * side * rng.uniform(0.0, 0.35) + f.f * rng.uniform(-0.25, 0.25) + UP
                     tip = top + lean / np.linalg.norm(lean) * length
-                _ice_spike(mesh, ice, top, tip, rng.uniform(0.18, 0.3) * length, f, rng)
+                radius = rng.uniform(0.18, 0.3) * length
+                if top[1] < f.c[1]:
+                    radius = min(radius, (lat - f.w) * 0.74)
+                _ice_spike(mesh, ice, top, tip, radius, f, rng)
 
     def _columns(self, mesh: MeshData, ice: int) -> None:
         """Ice columns from the floor to the vault in the chambers, waisted in the middle, on alternating sides."""
@@ -326,9 +443,8 @@ class IceCave:
             last = f.d
             side = -side
             lat = (f.w + self.spans[k] + 0.4 * g) / 2
-            x = lat / self.spans[k]
             foot = f.c + f.r * side * lat - UP * 0.6 * g
-            top = f.c + f.r * side * lat + UP * (self.roof(k, x) + 0.6 * g)
+            top = f.c + f.r * side * lat + UP * (self._ceiling(k, side * lat) + 0.9 * g)
             radius = self.rng.uniform(0.7, 1.1) * g
             _pillar(mesh, ice, foot, top, (radius, radius * 0.45, radius * 1.1), f, g)
 
@@ -352,10 +468,18 @@ class IceCave:
 
 
 def _spike(mesh: MeshData, slot: int, base, tip, radius: float, f: Frame, sides: int = 5) -> None:
-    """A cone from a ring round base to tip (icicles, crystals), seen from both sides."""
+    """A closed fan of facets with the root sunk into the ice."""
     ring = [base + (f.r * np.cos(a) + f.f * np.sin(a)) * radius for a in np.linspace(0, 2 * np.pi, sides, endpoint=False)]
-    for k, a in enumerate(ring):
-        _both(mesh, slot, (a, ring[(k + 1) % sides], tip, tip), ((0, 1), (0.2, 1), (0.1, 0), (0.1, 0)))
+    _tip(mesh, slot, ring, tip)
+
+
+def _tip(mesh: MeshData, slot: int, ring: list, tip) -> None:
+    step = 1 if tip[1] < ring[0][1] else -1
+    for i, a in enumerate(ring):
+        b = ring[(i + step) % len(ring)]
+        n = np.cross(b - a, tip - a)
+        n /= max(np.linalg.norm(n), 1e-9)
+        mesh.tri(slot, mesh.vertex(a, n, (0, 1)), mesh.vertex(b, n, (0.3, 1)), mesh.vertex(tip, n, (0.15, 0)))
 
 
 def _ice_spike(mesh: MeshData, slot: int, base, tip, radius: float, f: Frame, rng: np.random.Generator, sides: int = 7) -> None:
@@ -364,7 +488,7 @@ def _ice_spike(mesh: MeshData, slot: int, base, tip, radius: float, f: Frame, rn
     axis = tip - base
     bend = (f.r * rng.uniform(-1, 1) + f.f * rng.uniform(-1, 1)) * 0.06 * np.linalg.norm(axis)
     levels = ((0.0, 1.0), (0.45, 0.62), (0.8, 0.28))
-    angles = np.sort(rng.uniform(0, 2 * np.pi, sides))
+    angles = (np.arange(sides) + rng.uniform(-0.35, 0.35, sides)) * (2 * np.pi / sides)
     jag = rng.uniform(0.75, 1.15, sides)
     rings = []
     for t, share in levels:
@@ -373,8 +497,7 @@ def _ice_spike(mesh: MeshData, slot: int, base, tip, radius: float, f: Frame, rn
     for lo, hi in zip(rings[:-1], rings[1:]):
         for k in range(sides):
             _both(mesh, slot, (lo[k], hi[k], hi[(k + 1) % sides], lo[(k + 1) % sides]), ((0, 0), (0, 1), (0.3, 1), (0.3, 0)))
-    for k in range(sides):
-        _both(mesh, slot, (rings[-1][k], tip, tip, rings[-1][(k + 1) % sides]), ((0, 0), (0.15, 1), (0.15, 1), (0.3, 0)))
+    _tip(mesh, slot, rings[-1], tip)
 
 
 def _pillar(mesh: MeshData, slot: int, foot, top, radii: tuple, f: Frame, g: float, sides: int = 7) -> None:
@@ -477,4 +600,11 @@ def _portal_face(mesh: MeshData, world: World, terrain: Terrain, s, cave: IceCav
         corners = [q[a].copy(), q[a].copy(), q[b].copy(), q[b].copy()]
         corners[0][1], corners[1][1] = bottom[a], max(over[a], bottom[a])
         corners[2][1], corners[3][1] = max(over[b], bottom[b]), bottom[b]
-        _both(mesh, slot, tuple(corners), tuple(side_uv(c, n, 4.0 * cave.g) for c in corners))
+        uv = tuple(side_uv(c, n, 4.0 * cave.g) for c in corners)
+        if cave.icy and (over[a] <= bottom[a] or over[b] <= bottom[b]):
+            # Where the cornice meets the hillside, one end tapers to a point.
+            indices = (0, 2, 3) if over[a] <= bottom[a] else (0, 1, 2)
+            for sign in (-1, 1):
+                mesh.tri(slot, *(mesh.vertex(corners[i], n * sign, uv[i]) for i in indices[::-int(outward) * sign]))
+        else:
+            _both(mesh, slot, tuple(corners), uv)

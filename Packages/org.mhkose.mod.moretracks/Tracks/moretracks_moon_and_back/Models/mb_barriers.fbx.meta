@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Hedge
-    second: {fileID: 2100000, guid: 0212f729cf9534cca9140f7ff5302e6d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Rail
     second: {fileID: 2100000, guid: 67dbdbccff19d4b32aa4bc11bfa13d25, type: 2}
   - first:

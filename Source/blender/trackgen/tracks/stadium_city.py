@@ -10,11 +10,12 @@ from ..props import along_x
 from . import stadium_plan as sd
 from . import stadium_streets as st
 from .stadium_bowl import UP, both, quad
+from .stadium_movers import hen, yaw_quat
 
 
 def build(ctx) -> None:
     ctx.shade.update({"sd_bus": 0.4, "sd_foodtruck": 0.35, "sd_tent": 0.35, "sd_mascot": 0.42, "tree_round": 0.33,
-                      "sd_trophy": 0.3, "tree_poplar": 0.25, "canal_boat": 0.0, "cc_boat": 0.0})
+                      "sd_trophy": 0.3, "tree_poplar": 0.25, "canal_boat": 0.0})
     blocks = st.Blocks()
     ctx.props.blocked = lambda x, z, r: st.blocked(ctx, blocks, x, z, r)
     houses = st.Houses(ctx, blocks)
@@ -225,22 +226,27 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
         for gx in (cx - 4.0, cx + 4.0):
             mesh.box(1, (gx, sd.GROUND + 1.4, gz), (0.15, 0, 0), (0, 1.4, 0), (0, 0, 0.15), uv_scale=1.0)
         mesh.box(1, (cx, sd.GROUND + 2.8, gz), (4.15, 0, 0), (0, 0.15, 0), (0, 0, 0.15), uv_scale=1.0)
-        both(mesh, 2, ((cx - 4.0, sd.GROUND, gz + s * 2.2), (cx - 4.0, sd.GROUND + 2.8, gz), (cx + 4.0, sd.GROUND + 2.8, gz),
+        mesh.flat_quad(2, ((cx - 4.0, sd.GROUND, gz + s * 2.2), (cx - 4.0, sd.GROUND + 2.8, gz), (cx + 4.0, sd.GROUND + 2.8, gz),
                        (cx + 4.0, sd.GROUND, gz + s * 2.2)), ((0, 0), (0, 1.5), (4, 1.5), (4, 0)))
         # The tall catch net behind the goal.
         nz = gz + s * 5.0
-        both(mesh, 2, ((cx - 14.0, sd.GROUND, nz), (cx - 14.0, sd.GROUND + 9.0, nz), (cx + 14.0, sd.GROUND + 9.0, nz),
+        mesh.flat_quad(2, ((cx - 14.0, sd.GROUND, nz), (cx - 14.0, sd.GROUND + 9.0, nz), (cx + 14.0, sd.GROUND + 9.0, nz),
                        (cx + 14.0, sd.GROUND, nz)), ((0, 0), (0, 4.5), (14, 4.5), (14, 0)))
         for nx in (cx - 14.0, cx, cx + 14.0):
             mesh.box(3, (nx, sd.GROUND + 4.6, nz), (0.12, 0, 0), (0, 4.6, 0), (0, 0, 0.12), uv_scale=1.0)
     # A low fence round the pitch.
     fw, fh = hw + 6.0, hh + 9.0
     fence = [(cx - fw, cz - fh), (cx - fw, cz + fh), (cx + fw, cz + fh), (cx + fw, cz - fh)]
+    if k == 0:
+        # The walk behind the trophy reaches the north fence of the practice pitch.
+        wall = MeshData("COL_PracticeFence", ["COL"])
+        wall.box(0, (cx, sd.GROUND + 0.6, cz + fh), (fw, 0, 0), UP * 0.9, (0, 0, 0.08))
+        ctx.walls.append(wall)
     for a, b in zip(fence, fence[1:] + fence[:1]):
         length = float(np.hypot(b[0] - a[0], b[1] - a[1]))
-        both(mesh, 2, ((a[0], sd.GROUND, a[1]), (a[0], sd.GROUND + 1.4, a[1]), (b[0], sd.GROUND + 1.4, b[1]), (b[0], sd.GROUND, b[1])),
+        mesh.flat_quad(2, ((a[0], sd.GROUND, a[1]), (a[0], sd.GROUND + 1.35, a[1]), (b[0], sd.GROUND + 1.35, b[1]), (b[0], sd.GROUND, b[1])),
              ((0, 0), (0, 0.7), (length / 2.0, 0.7), (length / 2.0, 0)))
-        both(mesh, 3, ((a[0], sd.GROUND + 1.35, a[1]), (a[0], sd.GROUND + 1.5, a[1]), (b[0], sd.GROUND + 1.5, b[1]), (b[0], sd.GROUND + 1.35, b[1])),
+        mesh.flat_quad(3, ((a[0], sd.GROUND + 1.35, a[1]), (a[0], sd.GROUND + 1.5, a[1]), (b[0], sd.GROUND + 1.5, b[1]), (b[0], sd.GROUND + 1.35, b[1])),
              ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
     for sx, sz in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
         q = np.array([cx + sx * (fw + 1.0), 0.0, cz + sz * (fh - 18.0)])
@@ -250,13 +256,24 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
         head = q + UP * 18.2 - np.array([sx, 0, 0]) * 0.6
         quad(mesh, 4, (head + np.array([0, -0.9, -2.0]), head + np.array([0, 0.9, -2.0]), head + np.array([0, 0.9, 2.0]),
                        head + np.array([0, -0.9, 2.0])), ((0, 0), (0, 1), (2, 1), (2, 0)), face)
+        if sx == (1 if k == 2 else -1):
+            ctx.layout.setdefault("bakedLights", []).append({
+                "pos": (head + face).tolist(), "color": [0.68, 0.83, 1.0], "intensity": 5, "range": 23,
+            })
     for j in range(8):
         _cone(mesh, np.array([cx + (j % 2 * 2 - 1) * 3.0, sd.GROUND, cz - hh + 22.0 + j * 5.0]))
     for j in range(6):
-        prop = ("sd_player_red", "sd_player_blue")[(j + k) % 2]
-        x, z = cx + p.r(-hw + 6, hw - 6), cz + p.r(-hh + 16, hh - 16)
-        p.place(prop, "Training", x, z, p.r(0, 360), 1.8, 0.0, force=True)
-    p.place("sd_goalkeeper", "Training", cx + p.r(-2, 2), cz + hh - 3.0, 180.0, 1.8, 0.0, force=True)
+        # Warm up in pairs facing each other across the cone lane.
+        side = 1 if j % 2 else -1
+        x, z = cx + side * p.r(12, hw - 6), cz + (j // 2 - 1) * 22 + p.r(-5, 5)
+        face = yaw_quat(-side * np.pi / 2 + p.r(-0.2, 0.2))
+        hen(ctx, f"Practice{k}_{j}", ("Red", "Blue")[(j + k) % 2], "Practice",
+            [[0, x, sd.GROUND, z, *face]], 0.66 + 0.03 * j)
+        p.occupied.append((x, z, 2.6))
+    x, z = cx + p.r(-0.6, 0.6), cz + hh - 3
+    keys = [[t, x + dx, sd.GROUND, z, *yaw_quat(np.pi)] for t, dx in ((0, -2), (1.2, 2))]
+    hen(ctx, f"PracticeKeeper{k}", ("Red", "Blue")[k % 2], "Practice", keys, 2.4, keeper=True)
+    p.occupied.append((x, z, 4.6))
 
 
 def _cone(mesh: MeshData, base: np.ndarray) -> None:
@@ -288,7 +305,7 @@ def _stand(mesh: MeshData, x: float, z: float) -> None:
                    (x_back, sd.GROUND - 0.3, z + half)), ((0, 0), (0, 2), (10, 2), (10, 0)), np.array([1.0, 0.0, 0.0]))
     roof = ((x - 2.0, sd.GROUND + 10.0, z - half - 1.0), (x_back + 0.5, sd.GROUND + 11.5, z - half - 1.0),
             (x_back + 0.5, sd.GROUND + 11.5, z + half + 1.0), (x - 2.0, sd.GROUND + 10.0, z + half + 1.0))
-    both(mesh, 12, roof, ((0, 0), (1.5, 0), (1.5, 6), (0, 6)))
+    mesh.flat_quad(12, roof, ((0, 0), (1.5, 0), (1.5, 6), (0, 6)))
     for zz in np.linspace(z - half + 2.0, z + half - 2.0, 6):
         mesh.box(3, (x - 1.0, sd.GROUND + 5.0, zz), (0.15, 0, 0), (0, 5.0, 0), (0, 0, 0.15), uv_scale=1.0)
 
@@ -357,17 +374,29 @@ def plaza(ctx) -> None:
     its flower bed, the cup final billboard on the car park's south face and trees along the road."""
     m = ctx.world.track.mat
     mesh = MeshData("TrophyPlaza", [m("QuayWall"), m("Hedge"), m("Meadow"), m("Concrete"), m("Signs")])
+    walls = MeshData("COL_TrophyIsland", ["COL"])
     x, z, rad = sd.TROPHY_ISLAND
     c = np.array([x, sd.GROUND, z])
     ring = [c + np.array([np.cos(a), 0.0, np.sin(a)]) * rad for a in np.linspace(0, 2 * np.pi, 25)]
     inner = [c + (q - c) * 0.82 for q in ring]
+    mesh.wall_run(3, ring, 0.6, -0.2, 0.6, 2.0)
+    mesh.wall_run(1, inner, 1.4, 0.0, 1.8, 1.5)
+    walls.wall_run(0, inner, 1.4, -0.4, 2.2, 1.5)
     for a, b, ia, ib in zip(ring[:-1], ring[1:], inner[:-1], inner[1:]):
-        mesh.beam(3, a, b, 0.6, -0.2, 0.6, 2.0, ends=False)
-        mesh.beam(1, ia, ib, 1.4, 0.0, 1.1, 1.5, ends=False)
         st.tri(mesh, 2, (c + UP * 0.15, ib + UP * 0.15, ia + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
         st.tri(mesh, 2, (ia + UP * 0.15, ib + UP * 0.15, b + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
+        st.tri(mesh, 2, (ia + UP * 0.15, b + UP * 0.15, a + UP * 0.15), ((0, 0), (0, 1), (1, 1)), UP)
     mesh.box(0, c + UP * 3.5, np.array([5.0, 0, 0]), UP * 3.5, np.array([0, 0, 5.0]), uv_scale=3.0)
     mesh.box(0, c + UP * 7.3, np.array([5.6, 0, 0]), UP * 0.3, np.array([0, 0, 5.6]), uv_scale=3.0)
+    ctx.walls.append(walls)
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            q = c + np.array([dx * 7.5, 0.6, dz * 7.5])
+            mesh.box(3, q, (0.85, 0, 0), UP * 0.4, (0, 0, 0.85))
+            mesh.box(mesh.slot(m("StreetLamp")), q + UP * 0.48, (0.65, 0, 0), UP * 0.1, (0, 0, 0.65))
+            ctx.layout.setdefault("bakedLights", []).append({
+                "pos": (q + UP).tolist(), "color": [1.0, 0.64, 0.23], "intensity": 4, "range": 10,
+            })
     ctx.props.place("sd_trophy", "Trophy Plaza", x, z, 180.0, 3.0, 0.0, force=True, y=sd.GROUND + 7.6)
     ctx.props.occupied.append((x, z, rad + 4.0))
     z0 = sd.CAR_PARK[1]
@@ -375,7 +404,8 @@ def plaza(ctx) -> None:
     ctx.details.append(mesh)
     road = ctx.world.main
     for a, b in st.spans(road, "plaza"):
-        ctx.props.along_road(road, "tree_round", "Plaza Trees", 26.0, 3.0, (0.8, 1.0), 1.0, start=a + 10.0, end=b - 10.0, face=False)
+        ctx.props.along_road(road, "tree_round", "Plaza Trees", 26.0, 5.0, (0.8, 1.0), 1.0, sides=(1.0,),
+                             start=a + 10.0, end=b - 10.0, face=False)
 
 
 def _sign_board(mesh: MeshData, centre: np.ndarray, right: np.ndarray, half_w: float, half_h: float, facing: np.ndarray) -> None:
@@ -389,7 +419,7 @@ def _flag_pole(mesh: MeshData, wall: MeshData, q: np.ndarray, f: np.ndarray, hei
     """A flag pole at q with its flag flying along f, red (colour 0) or blue (1), and a thin wall for the karts."""
     mesh.box(0, q + UP * height / 2, np.array([0.12, 0, 0]), UP * height / 2, np.array([0, 0, 0.12]), uv_scale=2.0)
     u = 0.5 * colour
-    both(mesh, 1, (q + UP * (height - 3.2), q + UP * height, q + f * 5.0 + UP * (height - 0.1), q + f * 5.0 + UP * (height - 3.1)),
+    mesh.flat_quad(1, (q + UP * (height - 3.2), q + UP * height, q + f * 5.0 + UP * (height - 0.1), q + f * 5.0 + UP * (height - 3.1)),
          ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
     r = np.cross(UP, f)
     for side in (f, r):
@@ -428,7 +458,7 @@ def fan_mile(ctx) -> None:
             both(wall, 0, (q - f * 0.6 - UP * 0.5, q - f * 0.6 + UP * 3.0, q + f * 0.6 + UP * 3.0, q + f * 0.6 - UP * 0.5), ((0, 0),) * 4)
             both(wall, 0, (q - r * 0.6 - UP * 0.5, q - r * 0.6 + UP * 3.0, q + r * 0.6 + UP * 3.0, q + r * 0.6 - UP * 0.5), ((0, 0),) * 4)
         top = c + UP * 11.0
-        both(mesh, 2, (top - r * span - UP * 1.6, top - r * span + UP * 1.6, top + r * span + UP * 1.6, top + r * span - UP * 1.6),
+        mesh.flat_quad(2, (top - r * span - UP * 1.6, top - r * span + UP * 1.6, top + r * span + UP * 1.6, top + r * span - UP * 1.6),
              ((0, 0), (0, 1), (1, 1), (1, 0)))
     finish = world.finish
     q = s.point(finish - 26.0) + s.right(finish - 26.0) * (edge + 11.0)

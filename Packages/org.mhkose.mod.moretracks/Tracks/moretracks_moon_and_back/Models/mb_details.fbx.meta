@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_ArcadeRoof
-    second: {fileID: 2100000, guid: dff8d778ff2dc4fbf9640ff01ed47475, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Banner
     second: {fileID: 2100000, guid: 9be34a336a6654d40af0f83c9a5432aa, type: 2}
   - first:
@@ -32,8 +27,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_DomeWindows
-    second: {fileID: 2100000, guid: b773e84d86140467ab9d43c2d085fd78, type: 2}
+      name: MB_CraterScuff
+    second: {fileID: 2100000, guid: 5eba9f040018c4ca9bab6d27cca58c81, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -47,11 +42,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Lamp
-    second: {fileID: 2100000, guid: a3bbbd42b676c461583051c08f31800a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_LaunchPad
     second: {fileID: 2100000, guid: 8558e9689d1c8403eb16d926ea4e7823, type: 2}
   - first:
@@ -62,13 +52,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Neon_Cyan
-    second: {fileID: 2100000, guid: 3cb11c25d47a8467b83bfd859a62176f, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_Neon_Pink
-    second: {fileID: 2100000, guid: 075a5952911e94d34b47dfd950279c11, type: 2}
+      name: MB_Neon
+    second: {fileID: 2100000, guid: 8b0dafef04aba4feb9c40c8e95c91d59, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -87,18 +72,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_PortalLamp
-    second: {fileID: 2100000, guid: 61b290094207246c1a2117ef648dfd3e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_PortalNeon
-    second: {fileID: 2100000, guid: d2ec972187bbd440db932c37394d7e66, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Roof
     second: {fileID: 2100000, guid: 76ea653042528413ca3eddf8de5b38fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_RoverLamp
+    second: {fileID: 2100000, guid: 0731ffbf8592548a8b72f64888cb980a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -107,13 +87,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Space
-    second: {fileID: 2100000, guid: bbde3533733da42d8aa1032196f68cc6, type: 2}
+      name: MB_SkyRoad
+    second: {fileID: 2100000, guid: e55087b77204748cf9ef724c204f851e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_Skyline
+    second: {fileID: 2100000, guid: 9c0147c94b36f47748958f77dff569e3, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MB_Steel
     second: {fileID: 2100000, guid: b66652176b21e470fb26028553731c34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_TickerNeon
+    second: {fileID: 2100000, guid: 5257d9e6d21e24b798bf66ad418a7e7f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -129,6 +119,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: MB_Water
     second: {fileID: 2100000, guid: 4565b3c76dc8d46ff8437f32da50036f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowA
+    second: {fileID: 2100000, guid: a3227278cf5de4b708e252055d9a5bec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowB
+    second: {fileID: 2100000, guid: 46dbcbb41399147229c4f7196a757893, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowC
+    second: {fileID: 2100000, guid: 4356ef0805aa547168cb8f3b56309a35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_WindowD
+    second: {fileID: 2100000, guid: 03182d73fb5594578b2266fe99295bd5, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

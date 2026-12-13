@@ -66,7 +66,7 @@ Material:
     - _Flipbook: {r: 1, g: 0, b: 0, a: 0}
     - _Glitch: {r: 0, g: 0, b: 12, a: 0.2}
     - _GlitchOrigin: {r: 0, g: 0, b: 0, a: 0}
-    - _GlowColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+    - _GlowColor: {r: 0.73, g: 0.92, b: 1, a: 1}
     - _MeltForward: {r: 0, g: 0, b: 1, a: 0}
     - _MeltHeat: {r: 0, g: 0, b: 0, a: 0}
     - _MeltOrigin: {r: 0, g: 0, b: 0, a: 0}

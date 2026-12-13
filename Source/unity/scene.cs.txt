@@ -59,8 +59,26 @@ var foliage = model(p + "_foliage", visual, "Foliage");
 foreach (var r in foliage.GetComponentsInChildren<MeshRenderer>())
     if (!r.name.StartsWith("Reeds_") && !r.name.StartsWith("TulipRows_")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+// Hide distant clusters behind the haze in long, open worlds. Keep their full bounds in view
+// until the nearest edge clears the draw radius. Never cull the sky or the collision meshes.
+var drawDistance = layout["unity"]["drawDistance"];
+if (drawDistance != null)
+{
+    foreach (var r in visual.GetComponentsInChildren<MeshRenderer>())
+    {
+        var lod = r.gameObject.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(0.1f, new Renderer[] { r }) });
+        lod.localReferencePoint = r.transform.InverseTransformPoint(r.bounds.center);
+        var scale = r.transform.lossyScale;
+        // A 60-degree camera occupies 2*tan(30 degrees) units of height per metre.
+        lod.size = (2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f) * ((float)drawDistance + r.bounds.extents.magnitude)
+            / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+    }
+}
+
 foreach (var file in new[] { p + "_collision", p + "_collision_terrain" })
 {
+    if (layout["triangles"][file] == null) continue;
     var col = model(file, collision, file.EndsWith("terrain") ? "Terrain" : "Roads");
     foreach (var mf in col.GetComponentsInChildren<MeshFilter>())
     {
@@ -120,6 +138,8 @@ foreach (var q in layout["gantryPosts"])
 }
 
 var report = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/report.json"));
+var recipePath = "Source/unity/recipes/" + Track + ".json";
+var cullBelow = System.IO.File.Exists(recipePath) ? Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(recipePath))["cullBelow"] : null;
 var propsRoot = child(visual, "Props");
 var groups = new System.Collections.Generic.Dictionary<string, GameObject>();
 var counts = new System.Collections.Generic.Dictionary<string, int>();
@@ -141,6 +161,14 @@ foreach (var item in layout["props"])
     go.transform.position = V(item["pos"]);
     go.transform.rotation = Quaternion.Euler(0f, (float)item["yaw"], 0f);
     go.transform.localScale = Vector3.one * (float)item["scale"];
+    // Small plants and animals disappear into the painted field before the horizon. Keep their colliders.
+    var fraction = cullBelow == null ? null : cullBelow[name];
+    if (fraction != null)
+    {
+        var lod = go.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD((float)fraction, go.GetComponentsInChildren<Renderer>()) });
+        lod.RecalculateBounds();
+    }
     var sails = go.transform.Find("Sails");
     if (sails != null)
     {
@@ -203,30 +231,40 @@ System.Action<GameObject, Vector3, Vector3> addBox = (prefab, q, fwd) =>
     go.transform.position = q + Vector3.up * 0.63f;
     go.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
 };
-// Boxes keep 40 m before and 25 m after a jump, so they never sit on a kicker or where the karts land.
-System.Func<float, float> clearOfJumps = d =>
+// Keep the take-offs, landings and the stretch a portal skips free of boxes.
+var exclusions = new System.Collections.Generic.List<Vector2>();
+foreach (var j in layout["jumps"]) exclusions.Add(new Vector2((float)j["from"] - 40f, (float)j["to"] + 25f));
+if (layout["zones"] != null)
+    foreach (var z in layout["zones"])
+    {
+        if (z["exit"] == null) continue;
+        var a = path.Project(V(z["centre"]));
+        var b = path.Project(V(z["exit"]));
+        if (a < b) exclusions.Add(new Vector2(a - 15f, b + 15f));
+    }
+System.Func<float, float> clearOfObstacles = d =>
 {
     var moved = true;
     while (moved)
     {
         moved = false;
-        foreach (var j in layout["jumps"])
+        foreach (var interval in exclusions)
         {
-            float from = (float)j["from"] - 40f, to = (float)j["to"] + 25f;
-            if (d > from && d < to)
+            if (d > interval.x && d < interval.y)
             {
-                d = to;
+                d = interval.y;
                 moved = true;
             }
         }
     }
     return d;
 };
-// A row of boxes about every 450 m, set across the road's own width (narrow on a railroad's bed).
-var rows = Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f));
+// Discontinuous tracks can space their rows by distance driven rather than the length of the portal gaps.
+var rowDistances = layout["itemRows"] as Newtonsoft.Json.Linq.JArray;
+var rows = rowDistances == null ? Mathf.Max(4, Mathf.RoundToInt(path.Length / 450f)) : rowDistances.Count;
 for (var row = 0; row < rows; row++)
 {
-    var d = clearOfJumps(path.Length * (row + 0.15f) / rows);
+    var d = clearOfObstacles(rowDistances == null ? path.Length * (row + 0.15f) / rows : (float)rowDistances[row]);
     var fwd = path.GetTangent(d);
     var side = Vector3.Cross(Vector3.up, fwd).normalized;
     var spread = Mathf.Min(1f, (path.GetWidth(d) - 1f) / 10.4f);
@@ -234,7 +272,9 @@ for (var row = 0; row < rows; row++)
 }
 foreach (var route in routes) addBox(specialBox, route.GetPoint(route.Length * 0.5f), route.GetTangent(route.Length * 0.5f));
 // One special box on the main road too, about half a lap in and halfway between 2 rows.
-var ds = clearOfJumps(path.Length * (rows / 2 + 0.65f) / rows);
+var mid = rows / 2;
+var ds = clearOfObstacles(rowDistances == null ? path.Length * (mid + 0.65f) / rows :
+    ((float)rowDistances[mid - 1] + (float)rowDistances[mid]) * 0.5f);
 addBox(specialBox, path.GetPoint(ds) + Vector3.Cross(Vector3.up, path.GetTangent(ds)).normalized * Mathf.Min(3.6f, path.GetWidth(ds) * 0.3f), path.GetTangent(ds));
 
 // The trains' cars run round the railway on one looping clip (a PropAnimator on the race clock), the trains evenly
@@ -447,8 +487,7 @@ dso.FindProperty("displayName").stringValue = (string)layout["title"];
 dso.FindProperty("sourceGame").stringValue = "moretracks";
 dso.FindProperty("scene.asset").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
 dso.FindProperty("scene.path").stringValue = ScenePath;
-// The tracks are a bit under 2 km a lap, so 3 laps make a race of the usual length.
-dso.FindProperty("defaultLaps").intValue = 3;
+dso.FindProperty("defaultLaps").intValue = (int?)layout["laps"] ?? 3;
 dso.FindProperty("musicVolume").floatValue = 0.7f;
 dso.FindProperty("music").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Pack + "/Music/moretracks_" + Track + "_music.ogg");
 dso.ApplyModifiedPropertiesWithoutUndo();

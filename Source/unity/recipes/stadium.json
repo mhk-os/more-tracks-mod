@@ -41,6 +41,7 @@
     "RoofTop": ["sd_rooftop", ""],
     "Skyline": ["sd_cut_skyline", "cutout tint"],
     "Ball": ["sd_ball", ""],
+    "Player": ["sd_player", ""],
     "Tram": ["sd_tram", ""],
     "Granite": ["sd_granite", "tint"],
     "Granite_Fade": ["sd_granite", "cutout tint fade"],
@@ -66,11 +67,7 @@
   },
   "shapes": {
     "sd_trophy": "trunk",
-    "sd_mascot": "trunk",
-    "sd_player_red": "trunk",
-    "sd_player_blue": "trunk",
-    "sd_goalkeeper": "trunk",
-    "sd_referee": "trunk"
+    "sd_mascot": "trunk"
   },
   "textures": {
     "cut": ["sd_sign", "sd_bunting", "sd_fanfence"],

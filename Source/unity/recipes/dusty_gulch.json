@@ -1,0 +1,14 @@
+{
+  "cullBelow": {
+    "dg_cactus": 0.036, "tires": 0.023, "dg_wagon": 0.027, "dg_barrels": 0.022,
+    "cow": 0.023, "bush": 0.028, "haybale": 0.021
+  },
+  "materials": {
+    "CanyonTunnel": ["dg_canyon", "tint emit0.19"],
+    "Siding": ["dg_siding", "tint"],
+    "Signboard": ["dg_signs", "emit0.24"],
+    "PitLantern": ["dg_siding", "tint emit0.92"],
+    "SignalLamp": ["dg_siding", "tint emit0.85"]
+  },
+  "textures": {"aniso": ["dg_signs"]}
+}

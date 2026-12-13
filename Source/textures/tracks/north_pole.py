@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
+import cave_snow
 import texlib as tx
 
 BLENDS = ("np_snow",)
@@ -37,8 +38,10 @@ def make(img, bands: Path, out: Path) -> None:
     tx.cutout(Image.fromarray(wreath().astype(np.uint8), "RGBA"), out / "np_wreath.png")
     tx.save(tx.vertical_tile(tx.load(img("tex_np_belt"), 512)), out / "np_belt.jpg")
     tx.save(tx.mirror_tile(tx.load(img("tex_np_wrap"), 512)), out / "np_wrap.jpg")
-    runway = runway_surface(tx.vertical_tile(tx.load(img("al_snowroad"), 512)))
-    tx.save(np.dstack([runway, tx.blob_alpha(512, 512, 14)]), out / "np_runway.png")
+    packed = tx.vertical_tile(tx.load(img("al_snowroad"), 512))
+    runway = runway_surface(packed)
+    alpha = tx.blob_alpha(512, 512, 14)
+    tx.save(np.dstack([runway, alpha]), out / "np_runway.png")
     tx.save(candy(), out / "np_candy.jpg")
     tx.save(window(), out / "np_window.jpg")
     tx.save(enamel(), out / "np_iron.jpg")
@@ -51,6 +54,47 @@ def make(img, bands: Path, out: Path) -> None:
     print(f"band np_cut_litpines: clump aspect {aspect:.2f}")
     tx.skies(img("tex_np_sky"), out, "np_sky", ("snow",))
     tx.save(aurora(img("tex_np_sky_night")), out / "Sky" / "np_sky_night.png")
+    tx.save(np.dstack([post_road(packed), tx.blob_alpha(512, 512, 14)]), out / "np_postroad.png")
+    tx.save(sign("NORTH POLE POST"), out / "np_post.jpg")
+    tx.cutout(channel_arrows(), out / "np_channel.png")
+    frost = cave_snow.polar(packed, tx.crossfade_tile(tx.load(img("tex_np_ice"), 512)))
+    tx.save(np.dstack([frost, alpha]), out / "np_frostsnow.png")
+
+
+def post_road(packed: np.ndarray) -> np.ndarray:
+    """Airmail stripes and a winged star stamped into the packed snow."""
+    h, w = packed.shape[:2]
+    paint = Image.new("RGBA", (w, h))
+    draw = ImageDraw.Draw(paint)
+    red, blue, gold = (196, 24, 53), (24, 67, 117), (251, 186, 36)
+    for sign_x in (-1, 1):
+        for i in range(-1, 12):
+            x = w // 2 + sign_x * 205
+            y = i * h // 12
+            draw.polygon([(x, y), (x, y + 31), (x + 29 * sign_x, y + 47), (x + 29 * sign_x, y + 16)],
+                         fill=red if i % 2 else blue)
+        for k in range(3):
+            x = w // 2 + sign_x * 48
+            y = h // 2 + (k - 1) * 16
+            tip = x + sign_x * (64 - k * 12)
+            draw.polygon([(x, y), (tip, y - 10), (tip - sign_x * 7, y + 3), (x, y + 12)], fill=blue)
+    for r, colour in ((50, blue), (43, gold)):
+        draw.polygon([(w / 2 + np.sin(i * np.pi / 5) * r * (0.5 if i % 2 else 1),
+                       h / 2 - np.cos(i * np.pi / 5) * r * (0.5 if i % 2 else 1)) for i in range(10)], fill=colour)
+    ink = np.asarray(paint)
+    opacity = (ink[:, :, 3] / 255 * RNG.uniform(0.52, 0.84, (h, w)))[:, :, None]
+    return packed * (1 - opacity) + ink[:, :, :3] * opacity
+
+
+def channel_arrows() -> Image.Image:
+    """Warm amber for the coast and turquoise for the seaward route, both edged in midnight blue."""
+    image = Image.new("RGBA", (512, 256))
+    draw = ImageDraw.Draw(image)
+    for x, colour in ((128, (255, 164, 24)), (384, (14, 215, 241))):
+        for scale, fill in ((1.0, (16, 44, 80)), (0.83, (255, 251, 227)), (0.69, colour)):
+            draw.polygon([(x + scale * u, 128 + scale * v) for u, v in
+                          ((-112, -15), (0, -104), (112, -15), (112, 90), (0, 9), (-112, 90))], fill=fill)
+    return image
 
 
 def runway_surface(base: np.ndarray) -> np.ndarray:

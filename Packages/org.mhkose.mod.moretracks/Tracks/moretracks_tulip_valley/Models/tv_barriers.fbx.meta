@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TV_Rope
+    second: {fileID: 2100000, guid: 2fc2bf17bf59d4ba09975cd6ff1a9f07, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TV_Wall
     second: {fileID: 2100000, guid: 5084979e404f747bc9bb66768660d8a9, type: 2}
   - first:

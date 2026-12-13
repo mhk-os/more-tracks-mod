@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MB_GlassFloor
+    second: {fileID: 2100000, guid: 679384a2cf8c341349f2efaf548dd78b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MB_Kerb
     second: {fileID: 2100000, guid: 6cec3e5fb33c64cd0b1a80524ff9f6e5, type: 2}
   - first:

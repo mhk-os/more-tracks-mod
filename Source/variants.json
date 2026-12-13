@@ -37,7 +37,6 @@
         { "option": "core.day", "default": true },
         { "option": "core.night", "scene": true },
         { "option": "core.clear", "default": true },
-        { "option": "core.rain", "scene": true },
         { "option": "core.sandstorm", "scene": true }
       ]
     },
@@ -103,6 +102,58 @@
       "options": [
         { "option": "core.forward", "default": true },
         { "option": "core.reverse", "scene": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.cakelandia",
+      "scene": "moretracks_cakelandia",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_cakelandia",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_cakelandia/moretracks_cakelandia.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.scorpion_dungeon",
+      "scene": "moretracks_scorpion_dungeon",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_scorpion_dungeon",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_scorpion_dungeon/moretracks_scorpion_dungeon.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.forest",
+      "scene": "moretracks_forest",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_forest",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_forest/moretracks_forest.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.the_junction",
+      "scene": "moretracks_the_junction",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_the_junction",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_the_junction/moretracks_the_junction.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
         { "option": "core.day", "default": true },
         { "option": "core.night", "scene": true },
         { "option": "core.clear", "default": true },

@@ -51,6 +51,7 @@ class Context:
     layout: dict = field(default_factory=dict)    # extra layout entries for the scene assembly
     shade: dict = field(default_factory=dict)     # prefab -> ground darkening under it
     walls: list = field(default_factory=list)     # extra wall collision (obstacles on the roads)
+    collision: dict = field(default_factory=dict)  # surface name -> extra driveable mesh or reset floor
 
 
 def to_blender(md: MeshData, scale: float) -> bpy.types.Object:
@@ -141,7 +142,7 @@ def colouring(world: World, ctx: Context):
     return colour
 
 
-def paths(world: World) -> tuple[list, list]:
+def paths(world: World) -> tuple[list, list, list]:
     """Racing line nodes, closer in bends and on the edges of each jump's gap and kickers, and the routes' nodes."""
     s, road = world.main.spline, world.main
     ts, t = [], 0.0
@@ -167,7 +168,7 @@ def paths(world: World) -> tuple[list, list]:
         count = int(np.ceil(sc.spline.length / 7))
         ds = sc.spline.length * np.arange(count + 1) / count
         routes.append({"name": sc.spec.route, "nodes": [{"pos": sc.spline.point(d).tolist(), "width": width(sc, d)} for d in ds]})
-    return nodes, routes
+    return nodes, routes, jump_spans(world, nodes, ts)
 
 
 def closeups(world: World) -> list:
@@ -220,11 +221,17 @@ def keep_clear_of_rail(world: World, props: Props) -> None:
         props.occupied.append((float(q[0]), float(q[2]), 4.0 * world.track.size))
 
 
-def jump_spans(world: World) -> list:
-    """Each main-road jump as distances along the racing line (from the finish) where its first kicker starts and its
-    second one ends."""
-    s = world.main.spline
-    return [{"from": float((j.a - j.spec.ramp - world.finish) % s.length), "to": float((j.b + j.spec.ramp - world.finish) % s.length)}
+def jump_spans(world: World, nodes: list, ts: np.ndarray) -> list:
+    """Use the same 3D chords as TrackPath for box exclusions, even after long climbs or portal links."""
+    positions = np.array([n["pos"] for n in nodes])
+    length = np.linalg.norm(np.roll(positions, -1, axis=0) - positions, axis=1)
+    distance = np.r_[0, np.cumsum(length)]
+    horizontal = np.r_[ts, world.main.spline.length]
+
+    def at(d: float) -> float:
+        return float(np.interp((d - world.finish) % horizontal[-1], horizontal, distance))
+
+    return [{"from": at(j.a - j.spec.ramp), "to": at(j.b + j.spec.ramp)}
             for j in world.jumps if j.road is world.main]
 
 
@@ -257,6 +264,8 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
         node["pos"], node["width"] = pts(node["pos"]), node["width"] * s
     layout["gantryPosts"] = [pts(q) for q in layout["gantryPosts"]]
     layout["centre"] = pts(layout["centre"])
+    if "itemRows" in layout:
+        layout["itemRows"] = pts(layout["itemRows"])
     for c in layout["closeups"]:
         c["eye"], c["target"] = pts(c["eye"]), pts(c["target"])
     for j in layout["jumps"]:
@@ -283,8 +292,18 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
             m["collider"] = pts(m["collider"])
     for z in layout.get("zones", []):
         z["centre"], z["size"] = pts(z["centre"]), pts(z["size"])
-    for item in layout.get("sounds", []) + layout.get("fx", []):
+        if "exit" in z:
+            z["exit"] = pts(z["exit"])
+    regions = layout.get("skyRegions", [])
+    if "skyRegion" in layout:
+        regions = [layout["skyRegion"], *regions]
+    for region in regions:
+        region["centre"], region["size"] = pts(region["centre"]), pts(region["size"])
+    for item in layout.get("sounds", []) + layout.get("fx", []) + layout.get("bakedLights", []):
         item["pos"] = pts(item["pos"])
+    for effect in layout.get("fx", []):
+        if "width" in effect:
+            effect["width"] *= s
     layout["scale"] = s
     layout["objectScale"] = s * size
 
@@ -311,6 +330,8 @@ def main() -> None:
     print(f"TV props {len(props.items)}")
 
     roads = Roads(world)
+    for surface, mesh in ctx.collision.items():
+        roads.col_named(surface).merge(mesh)
     for wall in ctx.walls:
         roads.wall_col.merge(wall)
     groups_of: dict[int, tuple] = {}
@@ -333,7 +354,9 @@ def main() -> None:
     models = ROOT / f"Packages/org.mhkose.mod.moretracks/Tracks/moretracks_{track.name}/Models"
     models.mkdir(parents=True, exist_ok=True)
     cols = terrain.collision(terrain_kinds(world, terrain))
-    terrain_col = cols.pop("Terrain", MeshData("COL_Terrain", ["COL"]))
+    # All playable cells may have their own surface. In that case the road colliders already
+    # contain the whole terrain and there is no separate run-off mesh to import.
+    terrain_col = cols.pop("Terrain", None)
     for name, mesh in cols.items():
         roads.col_named(name).merge(mesh)
     groups = {
@@ -343,10 +366,12 @@ def main() -> None:
         f"{p}_foliage": list(ctx.foliage.meshes.values()),
         f"{p}_sky": [scenery.sky_dome(track)],
         f"{p}_collision": [*roads.cols.values()],
-        f"{p}_collision_terrain": [terrain_col],
+        **({f"{p}_collision_terrain": [terrain_col]} if terrain_col else {}),
         **({f"{p}_mountains": [mountains]} if mountains else {}),
         **ctx.models,
     }
+    if not terrain_col:
+        (models / f"{p}_collision_terrain.fbx").unlink(missing_ok=True)
     stats = {}
     for name, meshes in groups.items():
         col = collection(name, meshes, track.scale)
@@ -354,12 +379,12 @@ def main() -> None:
         stats[name] = sum(len(m) for m in meshes)
         print(f"TV {name}: {len(col.objects)} objects, {stats[name]} triangles")
 
-    racing, routes = paths(world)
+    racing, routes, jumps = paths(world)
     layout = {
         "track": track.name, "prefix": track.prefix, "props": props.items, "racingLine": racing, "routes": routes,
         "gantryPosts": [q.tolist() for q in posts], "gantryForward": world.main.spline.tangent(world.finish).tolist(),
         "centre": list(track.centre), "title": track.title, "unity": track.unity, "triangles": stats,
-        "collision": roads.physics(), "closeups": closeups(world), "jumps": jump_spans(world), **ctx.layout,
+        "collision": roads.physics(), "closeups": closeups(world), "jumps": jumps, **ctx.layout,
         "worldTextures": {track.mat(m): tile * track.size * track.scale for m, tile in track.ground_tiles.items()},
     }
     scale_layout(layout, track.scale, track.size)

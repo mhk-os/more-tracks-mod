@@ -1,0 +1,42 @@
+{
+  "preview": {"from": 602, "aim": 648, "height": 3, "offset": 2, "lift": 7, "fov": 60},
+  "materials": {
+    "Moss": ["fr_moss", "tint"],
+    "Cliff": ["fr_cliff", "tint"],
+    "GravelBank": ["fr_gravel", "tint"],
+    "RockWall": ["fr_cliff", "tint"],
+    "Loam": ["fr_loam", "tint"],
+    "Loam_Fade": ["fr_loam", "cutout tint fade"],
+    "Shingle": ["fr_shingle", "tint"],
+    "Shingle_Fade": ["fr_shingle", "cutout tint fade"],
+    "BrookBed": ["fr_gravel", "tint"],
+    "Planks": ["fr_planks", "tint"],
+    "Planks_Fade": ["fr_planks", "cutout tint fade"],
+    "Flume": ["fr_planks", "rgb0.81,0.66,0.53"],
+    "Heartwood": ["fr_heart", "tint emit0.05"],
+    "Heartwood_Fade": ["fr_heart", "cutout tint fade emit0.05"],
+    "Rings": ["fr_rings", "tint"],
+    "Bark": ["fr_bark", "tint"],
+    "Canopy": ["fr_canopy", "tint"],
+    "Enamel": ["fr_enamel", "tint"],
+    "Shakes": ["fr_planks", "rgb0.32,0.55,0.48"],
+    "Iron": ["mt_rail", "rgb0.32,0.37,0.42"],
+    "Lantern": ["fr_enamel", "emit1 rgb1,0.62,0.13"],
+    "Window": ["fr_enamel", "emit0.88 rgb1,0.76,0.22"],
+    "Badges": ["fr_badges", "emit0.35"],
+    "Current": ["fr_current", "scroll0,-0.83 alpha0.78"],
+    "Ripples": ["fr_current", "scroll0,-0.37 alpha0.32"],
+    "Cascade": ["mt_waterfall", "cutout fall"],
+    "Froth": ["fr_enamel", "emit0.32 rgb0.78,0.94,1"],
+    "Sequoias": ["fr_cut_sequoias", "tint cutout"],
+    "Fern": ["fr_cut_fern", "tint cutout"],
+    "Snag": ["fr_cut_oak", "tint cutout"]
+  },
+  "textures": {
+    "cut": ["fr_cut_sequoias", "fr_cut_fern", "fr_cut_oak"],
+    "fade": ["fr_loam", "fr_shingle", "fr_heart", "fr_planks"],
+    "strip": ["fr_cut_sequoias"],
+    "sky": [],
+    "aniso": ["fr_moss", "fr_cliff", "fr_current", "fr_gravel", "fr_badges", "fr_bark"]
+  }
+}

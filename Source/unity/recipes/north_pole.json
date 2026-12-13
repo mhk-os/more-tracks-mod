@@ -1,4 +1,10 @@
 {
+  "cullBelow": {
+    "np_elf": 0.032, "np_nutcracker": 0.036, "np_gifts": 0.03, "np_lamp": 0.036,
+    "np_horse": 0.03, "np_teddy": 0.03, "np_polarbear": 0.026, "np_igloo": 0.036,
+    "np_reindeer": 0.031, "np_mailbox": 0.025, "al_snowman": 0.031,
+    "al_pine": 0.058, "np_tree": 0.054, "np_gingerbread": 0.041, "np_cottage": 0.04
+  },
   "materials": {
     "Snow": ["np_snow", "tint"],
     "RoofSnow": ["np_snow", "tint"],
@@ -11,6 +17,17 @@
     "Ceiling": ["np_ceiling", ""],
     "Runway": ["np_runway", "tint"],
     "Runway_Fade": ["np_runway", "cutout tint fade"],
+    "FrostSnow": ["np_frostsnow", "tint emit0.12"],
+    "FrostSnow_Fade": ["np_frostsnow", "cutout tint fade emit0.12"],
+    "CaveIce": ["np_iceberg", "tint emit0.28"],
+    "CaveSnow": ["np_snow", "tint emit0.18"],
+    "CaveLamp": ["np_trim", "emit1 rgb0.15,0.7,1"],
+    "PostRoad": ["np_postroad", "tint"],
+    "PostRoad_Fade": ["np_postroad", "cutout tint fade"],
+    "PostSign": ["np_post", "emit0.35"],
+    "BlueLamp": ["np_trim", "emit0.9 rgb0.025,0.65,1"],
+    "GoldLamp": ["np_lampglow", "emit0.9 rgb1,0.55,0.055"],
+    "SignalRed": ["np_trim", "emit0.25 rgb0.94,0.04,0.05"],
     "Belt": ["np_belt", "scroll0,-1.25"],
     "Brick": ["np_brick", "rgb0.9,0.78,0.74"],
     "Window": ["np_window", "emit0.35"],
@@ -34,7 +51,7 @@
   "shapes": {"np_tree": "trunk", "np_lamp": "trunk", "np_nutcracker": "trunk", "np_elf": "trunk", "np_gifts": "low"},
   "textures": {
     "cut": ["np_bulbs", "np_wreath"],
-    "fade": ["np_floor", "np_runway"],
+    "fade": ["np_floor", "np_runway", "np_postroad", "np_frostsnow"],
     "strip": ["np_cut_litpines"],
     "sky": [],
     "aniso": ["np_belt", "np_seaice", "np_floor", "np_runway", "np_candy", "np_hallfloor", "np_ceiling"]

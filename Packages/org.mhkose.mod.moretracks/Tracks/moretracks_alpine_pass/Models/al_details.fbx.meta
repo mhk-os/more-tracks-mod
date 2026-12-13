@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_CaveSnow
+    second: {fileID: 2100000, guid: 9b4b7d7beada3422cbabedea48c2593c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Checker
     second: {fileID: 2100000, guid: eb39c6253c2df4ca6ae8379d1bb5f212, type: 2}
   - first:
@@ -37,13 +42,38 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_GlacierSnow_Fade
+    second: {fileID: 2100000, guid: 8220ed2c9183440ffa794d7577697274, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Ice
     second: {fileID: 2100000, guid: 5d73be2a8d4554a3c8a23afca447b56d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Kerb
+    second: {fileID: 2100000, guid: b444afb69da93452c824a733a3421eab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Planks
+    second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Road_Fade
+    second: {fileID: 2100000, guid: 59f4341b501334c218484ed8b53caa1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Rock
     second: {fileID: 2100000, guid: 3000ba1958a5d43fa902e011035443f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Rope
+    second: {fileID: 2100000, guid: 15a14122719bf458fbf92014a5e24782, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -57,8 +87,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_TurnArrow
+    second: {fileID: 2100000, guid: 25bc49cc39ca34bc997864e2ee838949, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Water
     second: {fileID: 2100000, guid: 7c5e1f7ce58574d00a7a268ebddc83c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_WinchLamp
+    second: {fileID: 2100000, guid: 3ba87eb10f2df46e1a384d72a87b7587, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

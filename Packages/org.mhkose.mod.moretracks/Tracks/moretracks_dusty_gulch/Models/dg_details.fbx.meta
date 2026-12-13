@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DG_PitLantern
+    second: {fileID: 2100000, guid: 64a07721b359f434b8169318324d0705, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: DG_Planks
     second: {fileID: 2100000, guid: c00c96b249a0048eb8e38b35d44851e3, type: 2}
   - first:
@@ -42,8 +47,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DG_Siding
+    second: {fileID: 2100000, guid: c93dae352b59b4eaba7620a53d3ef6c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DG_SignalLamp
+    second: {fileID: 2100000, guid: cdca7f9065b224735b8571805ee904a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DG_Signboard
+    second: {fileID: 2100000, guid: c23340a88ab044606891138c2d8f1387, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: DG_Trail_Fade
     second: {fileID: 2100000, guid: 84f13836b89444fa891b1c905f865861, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: DG_TrainIron
+    second: {fileID: 2100000, guid: c46754872b39c42e8b8284efce262fee, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

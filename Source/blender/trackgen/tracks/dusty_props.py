@@ -6,6 +6,7 @@ import numpy as np
 
 from ..meshdata import MeshData
 from ..track import rock_uv
+from . import dusty_gulch_railway
 
 # Buildings and yard props along each side of the main street, in driving order.
 STREET = {
@@ -19,16 +20,17 @@ STREET = {
 SHADE = {"dg_saloon": 0.42, "dg_watertower": 0.38, "dg_windpump": 0.3, "dg_wagon": 0.26, "tree_round": 0.33,
          "bush": 0.3, "dg_cactus": 0.2, "dg_barrels": 0.18, "cow": 0.18, "haybale": 0.18, "tires": 0.18}
 TOWN_BOX = (-440.0, -470.0, -320.0, -290.0)
-RANCH = (262.0, -36.0)
+RANCH = (259.0, -71.0)
 
 
 def place_all(ctx, hoodoo_centre: tuple) -> None:
+    dusty_gulch_railway.build(ctx)
+    _trail_spurs(ctx)
     town(ctx)
     start_area(ctx)
     ranch(ctx)
-    trail_ends(ctx)
     hoodoos(ctx, hoodoo_centre)
-    crossings(ctx)
+    _telegraph(ctx)
     corners(ctx, 8)
     cacti(ctx)
     boulders(ctx)
@@ -59,7 +61,7 @@ def hoodoos(ctx, centre: tuple, count: int = 34) -> int:
             x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
         radius = rng.uniform(2.2, 4.2)
         q = np.array([[x, z]])
-        if world.clearance(q)[0] < radius + 4.0 or world.water_distance(q)[0] < radius + 3.0 or not p.free(x, z, radius + 1.0):
+        if _apron(x, z) or world.clearance(q)[0] < radius + 4.0 or world.water_distance(q)[0] < radius + 3.0 or not p.free(x, z, radius + 1.0):
             continue
         ground = float(ctx.terrain.surface(q)[0])
         _hoodoo(mesh, np.array([x, ground - 1.0, z]), radius, rng.uniform(9.0, 22.0), rng)
@@ -74,16 +76,16 @@ def _hoodoo(mesh: MeshData, base: np.ndarray, radius: float, height: float, rng)
     drums = int(rng.integers(3, 5))
     y, r = 0.0, radius
     rings = []
+    # Keep corresponding corners above one another. Independently turned drums folded back through the tower.
+    angles = np.linspace(0, 2 * np.pi, sides, endpoint=False) + rng.uniform(0, 2 * np.pi)
+    rays = np.stack((np.cos(angles), np.zeros(sides), np.sin(angles)), axis=1)
     for k in range(drums + 1):
-        wobble = rng.uniform(0.85, 1.1, sides)
-        twist = rng.uniform(0, 2 * np.pi)
-        rings.append([base + np.array([np.cos(twist + a) * r * w, y, np.sin(twist + a) * r * w])
-                      for a, w in zip(np.linspace(0, 2 * np.pi, sides, endpoint=False), wobble)])
-        y += height / drums
-        r *= rng.uniform(0.7, 0.92) if k < drums - 1 else 1.0
-    cap = [q + (q - base) * np.array([0.35, 0, 0.35]) * 1.0 + np.array([0, 0.4, 0]) for q in rings[-1]]
-    rings.append(cap)
-    rings.append([base + np.array([0, y + 1.6, 0]) + (q - base) * np.array([1.1, 0, 1.1]) for q in rings[-2]])
+        y = height * k / drums
+        rings.append(base + [0, y, 0] + rays * r * rng.uniform(0.85, 1.1, (sides, 1)))
+        if k < drums - 1:
+            r *= rng.uniform(0.7, 0.92)
+    for h, flare in ((0.4, 1.5), (1.8, 1.35)):
+        rings.append(base + [0, height + h, 0] + rays * r * flare)
     for lo, hi in zip(rings[:-1], rings[1:]):
         for k in range(sides):
             a, b, c, d = lo[k], hi[k], hi[(k + 1) % sides], lo[(k + 1) % sides]
@@ -97,63 +99,23 @@ def _hoodoo(mesh: MeshData, base: np.ndarray, radius: float, height: float, rng)
         mesh.tri(0, *ids)
 
 
-def crossings(ctx) -> int:
-    """Striped crossing signs on both sides of the road where it runs onto a railroad or the railway crosses it, a
-    water tower by the line, and the telegraph line along it."""
+def _telegraph(ctx) -> None:
+    """Follow the outside of the sand shoulder. The entire railway now lies on drivable roads."""
     world, p = ctx.world, ctx.props
-    if world.rail is None:
-        return 0
-    g = world.track.size
-    s = world.rail
-    ds = np.arange(0.0, s.length, 2.0)
-    on = world.off_road(s.point(ds)[:, [0, 2]]) < 0.5
-    edges = np.flatnonzero(np.diff(on.astype(int)))
-    mesh = MeshData("CrossingSigns", [world.track.mat("Wood"), world.track.mat("Kerb")])
-    signs = 0
-    for a, b in zip(edges[::2], edges[1::2]):
-        for d, back in ((ds[a] - 6.0 * g, -1.0), (ds[b + 1] + 6.0 * g, 1.0)):
-            c, r = s.point(d), s.right(d)
-            q = c + r * 4.5 * g * (1.0 if back > 0 else -1.0)
-            if world.clearance(np.array([q[[0, 2]]]), rail=False)[0] < 0.5:
-                continue
-            _crossbuck(mesh, q, s.tangent(d) * back, g)
-            p.occupied.append((float(q[0]), float(q[2]), 1.5 * g))
-            signs += 1
-    for d in np.arange(200.0, s.length, 700.0):
-        q = s.point(d) + s.right(d) * 9.0 * g
-        if world.clearance(np.array([q[[0, 2]]]), rail=False)[0] > 8.0:
-            p.place("dg_watertower", "Railway", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 1.0)
-    _telegraph(mesh, world, ctx.terrain, g)
-    ctx.details.append(mesh)
-    return signs
-
-
-def _crossbuck(mesh: MeshData, foot: np.ndarray, facing: np.ndarray, g: float) -> None:
-    up = np.array([0.0, 1.0, 0.0])
-    side = np.cross(up, facing)
-    side /= max(np.linalg.norm(side), 1e-9)
-    mesh.box(0, foot + up * 1.9 * g, side * 0.09 * g, up * 2.0 * g, facing * 0.09 * g, uv_scale=1.2 * g)
-    centre = foot + (up * 3.3 + facing * 0.12) * g
-    for tilt in (1.0, -1.0):
-        along = (side + up * tilt) / np.sqrt(2.0)
-        across = np.cross(facing, along)
-        mesh.box(1, centre, along * 0.85 * g, across * 0.12 * g, facing * 0.03 * g, uv_scale=0.6 * g)
-
-
-def _telegraph(mesh: MeshData, world, terrain, g: float, spacing: float = 36.0, offset: float = 6.0) -> None:
-    """Telegraph poles beside the railway with two wires from pole to pole, left out where a pole would stand on a road
-    or in water."""
-    s = world.rail
+    s, g = world.rail, world.track.size
+    mesh = MeshData("Telegraph", [world.track.mat("Wood"), world.track.mat("TrainIron")])
     up = np.array([0.0, 1.0, 0.0])
     tops = []
-    for d in np.arange(0.0, s.length, spacing * g):
+    for d in np.arange(0.0, s.length, 36 * g):
         c, r, t = s.point(d), s.right(d), s.tangent(d)
-        foot = c + r * offset * g
-        xz = np.array([foot[[0, 2]]])
-        if world.clearance(xz, rail=False)[0] < 2.0 or world.water_distance(xz)[0] < 2.0:
+        foot = c - r * 12 * g
+        xz = foot[[0, 2]][None]
+        if (_apron(foot[0], foot[2]) or world.clearance(xz)[0] < 2 or world.water_distance(xz)[0] < 2 or ctx.terrain.capped(xz)[0]
+                or not p.free(foot[0], foot[2], 1.2 * g) or ctx.terrain.normal_at(xz)[0, 1] < 0.92):
             tops.append(None)
             continue
-        foot[1] = float(terrain.surface(xz)[0]) - 0.3
+        foot[1] = float(ctx.terrain.surface(xz)[0]) - 0.3
+        p.occupied.append((foot[0], foot[2], 1.2 * g))
         mesh.box(0, foot + up * 3.8 * g, t * 0.12 * g, up * 4.1 * g, r * 0.12 * g, uv_scale=g)
         arm = foot + up * 7.4 * g
         mesh.box(0, arm, r * 0.9 * g, up * 0.08 * g, t * 0.07 * g, uv_scale=g)
@@ -163,10 +125,11 @@ def _telegraph(mesh: MeshData, world, terrain, g: float, spacing: float = 36.0, 
         if pair is None or nxt is None:
             continue
         for a, b in zip(pair, nxt):
-            mesh.beam(0, a, b, 0.03 * g, -0.015 * g, 0.015 * g, 4.0 * g, ends=False)
+            mesh.beam(1, a, b, 0.05 * g, -0.025 * g, 0.05 * g, 4.0 * g, ends=False)
+    ctx.details.append(mesh)
 
 
-def boulders(ctx, count: int = 420) -> int:
+def boulders(ctx, count: int = 345) -> int:
     """Fallen rocks, lone or in small heaps, near the roads and at the feet of the mesas and the rim."""
     world, rng, terrain, p = ctx.world, ctx.rng, ctx.terrain, ctx.props
     mesh = MeshData("Boulders", [world.track.mat("Canyon")])
@@ -181,7 +144,7 @@ def boulders(ctx, count: int = 420) -> int:
         if placed >= count:
             break
         size = float(rng.choice((0.6, 1.0, 1.6, 2.6), p=(0.35, 0.35, 0.2, 0.1))) * rng.uniform(0.8, 1.2) * world.track.size
-        if not p.free(x, z, size):
+        if _apron(x, z) or not p.free(x, z, size):
             continue
         heap = int(rng.integers(1, 4)) if size < 1.2 * world.track.size else 1
         for _ in range(heap):
@@ -309,17 +272,32 @@ def ranch(ctx) -> None:
     p.scatter("bush", "Ranch", 10, (cx - 60, cz - 50, cx + 60, cz + 50), (0.9, 1.4), 0.5, ring(reach + 0.5, reach + 12.0))
 
 
-def trail_ends(ctx) -> None:
-    """A broken-down wagon and barrels near each end of the trails beside the railroad, off the road."""
-    p = ctx.props
-    g = ctx.world.track.size
-    for sc in ctx.world.shortcuts:
-        s = sc.spline
-        for d, side in ((26.0 * g, 1.0), (s.length - 26.0 * g, -1.0)):
-            q = s.point(d) + s.right(d) * side * (float(sc.barrier_at(d)) + 3.0 * g)
-            p.place("dg_wagon", "Trails", q[0], q[2], p.face_road(q[0], q[2]) + 70.0, 1.0, 0.5)
-            q = s.point(d + 7.0 * g) + s.right(d + 7.0 * g) * side * (float(sc.barrier_at(d + 7.0 * g)) + 1.2 * g)
-            p.place("dg_barrels", "Trails", q[0], q[2], p.r(0, 360), 1.0, 0.2)
+def _apron(x: float, z: float) -> bool:
+    """Leave passing room across the dunes, including the approaches to the rails at either end."""
+    return -199 < x < 207 and -497 < z < -320
+
+
+def _trail_spurs(ctx) -> None:
+    """Rock spurs on the near side of the cuts. Leave the ballast and both passing shoulders in sight."""
+    mesh = MeshData("TrailSpurs", [ctx.world.track.mat("Canyon")])
+    rng = np.random.default_rng(1934)
+    for x, z, radius, height in (
+        # Look for the lone cactus just beyond the mushroom rocks.
+        (386, 240, 4.5, 12), (381, 230, 8, 17), (395, 226, 4.9, 9),
+        (472, -53, 4, 9), (463, -55, 7.5, 14), (452, -48, 6, 11),
+        (298, -405, 3.7, 9), (310, -399, 7, 13), (232, -397, 7, 12),
+        (-270, -439, 3.5, 8), (-275, -433, 7.2, 16), (-269, -437, 3, 10),
+        # Set the rail spurs back far enough for an oncoming train to show before the turn.
+        (-400, -315, 4.8, 12), (-405, -310, 5.3, 15), (115, 290, 4.4, 10), (120, 294, 6, 14),
+        (525, -40, 5, 11), (532, -47, 7, 17), (545, -55, 9, 14),
+        (453, -411, 3, 10), (465, -405, 6.4, 14), (495, -399, 7.3, 17), (480, -453, 6.5, 15),
+    ):
+        y = ctx.terrain.surface(np.array([[x, z]]))[0]
+        _hoodoo(mesh, np.array([x, y - 2, z]), radius, height, rng)
+        ctx.props.occupied.append((x, z, radius + 1))
+    for x, z in ((401, 218), (471, -38), (280, -391), (-262, -430)):
+        ctx.props.place("dg_cactus", "Trails", x, z, 70, 1.1, .3)
+    ctx.details.append(mesh)
 
 
 def corners(ctx, count: int = 4) -> None:
@@ -351,7 +329,7 @@ def cacti(ctx) -> None:
 
     def floor(x: float, z: float) -> bool:
         q = np.array([[x, z]])
-        if x0 < x < x1 and z0 < z < z1:
+        if _apron(x, z) or x0 < x < x1 and z0 < z < z1:
             return False
         if np.hypot(x - RANCH[0], z - RANCH[1]) < 45:
             return False
@@ -361,7 +339,7 @@ def cacti(ctx) -> None:
         return floor(x, z) and world.clearance(np.array([[x, z]]))[0] < 28.0
 
     p.scatter("dg_cactus", "Cacti", 260, _area(ctx), (0.8, 1.3), 2.0, near)
-    p.scatter("dg_cactus", "Cacti", 140, _area(ctx), (0.8, 1.35), 3.0, floor)
+    p.scatter("dg_cactus", "Cacti", 116, _area(ctx), (0.8, 1.35), 3.0, floor)
 
 
 def ground_cover(ctx) -> None:

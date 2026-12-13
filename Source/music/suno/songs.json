@@ -10,11 +10,9 @@
   },
   "alpine_pass": {
     "title": "Alpine Pass",
-    "clip": "b3fbe307-8cbe-4e47-b320-12012614e656",
-    "model": "v6",
-    "style": "instrumental, Alpine folk, Bavarian Ländler, brass band, accordion, zither, tuba oompah, cowbells, brisk, energetic kart racing game music, 150 bpm",
-    "negative_style": "vocals, singing, choir, humming, spoken word",
-    "duration": 60,
+    "score": "scores/alpine_pass.mid",
+    "bpm": 164,
+    "style": "Alpine polka, accordion and clarinet trading the lead over tuba, guitar and dulcimer",
     "fade_out": 0.0
   },
   "dusty_gulch": {
@@ -46,29 +44,56 @@
   },
   "stadium": {
     "title": "Stadium",
-    "clip": "aba1a214-5208-4ee3-bba2-91c50a88dcf5",
-    "model": "v6",
-    "style": "instrumental, stadium rock anthem, live band, stomping drums, handclaps, brass section stabs, distorted electric guitar riffs, sports hype, energetic kart racing game music, 150 bpm",
-    "negative_style": "vocals, singing, choir, humming, spoken word, synth, synthesizer, electronic, EDM, chiptune, synthwave, chanting, shouts, crowd voices",
-    "duration": 60,
-    "fade_out": 2.0
+    "score": "scores/stadium.mid",
+    "bpm": 156,
+    "style": "Stadium funk, call and response between trumpet and trombone, slap bass and drumline",
+    "fade_out": 0.0
   },
   "north_pole": {
     "title": "North Pole",
-    "clip": "fbe2a197-f223-4461-87e1-bbb1163dea19",
-    "model": "v6",
-    "style": "instrumental, festive Christmas orchestral pop, live orchestra, sleigh bells, glockenspiel, celesta, pizzicato strings, brass, bouncy, energetic kart racing game music, 150 bpm",
-    "negative_style": "vocals, singing, choir, humming, spoken word, synth, synthesizer, electronic, EDM, chiptune, synthwave",
-    "duration": 60,
-    "fade_out": 1.0
+    "score": "scores/north_pole.mid",
+    "bpm": 148,
+    "style": "Sleigh ride, clockwork celesta, pizzicato strings, bassoon and sleigh bells",
+    "fade_out": 0.0
   },
   "moon_and_back": {
-    "title": "To Moon and Back",
-    "clip": "203e75d7-8807-4e91-a4c9-86d2fb3fa45a",
-    "model": "v6",
-    "style": "instrumental, retro-futuristic synthwave, space disco, arpeggiated synths, driving bass, energetic kart racing game music, 140 bpm",
-    "negative_style": "vocals, singing, choir, humming, spoken word",
-    "duration": 60,
-    "fade_out": 2.0
+    "title": "To Moon and Back - Orbital Overdrive",
+    "renderer": "moon_eurobeat.py",
+    "origin": "Original score and offline synthesis, including the drum kit. No samples or recordings.",
+    "seed": 13122026,
+    "bpm": 168,
+    "style": "Instrumental futuristic Eurobeat in F sharp minor. Supersaw brass, galloping octave bass, a lunar FM bell break and a harmonized return.",
+    "loop": true
+  },
+  "cakelandia": {
+    "title": "Cakelandia",
+    "score": "scores/cakelandia.mid",
+    "bpm": 176,
+    "style": "Candy shop swing, vibraphone, clarinet, muted trumpet and walking bass",
+    "fade_out": 0.0
+  },
+  "scorpion_dungeon": {
+    "title": "Scorpion Dungeon",
+    "score": "scores/scorpion_dungeon.mid",
+    "bpm": 144,
+    "style": "Interlocking marimbas, hollow drums, shakers and ocarina",
+    "fade_out": 0.0
+  },
+  "forest": {
+    "title": "Forest",
+    "score": "scores/forest.mid",
+    "bpm": 156,
+    "style": "Woodland reel, plucked strings, fiddle, flute and answering bird calls",
+    "fade_out": 0.0
+  },
+  "the_junction": {
+    "title": "The Junction - Between Dimensions",
+    "renderer": "junction_ambient.py",
+    "origin": "Original offline procedural synthesis. No samples, recordings or downloads.",
+    "seed": 12012026,
+    "duration": 300,
+    "style": "Sparse hollow distant echoes, granular air, far-off chasms and slowly shifting sub and mid bass. Barren haunted void with no beat, melody or song structure.",
+    "loop": true,
+    "target_lufs": -22.0
   }
 }

@@ -256,7 +256,7 @@ class Terrain:
                     ids = []
                     for (di, dj), on in zip(corners, near):
                         q, n = p(i + di, j + dj), self.normals[i + di, j + dj]
-                        lifted = q + n * BLEND_LIFT * t.size
+                        lifted = q + n * (BLEND_LIFT - .006 * order) * t.size
                         ids.append(mesh.vertex(lifted, n, t.ground_uv(b, q / t.size, n), lm(q), (*cols[i + di, j + dj][:3], 1.0 if on else 0.45)))
                     mesh.quad(slot, *ids)
 

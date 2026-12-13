@@ -414,11 +414,12 @@ def erechtheion(s: Slots, terrain, centre, forward, top: float) -> tuple:
     entablature(s, b, 2 * hl + 1.0, 2 * hw + 1.0, top + h, h * 0.26)
     # The north porch, taller and standing lower, with 4 columns across and 2 deep.
     nb = b.moved(-hl + 9.0, -hw - 6.0)
-    steps(s, nb, 16.0, 11.0, top, lo, count=2)
+    porch = top - 0.4
+    steps(s, nb, 16.0, 11.0, porch, lo, count=2)
     for i in range(4):
         for j in range(2):
-            column(s, nb.at(-6.6 + i * 4.4, -4.2 + j * 6.0, top), h + 1.5, 0.75, "ionic", facing=-nb.r)
-    entablature(s, nb, 16.0, 11.0, top + h + 1.5, h * 0.26, gables=True)
+            column(s, nb.at(-6.6 + i * 4.4, -4.2 + j * 6.0, porch), h + 1.5, 0.75, "ionic", facing=-nb.r)
+    entablature(s, nb, 16.0, 11.0, porch + h + 1.5, h * 0.26, gables=True)
     # The Caryatid porch on the south side.
     cb = b.moved(-hl + 9.0, hw + 4.5)
     cuboid(m, {"side": s.marbleblock, "top": s.marbleblock}, cb, -6.5, 6.5, -4.5, 4.5, lo - 1.5, top + 2.2, tile=3.0)
@@ -509,7 +510,8 @@ def stoa(s: Slots, road, d0: float, d1: float, ground: float) -> list:
     eave = upper + h2 + 1.6
     ridge, rise = 4.0, 5.0
     floor = ground + 0.3
-    colonnade(s, road, d0, d1, outer, 5.6, h1 - 0.3, 0.8, "doric", lambda q: floor)
+    # Leave room for the square pier at the far end of the arcade.
+    colonnade(s, road, d0, d1 - 2.4, outer, 5.6, h1 - 0.3, 0.8, "doric", lambda q: floor)
     colonnade(s, road, d0, d1, inner, 11.2, h1 - 0.3, 0.7, "ionic", lambda q: floor)
     colonnade(s, road, d0, d1, outer, 5.6, h2, 0.6, "ionic", lambda q: upper)
     step = 8.0
@@ -529,7 +531,8 @@ def stoa(s: Slots, road, d0: float, d1: float, ground: float) -> list:
     def slope(b0: float, b1: float, y0: float, y1: float):
         return lambda d, b: y0 + (y1 - y0) * (b - b0) / (b1 - b0)
 
-    tiles = lambda da, db: ((da / 4.0, 0.0), (db / 4.0, 0.0), (db / 4.0, 5.0), (da / 4.0, 5.0))
+    def tiles(da: float, db: float) -> tuple:
+        return ((da / 4.0, 0.0), (db / 4.0, 0.0), (db / 4.0, 5.0), (da / 4.0, 5.0))
     _road_band(
         m,
         s.rooftiles,
@@ -572,18 +575,8 @@ def stoa(s: Slots, road, d0: float, d1: float, ground: float) -> list:
                 n,
                 ((0, 0), (1, 0), (0.5, 0.4)),
             )
-        cuboid(
-            m,
-            {"side": s.marbleblock, "top": s.marbleblock},
-            Basis(c, sp.tangent(d)),
-            -1.2,
-            1.2,
-            front,
-            outer + 1.0,
-            ground - 1.0,
-            ceiling,
-            tile=3.0,
-        )
+        cuboid(m, {"side": s.marbleblock, "top": s.marbleblock}, Basis(c, sp.tangent(d)),
+               -1.2, 1.2, front, outer + 1.0, ground - 1.0, ceiling, tile=3.0)
     return [sp.point(d) + UP * (h1 - 2.6) + sp.right(d) * 2.0 for d in np.arange(d0 + 11.0, d1 - 5.0, 22.0)]
 
 
@@ -724,19 +717,6 @@ def _stage(s: Slots, walls: MeshData, road, arch_d: float, ground: float) -> Non
                 sb.f * sign,
                 (uv(t0, y0), uv(t1, y1), uv(t1, top), uv(t0, top)),
             )
-    for b0 in (-opening, opening):
-        quad(
-            m,
-            s.marbleblock,
-            (
-                sb.at(-thick / 2, b0, ground - 0.5),
-                sb.at(thick / 2, b0, ground - 0.5),
-                sb.at(thick / 2, b0, ground + spring),
-                sb.at(-thick / 2, b0, ground + spring),
-            ),
-            -sb.r * np.sign(b0),
-            tile=3.0,
-        )
     for b0, b1 in ((-reach, -opening), (opening, reach)):
         _wall(walls, sb.at(thick / 2 + 0.1, b0, ground - 1.0), sb.at(thick / 2 + 0.1, b1, ground - 1.0), 16.0)
 
@@ -806,37 +786,13 @@ def _seating(s: Slots, walls: MeshData, road, centre, ground: float, inner: floa
                 ((0, 0.0), (1, 0.0), (1, 0.5), (0, 0.5)),
             )
         u0, u1 = t0 * outer / 14.0, t1 * outer / 14.0
-        quad(
-            m,
-            wall,
-            (at(outer, t0, ground - 1.5), at(outer, t1, ground - 1.5), at(outer, t1, top + 3.0), at(outer, t0, top + 3.0)),
-            radial,
-            ((u0, 0), (u1, 0), (u1, 1), (u0, 1)),
-        )
-        quad(
-            m,
-            s.marbleblock,
-            (
-                at(outer - 0.8, t0, top + 3.0),
-                at(outer - 0.8, t1, top + 3.0),
-                at(outer, t1, top + 3.0),
-                at(outer, t0, top + 3.0),
-            ),
-            UP,
-            tile=3.0,
-        )
-        quad(
-            m,
-            s.marbleblock,
-            (
-                at(outer - 0.8, t0, top),
-                at(outer - 0.8, t1, top),
-                at(outer - 0.8, t1, top + 3.0),
-                at(outer - 0.8, t0, top + 3.0),
-            ),
-            -radial,
-            tile=3.0,
-        )
+        front = at(outer - 0.8, t0, top + 3.0), at(outer - 0.8, t1, top + 3.0)
+        back = at(outer, t0, top + 3.0), at(outer, t1, top + 3.0)
+        quad(m, wall, (at(outer, t0, ground - 1.5), at(outer, t1, ground - 1.5), back[1], back[0]),
+             radial, ((u0, 0), (u1, 0), (u1, 1), (u0, 1)))
+        quad(m, s.marbleblock, (*front, back[1], back[0]), UP, tile=3.0)
+        quad(m, s.marbleblock, (at(outer - 0.8, t0, top), at(outer - 0.8, t1, top), front[1], front[0]),
+             -radial, tile=3.0)
         _wall(walls, at(inner, t0, ground - 1.0), at(inner, t1, ground - 1.0), 16.0)
     # Where the seating breaks off (its ends and the road's passage) its stepped faces are walls too.
     for k, t in enumerate(angles):
@@ -910,6 +866,58 @@ def _wall(walls: MeshData, a, b, height: float) -> None:
     walls.flat_quad(0, (b, b + up, a + up, a), ((0, 0),) * 4)
 
 
+def kiln(s: Slots, b: Basis) -> None:
+    """Domed brick kiln with an open, firelit mouth facing the cart tracks."""
+    clay, black = s.get("Clay"), s.get("Glaze")
+    prism(s.mesh, clay, b.o, 6.6, 6.6, -4, 6, 16, 5)
+    prism(s.mesh, black, b.o, 6.8, 6.8, 6, 6.6, 16)
+    prism(s.mesh, clay, b.o, 6.8, 5.3, 6.6, 9.8, 16, 5)
+    prism(s.mesh, clay, b.o, 5.3, 2.2, 9.8, 11.2, 16, 4)
+    prism(s.mesh, black, b.o, 2.2, 1.8, 11.2, 14.8)
+    prism(s.mesh, clay, b.o, 2.3, 2.3, 14.8, 15.6, cap=True)
+    for slot, depth, width, height in ((black, 7, 3.4, 5.6), (s.get("Lantern"), 7.1, 2.7, 4.7)):
+        cuboid(s.mesh, {"side": slot, "top": slot}, b, depth - 1.6, depth, -width, width, -1, height)
+    for offset in (-2, -1, 0, 1, 2):
+        s.mesh.box(black, b.at(7.2, offset, 2.3), b.f * 0.12, b.r * 0.12, UP * 2.5)
+
+
+def kiln_cart(s: Slots) -> None:
+    """A two-handled black-figure jar on a four-wheel timber trolley."""
+    clay, black, gold = s.get("Clay"), s.get("Glaze"), s.get("Gold")
+    s.mesh.box(s.door, (0, 1.15, 0), (2.8, 0, 0), (0, 0.34, 0), (0, 0, 2.3))
+    for sign in (-1, 1):
+        for x in (-1.9, 1.9):
+            _side_prism(s.mesh, black, (x, 0.65, sign * 1.6), (0, 0, 1), 0.65, 0.28, 8)
+        s.mesh.box(gold, (0, 1.16, sign * 2.31), (2.7, 0, 0), (0, 0.12, 0), (0, 0, 0.03))
+        s.mesh.box(black, (sign * 2.1, 5, 0), (0.19, 0, 0), (0, 0.95, 0), (0, 0, 0.23))
+        s.mesh.box(black, (sign * 1.5, 5.85, 0), (0.7, 0, 0), (0, 0.18, 0), (0, 0, 0.28))
+    h, r = 1.49, 1.1
+    for top, radius, slot in (
+        (1.8, 0.82, black), (3.3, 1.8, clay), (3.55, 1.92, gold),
+        (4.45, 2, black), (4.68, 1.97, gold), (5.36, 0.92, clay),
+        (6.2, 0.92, black), (6.54, 1.36, clay), (6.85, 1.36, black),
+    ):
+        prism(s.mesh, slot, (0, 0, 0), r, radius, h, top, 12, cap=top == 6.85)
+        h, r = top, radius
+
+
+def prize_pad(s: Slots, b: Basis, side: int) -> None:
+    """Repeat the pad's gold diamond above its lane so drivers can aim from the far turn."""
+    post = b.at(0, side * 10)
+    prism(s.mesh, s.marbleblock, post, 1, 0.72, -2, 11)
+    prism(s.mesh, s.get("Gold"), post, 1.15, 1.15, 10.7, 11.6, cap=True)
+    s.mesh.box(s.get("Glaze"), b.at(0, side * 4.5, 10), b.f * 0.42, b.r * 5.5, UP * 0.45)
+    for name, radius, depth in (("Glaze", 2.2, 0.56), ("Gold", 1.6, 0.65)):
+        s.mesh.box(s.get(name), b.at(0, 0, 9.5), b.f * depth, (b.r + UP) * radius, (b.r - UP) * radius)
+    for slot, length, width, h in ((s.get("Gold"), 6.5, 4, 0.045), (s.get("Glaze"), 6, 3.5, 0.07)):
+        quad(s.mesh, slot, [b.at(x * length, y * width, h) for x, y in ((1, 1), (1, -1), (-1, -1), (-1, 1))], UP)
+    for sign in (-1, 1):
+        for offset in (4.2, 5.2):
+            a = sign * offset
+            quad(s.mesh, s.marbleblock, [b.at(a + x, y, 0.09) for x, y in ((0, 3), (0, -3), (0.5, -3), (0.5, 3))], UP)
+    quad(s.mesh, s.get("Gold"), [b.at(x, y, 0.09) for x, y in ((3.7, 0), (0, 3), (-3.7, 0), (0, -3))], UP)
+
+
 def stadium(
     s: Slots,
     terrain,
@@ -972,54 +980,12 @@ def stadium(
                 UP,
                 ((0, 0.0), (su, 0.0), (su, 0.5), (0, 0.5)),
             )
-        quad(
-            m,
-            s.marbleblock,
-            (at(k, outer, ground - 2.0), at(k + 1, outer, ground - 2.0), at(k + 1, outer, top + 4.5), at(k, outer, top + 4.5)),
-            radial,
-            tile=3.0,
-        )
-        quad(
-            m,
-            s.marbleblock,
-            (
-                at(k, outer - 6.0, top + 4.5),
-                at(k + 1, outer - 6.0, top + 4.5),
-                at(k + 1, outer, top + 4.5),
-                at(k, outer, top + 4.5),
-            ),
-            UP,
-            tile=3.0,
-        )
-        quad(
-            m,
-            s.ceiling,
-            (
-                at(k, outer - 6.0, top + 4.0),
-                at(k + 1, outer - 6.0, top + 4.0),
-                at(k + 1, outer, top + 4.0),
-                at(k, outer, top + 4.0),
-            ),
-            -UP,
-            tile=3.0,
-        )
-        quad(
-            m,
-            s.frieze,
-            (
-                at(k, outer - 6.0, top + 3.0),
-                at(k + 1, outer - 6.0, top + 3.0),
-                at(k + 1, outer - 6.0, top + 4.5),
-                at(k, outer - 6.0, top + 4.5),
-            ),
-            -radial,
-            ((0, 0), (su * 2.0, 0), (su * 2.0, 1), (0, 1)),
-        )
+        _gallery_span(s, at, k, outer, ground, top, radial, su)
     # Columns along the top of the tiers, carrying the roof of the gallery.
     for k in range(0, len(path), 2):
         column(s, at(k, outer - 5.0, top), 4.0, 0.35, "ionic", facing=path[k][1])
     # The ends of the tiers at the open end, and the gate's pillars.
-    for k, sign in ((0, 1.0), (len(path) - 1, -1.0)):
+    for k in (0, len(path) - 1):
         normal = np.array([0.0, 0.0, -1.0])
         for j in range(rows):
             r0, r1 = inner + j * depth, inner + (j + 1) * depth
@@ -1042,6 +1008,20 @@ def stadium(
         b = Basis(pillar, (0.0, 0.0, 1.0))
         cuboid(m, {"side": s.marbleblock, "top": s.marbleblock}, b, -2.2, 2.2, -1.6, 1.6, ground - 1.5, ground + 12.0, tile=3.0)
         prism(m, s.column, pillar, 1.0, 0.9, ground + 12.0, ground + 13.5, 8, v_tile=3.0, cap=True)
+
+
+def _gallery_span(s: Slots, at, k: int, outer: float, ground: float, top: float, radial: np.ndarray, su: float) -> None:
+    """One bay of the colonnaded roof and the outer retaining wall of the stadium."""
+    def pair(radius: float, height: float) -> tuple:
+        return at(k, radius, height), at(k + 1, radius, height)
+
+    front = outer - 6.0
+    roof = top + 4.5
+    quad(s.mesh, s.marbleblock, (*pair(outer, ground - 2.0), *pair(outer, roof)[::-1]), radial, tile=3.0)
+    quad(s.mesh, s.marbleblock, (*pair(front, roof), *pair(outer, roof)[::-1]), UP, tile=3.0)
+    quad(s.mesh, s.ceiling, (*pair(front, top + 4.0), *pair(outer, top + 4.0)[::-1]), -UP, tile=3.0)
+    quad(s.mesh, s.frieze, (*pair(front, top + 3.0), *pair(front, roof)[::-1]), -radial,
+         ((0, 0), (su * 2.0, 0), (su * 2.0, 1), (0, 1)))
 
 
 def spina(s: Slots, b: Basis, length: float, ground: float) -> None:
@@ -1086,8 +1066,7 @@ def arch(s: Slots, road, d: float, ground: float) -> float:
             b,
             -depth / 2,
             depth / 2,
-            side * half,
-            side * (half + pier),
+            *sorted((side * half, side * (half + pier))),
             ground - 1.5,
             ground + spring + rise + 4.0,
             tile=3.0,
@@ -1114,46 +1093,12 @@ def arch(s: Slots, road, d: float, ground: float) -> float:
                 b.f * sign,
                 tile=3.0,
             )
-    for side in (-1.0, 1.0):
-        quad(
-            m,
-            s.marbleblock,
-            (
-                b.at(-depth / 2, side * half, ground - 0.5),
-                b.at(depth / 2, side * half, ground - 0.5),
-                b.at(depth / 2, side * half, ground + spring),
-                b.at(-depth / 2, side * half, ground + spring),
-            ),
-            -b.r * side,
-            tile=3.0,
-        )
     base = ground + spring + rise + 4.0
-    cuboid(
-        m,
-        {"side": s.frieze, "top": s.marbleblock},
-        b,
-        -depth / 2 - 0.6,
-        depth / 2 + 0.6,
-        -half - pier - 0.6,
-        half + pier + 0.6,
-        base,
-        base + 2.4,
-        tile=3.0,
-    )
-    attic = b
     wide = half + pier
-    cuboid(
-        m,
-        {"side": s.marbleblock, "top": s.marbleblock},
-        attic,
-        -depth / 2 + 1.2,
-        depth / 2 - 1.2,
-        -wide * 0.7,
-        wide * 0.7,
-        base + 2.4,
-        base + 12.0,
-        tile=3.0,
-    )
+    cuboid(m, {"side": s.frieze, "top": s.marbleblock}, b, -depth / 2 - 0.6, depth / 2 + 0.6,
+           -wide - 0.6, wide + 0.6, base, base + 2.4, tile=3.0)
+    cuboid(m, {"side": s.marbleblock, "top": s.marbleblock}, b, -depth / 2 + 1.2, depth / 2 - 1.2,
+           -wide * 0.7, wide * 0.7, base + 2.4, base + 12.0, tile=3.0)
     for lat in (-wide * 0.62, -wide * 0.22, wide * 0.22, wide * 0.62):
         for a in (-depth / 2 - 0.2, depth / 2 + 0.2):
             column(s, b.at(a, lat, base + 2.4), 9.6, 0.55, "corinthian", facing=b.f)
@@ -1161,7 +1106,7 @@ def arch(s: Slots, road, d: float, ground: float) -> float:
     cuboid(
         m,
         {"side": s.marbleblock, "top": s.marbleblock},
-        attic,
+        b,
         -depth / 2 - 0.6,
         depth / 2 + 0.6,
         -wide * 0.72,

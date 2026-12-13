@@ -1,4 +1,4 @@
-// The mod's cups, each a CupDefinition in Cups/ raced over 3 laps a track, added to the pack.
+// Each cup keeps its tracks' own lap counts.
 string Pack = "Packages/org.mhkose.mod.moretracks";
 System.IO.Directory.CreateDirectory(Pack + "/Cups");
 var cups = new[]
@@ -7,6 +7,8 @@ var cups = new[]
           tracks = new[] { "tulip_valley", "alpine_pass", "dusty_gulch", "coconut_cove" } },
     new { asset = "moretracks_cup_special", id = "moretracks.cup_special", name = "Special Cup", order = 61,
           tracks = new[] { "ancient_greece", "stadium", "north_pole", "moon_and_back" } },
+    new { asset = "moretracks_cup_worlds_apart", id = "moretracks.cup_worlds_apart", name = "Worlds Apart Cup", order = 62,
+          tracks = new[] { "cakelandia", "scorpion_dungeon", "forest", "the_junction" } },
 };
 var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
 var log = new System.Text.StringBuilder();
@@ -29,13 +31,13 @@ foreach (var c in cups)
         cup.tracks.Add(def);
         cup.variants.Add("");
     }
-    cup.lapsOverride = 3;
+    cup.lapsOverride = 0;
     cup.order = c.order;
     EditorUtility.SetDirty(cup);
     if (!pack.content.Contains(cup)) pack.content.Add(cup);
     log.AppendLine(c.name + " with " + cup.tracks.Count + " tracks");
 }
-pack.description = "8 new tracks for Moorhuhn Kart: Open Source Edition in 2 cups. The Grand Tour Cup races Tulip Valley, Alpine Pass, Dusty Gulch and Coconut Cove, the Special Cup Ancient Greece, Stadium, North Pole and To Moon and Back.";
+pack.description = "12 tracks in 3 cups. The Grand Tour and Special Cups return alongside the Worlds Apart Cup, with Cakelandia, Scorpion Dungeon, Forest and The Junction.";
 EditorUtility.SetDirty(pack);
 AssetDatabase.SaveAssets();
 return log.ToString();

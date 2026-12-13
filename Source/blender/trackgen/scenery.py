@@ -40,11 +40,12 @@ def start(world: World) -> tuple[MeshData, list]:
     c, right, fwd = s.point(d), s.right(d), s.tangent(d)
     span, post, height, banner = half + 1.8 * g, 0.35 * g, 6.5 * g, 0.8 * g
     posts = [c - right * span, c + right * span]
+    upright = np.array([0, height / 2 + 0.05 * g, 0])
     for q in posts:
-        mesh.box(0, q + np.array([0, height / 2, 0]), right * post, np.array([0, height / 2, 0]), fwd * post, uv_scale=1.2 * g)
+        mesh.box(0, q + upright, right * post, upright, fwd * post, uv_scale=1.2 * g)
     full = ((0, 0), (0, 1), (1, 1), (1, 0))
     sliver = ((0, 0), (0, 0.5), (0.04, 0.5), (0.04, 0))
-    mesh.box(1, c + np.array([0, height - banner, 0]), right * (span + post), np.array([0, banner, 0]), fwd * 0.25 * g,
+    mesh.box(1, c + np.array([0, height - banner, 0]), right * span, np.array([0, banner, 0]), fwd * 0.25 * g,
              uvs_per_face=[sliver, sliver, sliver, sliver, full, full])
     return mesh, posts
 
@@ -230,16 +231,16 @@ def _waterfall(mesh: MeshData, track, grid: np.ndarray, a: float, width: float) 
         pair = (mesh.vertex(q - side * spread, n, (0, v)), mesh.vertex(q + side * spread, n, (1, v)), q)
         if prev is not None:
             mesh.quad(slot, prev[0], pair[0], pair[1], prev[1])
-            mesh.quad(slot, prev[1], pair[1], pair[0], prev[0])
         prev = pair
 
 
 def _mountain_forest(foliage, track, grid: np.ndarray, forest: tuple, snow: float, rng: np.random.Generator) -> int:
     """Tree cards (band clumps or single trees) on the foothills and the lower slopes of the range, thick below a
     ragged tree line and thinning out towards it, each facing the valley. The forest entry may give the number of
-    cards as a fifth value."""
+    cards and the number of columns in the texture."""
     material, aspect, top, (h_low, h_high) = forest[:4]
     count = forest[4] if len(forest) > 4 else 2600
+    columns = forest[5] if len(forest) > 5 else 3
     cx, cz = track.centre
     placed = 0
     for _ in range(count * 12):
@@ -258,9 +259,9 @@ def _mountain_forest(foliage, track, grid: np.ndarray, forest: tuple, snow: floa
         h = rng.uniform(h_low, h_high) * (1 + 0.6 * far) * track.size
         yaw = float(np.arctan2(p[0] - cx, p[2] - cz)) + rng.uniform(-0.3, 0.3)
         mesh = foliage.mesh("MountainTrees", p[0], p[2])
-        u0 = int(rng.integers(0, 3)) / 3
+        u0 = int(rng.integers(0, columns)) / columns
         shade = 0.8 + 0.14 * rng.random() - 0.12 * far
-        mesh.card(mesh.slot(track.mat(material)), p - np.array([0, 1.2, 0]), h * aspect / 2, h, yaw, (u0, u0 + 1 / 3),
+        mesh.card(mesh.slot(track.mat(material)), p - np.array([0, 1.2, 0]), h * aspect / 2, h, yaw, (u0, u0 + 1 / columns),
                   (shade * 0.94, shade, shade))
         placed += 1
     return placed

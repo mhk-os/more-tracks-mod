@@ -9,7 +9,7 @@ import numpy as np
 from ..meshdata import MeshData
 from ..props import along_x
 from . import stadium_plan as sd
-from .stadium_bowl import UP, both, quad
+from .stadium_bowl import UP, quad
 
 STOREY = 4.8
 # Facade material, metres of frontage per texture tile (None for one tile over the frontage), shops on the ground floor
@@ -110,6 +110,8 @@ class Houses:
         if (grid[:, 0] < x0 + 8).any() or (grid[:, 0] > x0 + w - 8).any() or (grid[:, 1] < z0 + 8).any() or (grid[:, 1] > z0 + h - 8).any():
             return False
         if (world.clearance(grid) < clear).any() or open_ground(self.ctx, grid).any():
+            return False
+        if (world.bound_clearance(grid) < clear).any():
             return False
         return not any(blocked(self.ctx, self.blocks, float(q[0]), float(q[1]), 1.0) for q in grid[::2])
 
@@ -364,7 +366,7 @@ def quay(ctx) -> None:
             quad(mesh, 0, (o0 + UP * (sd.GROUND - 0.4), o0 + UP * top, o1 + UP * top, o1 + UP * (sd.GROUND - 0.4)),
                  ((u0, 0), (u0, 0.1), (u1, 0.1), (u1, 0)), -toward)
             for h in (0.6, 1.15):
-                both(mesh, 2, (a0 + UP * (top + h) - toward * 0.4, a0 + UP * (top + h + 0.08) - toward * 0.4,
+                mesh.flat_quad(2, (a0 + UP * (top + h) - toward * 0.4, a0 + UP * (top + h + 0.08) - toward * 0.4,
                                a1 + UP * (top + h + 0.08) - toward * 0.4, a1 + UP * (top + h) - toward * 0.4), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
             mesh.box(2, a0 + UP * (top + 0.6) - toward * 0.4, toward * 0.05, UP * 0.6, rs.tangent(d0) * 0.05, uv_scale=1.0)
             if k % 6 == 0:
@@ -374,16 +376,18 @@ def quay(ctx) -> None:
                 mesh.box(2, lamp + UP * 6.15, toward * 0.45, UP * 0.1, rs.tangent(d0) * 0.45, uv_scale=1.0)
             if k % 9 == 4:
                 boat = rs.point(d0) + rs.right(d0) * side * (spec.half - 4.0)
-                t = rs.tangent(d0)
-                prefab = "canal_boat" if k % 18 == 4 else "cc_boat"
-                yaw = along_x(t) if prefab == "canal_boat" else float(np.degrees(np.arctan2(t[0], t[2])))
-                p.place(prefab, "Moored Boats", float(boat[0]), float(boat[2]), yaw, 1.3, 0.0, force=True, water_ok=True,
-                        y=sd.WATER_LEVEL - 0.2)
+                yaw = along_x(rs.tangent(d0))
+                scale = 1.3 if k % 18 == 4 else 0.9
+                p.place("canal_boat", "Moored Boats", float(boat[0]), float(boat[2]), yaw, scale, 0.0, force=True,
+                        water_ok=True, y=sd.WATER_LEVEL - 0.2)
             if k % 4 == 2:
                 tree = rs.point(d0) + rs.right(d0) * side * (spec.half + wide + 4.0)
                 p.place("tree_round", "Quay Trees", float(tree[0]), float(tree[2]), p.r(0, 360), p.r(0.8, 1.0), 0.5)
     ctx.details.append(mesh)
-    # The quay road's own iron railing along its barriers, the barriers being invisible walls there.
+    # Pass on either side of the souvenir stands before lining up for the bridge.
+    for x, z, yaw in ((-550, -351, 175), (-572, -402, -8)):
+        p.place("sd_kiosk", "Quay Kiosks", x, z, yaw, 1.25, force=True)
+    # Only the bridge approaches have the iron railing.
     rail = MeshData("QuayRailing", [m("Iron")])
     for a, b in spans(road, "quay"):
         ds = np.arange(a, b, 3.0)
@@ -399,7 +403,7 @@ def _railing(mesh: MeshData, road, d0: float, d1: float, side: float) -> None:
     s = road.spline
     q0, q1 = barrier_line(road, d0, side), barrier_line(road, d1, side)
     for h in (0.55, 1.1):
-        both(mesh, 0, (q0 + UP * h, q0 + UP * (h + 0.1), q1 + UP * (h + 0.1), q1 + UP * h), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
+        mesh.flat_quad(0, (q0 + UP * h, q0 + UP * (h + 0.1), q1 + UP * (h + 0.1), q1 + UP * h), ((0, 0), (0, 0.1), (1, 0.1), (1, 0)))
     mesh.box(0, q0 + UP * 0.6, s.right(d0) * 0.07, UP * 0.65, s.tangent(d0) * 0.07, uv_scale=1.0)
 
 
@@ -515,7 +519,7 @@ def fan_street(ctx, houses: Houses) -> None:
             for k, (d0, d1) in enumerate(zip(ds[:-1], ds[1:])):
                 q0, q1 = barrier_line(road, d0, side, 0.2), barrier_line(road, d1, side, 0.2)
                 q0[1] = q1[1] = sd.GROUND
-                both(mesh, 0, (q0, q0 + UP * 1.3, q1 + UP * 1.3, q1), ((0, 0), (0, 1), (1, 1), (1, 0)))
+                mesh.flat_quad(0, (q0, q0 + UP * 1.3, q1 + UP * 1.3, q1), ((0, 0), (0, 1), (1, 1), (1, 0)))
                 mesh.box(1, q0 + UP * 0.05 + s.right(d0) * side * 0.2, s.right(d0) * 0.5, UP * 0.05, s.tangent(d0) * 0.08, uv_scale=1.0)
                 if k in gaps:
                     stall = barrier_line(road, d0, side, 4.5)
@@ -530,7 +534,7 @@ def fan_street(ctx, houses: Houses) -> None:
                 u0, u1 = d0 / 5.6, d1 / 5.6
                 slot = 0 if side > 0 else 1
                 shade = 0.88 + 0.12 * np.sin(k * 1.3)
-                both(crowd, slot, (c0, c0 + UP * 3.2, c1 + UP * 3.2, c1), ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
+                crowd.flat_quad(slot, (c0, c0 + UP * 3.2, c1 + UP * 3.2, c1), ((u0, 0), (u0, 1), (u1, 1), (u1, 0)), (shade, shade, shade))
         for d in np.arange(a + 8.0, b - 4.0, 16.0):
             _bunting(mesh, road, d, 7.0)
     for c, f, toward, half_f, half_r, height in fronts:
@@ -554,7 +558,7 @@ def _bunting(mesh: MeshData, road, d: float, setback: float) -> None:
     length = 0.0
     for p0, p1 in zip(pts[:-1], pts[1:]):
         seg = float(np.linalg.norm(p1 - p0))
-        both(mesh, 2, (p0 - UP * 1.3, p0, p1, p1 - UP * 1.3), ((length / 3.0, 0), (length / 3.0, 1), ((length + seg) / 3.0, 1),
+        mesh.flat_quad(2, (p0 - UP * 1.3, p0, p1, p1 - UP * 1.3), ((length / 3.0, 0), (length / 3.0, 1), ((length + seg) / 3.0, 1),
                                                            ((length + seg) / 3.0, 0)))
         length += seg
 
@@ -567,16 +571,26 @@ def lamps(ctx) -> None:
     s = road.spline
     m = world.track.mat
     mesh = MeshData("StreetLamps", [m("Steel"), m("StreetLamp"), m("Flag")])
+    poles = MeshData("COL_StreetLamps", ["COL"])
     side = 1.0
     for d in np.arange(10.0, s.length, 32.0):
         zone = road.zone(d).item()
-        if zone not in ("plaza", "boulevard", "fanstreet", "bridge", "parkramp", "underpass"):
+        if zone not in ("plaza", "island", "esplanade", "boulevard", "fanstreet", "bridge", "parkramp", "underpass"):
             continue
         side = -side
         if zone == "boulevard":
             side = 1.0
         c, r, f = s.point(d), s.right(d), s.tangent(d)
-        q = c + r * side * (float(road.barrier_at(d)) + (4.5 if zone == "fanstreet" else 1.4))
+        if zone in ("island", "plaza", "esplanade"):
+            reach = 39 if zone == "esplanade" else 34
+            side = 1.0
+            q = c + r * reach
+            q[1] = sd.GROUND
+            if not ctx.props.free(q[0], q[2], 0.5):
+                continue
+            poles.box(0, q + UP * 5, f * 0.18, UP * 5, r * 0.18)
+        else:
+            q = c + r * side * (float(road.barrier_at(d)) + (4.5 if zone == "fanstreet" else 1.4))
         q[1] = c[1] if zone in ("bridge", "parkramp") else sd.GROUND
         mesh.box(0, q + UP * 5.0, f * 0.18, UP * 5.0, r * 0.18, uv_scale=2.0)
         arm = q + UP * 10.0 - r * side * 1.6
@@ -584,6 +598,7 @@ def lamps(ctx) -> None:
         mesh.box(1, arm - r * side * 1.4 - UP * 0.25, r * 0.6, UP * 0.15, f * 0.35, uv_scale=1.0)
         if zone == "fanstreet":
             u = 0.0 if int(d / 32.0) % 2 else 0.5
-            both(mesh, 2, (q + UP * 5.5 + f * 0.2, q + UP * 8.5 + f * 0.2, q + UP * 8.4 - r * side * 1.8, q + UP * 5.6 - r * side * 1.8),
+            mesh.flat_quad(2, (q + UP * 5.5 + f * 0.2, q + UP * 8.5 + f * 0.2, q + UP * 8.4 - r * side * 1.8, q + UP * 5.6 - r * side * 1.8),
                  ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
     ctx.details.append(mesh)
+    ctx.walls.append(poles)

@@ -11,14 +11,14 @@ Material:
   m_Shader: {fileID: 4800000, guid: 168435bd04a614963bc0c3cf91cb4b34, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _RECEIVE_SHADOWS_OFF
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3000
-  stringTagMap:
-    RenderType: Transparent
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -46,13 +46,13 @@ Material:
     - _Cull: 0
     - _Cutoff: 0.5
     - _DstBlend: 1
-    - _Emission: 0
+    - _Emission: 1
     - _FlipbookOn: 0
     - _Fog: 1
     - _GlowBake: 1
     - _GlowOn: 0
     - _IgnoreSunShadows: 0
-    - _ReceiveShadows: 1
+    - _ReceiveShadows: 0
     - _SrcBlend: 1
     - _Triplanar: 0
     - _TriplanarScale: 10
