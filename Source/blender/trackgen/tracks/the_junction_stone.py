@@ -9,12 +9,12 @@ from ..meshdata import MeshData
 X, UP, Z = np.eye(3)
 O = np.zeros(3)
 WHITE = (1, 1, 1)
-GOLD = (1, .61, .13)
-ICE = (.13, .96, 1)
-ROSE = (1, .22, .45)
-VIOLET = (.64, .22, 1)
-MINT = (.28, 1, .49)
-COLORS = (GOLD, ROSE, ICE, MINT, VIOLET)
+GOLD = (1, .62, .26)
+ICE = (.61, .77, 1)
+ROSE = (1, .42, .22)
+VIOLET = (.71, .47, 1)
+MINT = (.62, .81, .81)
+COLORS = (GOLD, VIOLET, ICE, ROSE, VIOLET)
 UV = ((0, 0), (0, 1), (1, 1), (1, 0))
 
 
@@ -24,6 +24,22 @@ def mesh(name: str, *slots: str) -> MeshData:
 
 def yaw(forward: np.ndarray) -> float:
     return degrees(atan2(forward[0], forward[2]))
+
+
+def pool(ctx, pos, color, intensity: float = 4, reach: float = 16) -> None:
+    """Static point source just outside the luminous stone or lamp housing."""
+    ctx.layout.setdefault("bakedLights", []).append({"pos": pos.tolist(), "color": list(color),
+                                                   "intensity": intensity, "range": reach})
+
+
+def foot(ctx, pos, radius: float, height: float = 9) -> None:
+    """Solid sides of a column or outcrop rising out of an open driving area."""
+    wall = MeshData("Pedestal", ["COL"])
+    rays = [X * cos(a) + Z * sin(a) for a in np.linspace(0, tau, 9)]
+    for a, b in zip(rays, rays[1:]):
+        p, q = (pos + v * radius for v in (a, b))
+        wall.flat_quad(0, (p - UP * 3, p + UP * height, q + UP * height, q - UP * 3), UV)
+    ctx.walls.append(wall)
 
 
 def polygon(m: MeshData, slot: int, points, want, tile: float = 10, col=WHITE, uv=None) -> None:
@@ -114,7 +130,7 @@ def sky(radius: float) -> MeshData:
             for j in (k, k + 1):
                 b = j * tau / 64
                 ray = cos(a) * (sin(b) * X + cos(b) * Z) + sin(a) * UP
-                ids.append(m.vertex(ray * radius, -ray, (3 * j / 64, .5 + .5 * sin(a))))
+                ids.append(m.vertex(ray * radius, -ray, (j / 64, .5 + .5 * sin(a))))
             if last:
                 if i > 1:
                     m.tri(0, last[0], ids[1], last[1])
@@ -139,6 +155,7 @@ def _gate(ctx, name: str, centre, f, color) -> None:
         foot = centre + r * (side * 27) - UP * 11
         turn(ring, 2, foot, UP, ((-15, .7), (-5, 10), (2, 8), (9, 5)), 6)
         turn(ring, 1, foot, UP, ((-4, 10), (-2.5, 9.5)), 6, color)
+        pool(ctx, centre + r * (side * 16) - f * 5 - UP * 3, color, 5, 17)
     window = mesh("PortalWindow" + name, "Window" + name)
     halo = mesh("PortalFilm" + name, "Prism")
     rays = [r * cos(a) + UP * sin(a) for a in np.linspace(0, tau, 49)]
@@ -156,7 +173,7 @@ def _gate(ctx, name: str, centre, f, color) -> None:
 def portals(ctx, gates: tuple) -> None:
     """Opposite triggers at the two mouths. Only the spline and legacy deck cross the middle."""
     ctx.models["jx_sky"] = [sky(ctx.world.track.sky_radius)]
-    ctx.layout["noShadow"] = ["PortalWindow", "PortalFilm", "Mist", "Current"]
+    ctx.layout["noShadow"] = ["PortalWindow", "PortalFilm", "Mist", "Current", "Scarp", "Outcrops"]
     zones = ctx.layout.setdefault("zones", [])
     for i, (entry, destination) in enumerate(gates):
         a, b = [np.array([x, y + 9., z]) for x, z, y in (entry, destination)]

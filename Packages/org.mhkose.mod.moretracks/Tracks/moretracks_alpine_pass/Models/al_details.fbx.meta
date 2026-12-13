@@ -87,6 +87,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_WinchLamp
+    second: {fileID: 2100000, guid: 3ba87eb10f2df46e1a384d72a87b7587, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Wood
     second: {fileID: 2100000, guid: 2df72da727b7548e1a0de229e7729d06, type: 2}
   materials:

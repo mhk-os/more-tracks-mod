@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: DG_PitLantern
+    second: {fileID: 2100000, guid: 64a07721b359f434b8169318324d0705, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: DG_Planks
     second: {fileID: 2100000, guid: c00c96b249a0048eb8e38b35d44851e3, type: 2}
   - first:

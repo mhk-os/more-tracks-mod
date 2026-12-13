@@ -1,12 +1,12 @@
 # myoo-ignore: comments-in-file-header
-"""The two marked passages through the floes and the post sleighs in the candy woods."""
+"""The passages among the floes and the post sleighs in the candy woods."""
 import numpy as np
 
 from ..meshdata import MeshData
 from ..track import smooth
 from .north_pole_factory import FLIGHT_PERIOD
 from .north_pole_land import SEA_ICE
-from .north_pole_shapes import UP, iceberg, pillar, string_lights, tube, wall_ring
+from .north_pole_shapes import UP, iceberg, pillar, prop_lamp_pool, string_lights, tube, wall_ring
 
 EAST = np.array([1.0, 0.0, 0.0])
 NORTH = np.array([0.0, 0.0, 1.0])
@@ -71,14 +71,13 @@ def _ice_bridge(ctx, mesh: MeshData, wall: MeshData) -> None:
 
 
 def lantern_channel(ctx, floes: MeshData, wall: MeshData) -> None:
-    """The upright fork sign points past the amber lamps or under the blue ice arch."""
+    """An old lighthouse overlooks the ice. The arch and its lamps reveal themselves among the floes."""
     world = ctx.world
     m = world.track.mat
-    mesh = MeshData("PolarBeacons", [m("SignalRed"), m("Trim"), m("Iron"), m("GoldLamp"), m("BlueLamp"), m("ChannelArrow")])
+    mesh = MeshData("PolarBeacons", [m("SignalRed"), m("Trim"), m("Iron"), m("GoldLamp"), m("BlueLamp")])
     # The lighthouse and paired low port lights stand on solid floes, never on a drivable strip of ice.
     _ice_bridge(ctx, mesh, wall)
-    fork = (258, 306)
-    for x, z, radius, height, size, light in ((*fork, 7, 4, 1.15, 3), (92, 323, 8, 9, 0, 0),
+    for x, z, radius, height, size, light in ((258, 306, 7, 4, 1.15, 3), (92, 323, 8, 9, 0, 0),
                                              (-29, 330, 8, 4, 0.7, 4), (19, 255, 9, 5, 0.55, 3),
                                              (190, 264, 8, 4, 0.55, 3), (90, 375, 7, 5, 0.55, 4),
                                              (-66, 280, 10, 7, 0, 0), (325, 357, 13, 14, 0, 0)):
@@ -88,11 +87,14 @@ def lantern_channel(ctx, floes: MeshData, wall: MeshData) -> None:
         ctx.props.occupied.append((x, z, radius * 1.2))
         if size:
             _beacon(mesh, base + UP * height * 0.55, size, light)
-        if (x, z) == fork:
-            centre = base + UP * 12 + EAST * 3.5
-            mesh.box(2, centre, EAST * 0.4, UP * 0.6, NORTH * 11)
-            for side, uv in ((-1, (0, 0.5)), (1, (0.5, 1))):
-                _panel(mesh, 5, centre + NORTH * side * 8 + EAST * 0.45, -UP * side * 5, NORTH * side * 6, uv)
+            along = world.main.spline.nearest(np.array([[x, z]]))[0][0]
+            toward = world.main.spline.point(along) - base
+            toward[1] = 0.
+            toward /= np.linalg.norm(toward)
+            lamp = base + UP * (height * 0.55 + 21.5 * size) + toward * 2.4 * size
+            ctx.layout.setdefault("bakedLights", []).append(
+                {"pos": lamp.tolist(), "color": [1., 0.6, 0.2] if light == 3 else [0.15, 0.55, 1.],
+                 "intensity": 2.8, "range": 16.0})
     # Follow the jagged rim itself so there is no painted strip suspended over open water.
     for (x, z, radius), (_, rim, _) in zip(world.track.ground_holes, ctx.terrain.holes, strict=True):
         ctx.props.occupied.append((x, z, radius * 1.2 + 5))
@@ -130,13 +132,17 @@ def _post_gate(ctx, mesh: MeshData, d: float) -> None:
     for side in (-1, 1):
         _panel(mesh, 5, centre - t * side * 1.3, r * side * 14, UP * 3.5)
     string_lights(mesh, 1, 6, c - r * out + UP * 12, c + r * out + UP * 12, 1.8, 1.8)
+    for side in (-1, 1):
+        q = c + r * side * (out - 1.7) + UP * 20.5
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": q.tolist(), "color": [1., 0.6, 0.2], "intensity": 3.2, "range": 15.0})
 
 
 def _loading_bay(ctx, mesh: MeshData, d: float, side: int, toy: str) -> None:
     """A giant open parcel of toys beside each bend, the lid propped up on striped posts."""
     road = ctx.world.main
     r, t = road.spline.right(d) * side, road.spline.tangent(d)
-    c = road.spline.point(d) + r * (float(road.barrier_at(d)) + 11)
+    c = road.spline.point(d) + r * (ctx.world.track.open_zones["dispatch"] + 9)
     wrap = mesh.slot(ctx.world.track.mat("Wrap"))
     mesh.box(wrap, c + UP * 1.25, r * 7, UP * 2, t * 14, uv_scale=6)
     mesh.box(2, c + UP * 3.3, r * 7.6, UP * 0.35, t * 14.6)
@@ -176,10 +182,12 @@ def dispatch(ctx, start: float, end: float) -> None:
     _post_gate(ctx, mesh, end - 10)
     for offset, side, toy in ((77, -1, "np_teddy"), (165, 1, "np_horse"), (265, -1, "np_nutcracker"), (345, 1, "np_teddy")):
         _loading_bay(ctx, mesh, start + offset, side, toy)
-    for d in np.arange(start + 42, end - 35, 25):
+    for k, d in enumerate(np.arange(start + 42, end - 35, 25)):
         for side in (-1, 1):
-            q = road.spline.point(d) + road.spline.right(d) * side * (float(road.barrier_at(d)) + 2.3)
-            ctx.props.place("np_lamp", "Dispatch Lights", q[0], q[2], ctx.props.face_road(q[0], q[2]), 1.55, 0.1)
+            q = road.spline.point(d) + road.spline.right(d) * side * (float(road.barrier_at(d)) + 11.)
+            item = ctx.props.place("np_lamp", "Dispatch Lights", q[0], q[2], ctx.props.face_road(q[0], q[2]), 1.55, 0.1)
+            if (k + (side > 0)) % 3 == 0:
+                prop_lamp_pool(ctx, item, intensity=3.0, reach=16.0)
     ctx.details.append(mesh)
     path = np.array([_flight(road.spline, start + 52, end - 52, k / 96) for k in range(96)])
     # Use the same centred tangent on both sides of the clip seam, even at the tight turns high above the road.

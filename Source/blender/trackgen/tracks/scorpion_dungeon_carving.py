@@ -146,10 +146,23 @@ def sun(m: MeshData, c, right, up, radius: float, *, broken: bool = False) -> No
                   (radial - tangent) * (radius * 0.03), axis * (radius * 0.02))
 
 
+def pool(ctx, pos, *, cold: bool = False, intensity: float = 7, reach: float = 16) -> None:
+    """Place the bake source just outside the carving, clear of the bowl's shadow."""
+    colour = [0.045, 0.84, 1] if cold else [1, 0.46, 0.095]
+    ctx.layout.setdefault('bakedLights', []).append(
+        {'pos': pos.tolist(), 'color': colour, 'intensity': intensity, 'range': reach})
+
+
 def torch(m: MeshData, foot, height: float, lamp: str = 'AmberLamp') -> None:
-    """Cupped stone lamp with a cut gem of trapped sunlight."""
+    """A blue crystal or three tongues of fire in a flared bronze bowl."""
     p = foot + Y * height
     taper(m, 'Floor', foot - Y, p, 1.15, 0.78, 6)
     taper(m, 'Gold', p - Y * 1.35, p + Y * 0.2, 0.95, 1.94, 8)
     taper(m, lamp, p + Y * 0.14, p + Y * 1.8, 1.33, 1.03, 6)
-    taper(m, lamp, p + Y * 1.8, p + Y * 3.38, 1.03, 0.045, 6)
+    if lamp == 'BlueLamp':
+        taper(m, lamp, p + Y * 1.8, p + Y * 3.38, 1.03, 0.045, 6)
+    else:
+        taper(m, 'FlameCore', p + Y * 0.44, p + Y * 2.45, 1.39, 0.74, 7)
+        taper(m, 'FlameCore', p + Y * 2.45, p + Y * 4.68 + X * 0.55, 0.74, 0.04, 7)
+        for side in (-1, 1):
+            taper(m, lamp, p + X * side + Y * 0.46, p + X * side * 1.65 + Y * (3 + side * 0.6), 0.61, 0.04, 5)

@@ -1,6 +1,6 @@
 # myoo-ignore: comments-in-file-header
 """What moves on the Stadium track: the players running their loops on the pitch, the goalkeepers in
-their goal mouths, the giant ball rolling across the pitch now and then, the trams and the swaying
+their goal mouths, the giant ball crossing the pitch, the trams and the swaying
 inflatable mascot on the fan mile. Positions are in the layout's metres, times in seconds on the race clock."""
 import numpy as np
 
@@ -26,7 +26,7 @@ PLAYERS = (
     ("Blue", ((-24, 2), (8, -18), (30, 12), (0, 24)), None),
 )
 BALL_PATH = ((-18.0, 48.0), (-72.0, -50.0))
-BALL_TIMES = (4.0, 5.0, 4.0, 5.0)   # waits at the north end, rolls south, waits, rolls back
+BALL_TIMES = (4.0, 5.0, 4.0, 5.0)   # waits at the north end, flies south, waits, flies back
 
 
 def yaw_quat(yaw: float) -> list:
@@ -80,7 +80,7 @@ def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keepe
     movers = ctx.layout["movers"]
     dress = {"name": name, "model": "sd_movers", "object": size + kit, "period": period, "keys": [], "hazard": None}
     if size != "Practice":
-        dress.update(hazard="Solid", aiAvoids=False, collider=[3.4, 5.7, 2.0] if size == "Drill" else PLAYER_COLLIDER)
+        dress.update(hazard="Solid", aiAvoids=size == "Drill", collider=[3.4, 5.7, 2.0] if size == "Drill" else PLAYER_COLLIDER)
     movers.append(dress)
     parts = {label: [] for label in pivots}
     for label in parts:
@@ -156,7 +156,7 @@ def hen(ctx, name: str, kit: str, size: str, keys: list, period: float, *, keepe
 
 
 def _pass_keys(end: int, corners: tuple) -> tuple[list, float, float]:
-    """Run back behind the ball, plant the support foot and meet the ball just as it starts to roll."""
+    """Run back behind the ball, plant the support foot and meet the ball at the start of the pass."""
     period = sum(BALL_TIMES)
     strike = sum(BALL_TIMES[:1 + 2 * end])
     start = np.array(BALL_PATH[end])
@@ -216,14 +216,13 @@ def _sphere(name: str, material: str, radius: float, segs: int = 16, rings: int 
 
 
 def ball(ctx) -> None:
-    """The giant ball, rolling across the pitch route from the north touchline to the south-west and back, waiting at
-    each end. It flattens a kart it touches, and the computer drivers steer round it."""
+    """Lob the ball over the racing line. It can still flatten karts at either end of the pass."""
     a, b = (np.array([x, sd.GROUND + BALL_RADIUS, z]) for x, z in BALL_PATH)
-    crossing_ball(ctx, "Ball", BALL_RADIUS, a, b, BALL_TIMES)
+    crossing_ball(ctx, "Ball", BALL_RADIUS, a, b, BALL_TIMES, loft=10.5)
 
 
 def crossing_ball(ctx, name: str, radius: float, a: np.ndarray, b: np.ndarray, times: tuple, loft: float = 0.0) -> None:
-    """Roll on the pitch or lob over the street. Pause at each end."""
+    """Roll or lob the ball between two points. Pause at each end."""
     ctx.models.setdefault("sd_movers", []).append(_sphere(name, ctx.world.track.mat("Ball"), radius))
     movers = ctx.layout["movers"]
     wait0, roll0, wait1, roll1 = times

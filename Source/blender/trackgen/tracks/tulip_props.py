@@ -16,6 +16,8 @@ def place_all(ctx, mill_axis_yaw: float, ditch_lines: list) -> None:
     village(ctx)
     canal(ctx)
     _flower_stalls(ctx)
+    _orchard(ctx)
+    _windbreaks(ctx)
     barn_farm(ctx)
     valley(ctx)
     corners(ctx)
@@ -80,7 +82,12 @@ def village(ctx) -> None:
     for d in np.arange(a + 10, b - 6, 19.0):
         side = 1.0 if int(d / 19) % 2 else -1.0
         q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + 0.9)
-        p.place("street_lamp", "Village", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.2)
+        lamp = p.place("street_lamp", "Village", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.2)
+        if lamp:
+            bulb = np.array(lamp["pos"]) - s.right(d) * side
+            bulb[1] += p.sizes["street_lamp"][1] * lamp["scale"] * .85
+            ctx.layout["bakedLights"].append({"pos": bulb.tolist(), "color": [1, .71, .35],
+                                               "intensity": 4.5, "range": 10})
     mid = (a + b) / 2
     q = s.point(mid) + s.right(mid) * (float(road.barrier_at(mid)) + 24.0)
     p.place("church", "Village", q[0], q[2], p.face_road(q[0], q[2]), 1.3, 2.0)
@@ -140,6 +147,35 @@ def _flower_stalls(ctx) -> None:
                 offset = 6.5 if name == "clog" else 4
                 q = s.point(k) + s.right(k) * side * (float(road.barrier_at(k)) + offset)
                 p.place(name, "Bulb Market", q[0], q[2], p.face_road(q[0], q[2]), 1.15, 0.1)
+
+
+def _orchard(ctx) -> None:
+    """Stagger the trees so a kart can swing round either side of each row or cut across the grass between rows."""
+    p, road = ctx.props, ctx.world.main
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "orchard")
+    for d, side in zip(np.linspace(a + 24, b - 24, 6), (-1, 1, 1, -1, 1, -1)):
+        c, r = road.spline.point(d), road.spline.right(d)
+        q = c + r * side * 23
+        p.place("tree_round", "Orchard", q[0], q[2], d, 0.86)
+        q = c - r * side * 38
+        p.place("haybale", "Orchard", q[0], q[2], d, 1.2)
+    # Keep the scatter passes out of the alleys on both sides.
+    for d in np.arange(a, b, 11):
+        for side in (-1, 1):
+            q = road.spline.point(d) + road.spline.right(d) * side * 28
+            p.occupied.append((q[0], q[2], 15))
+
+
+def _windbreaks(ctx) -> None:
+    """Field corners on the sightlines from both approaches. A milk churn peeks out just past the poplars."""
+    p = ctx.props
+    for x, z, hand in ((70, 304, 1), (203, 301, -1), (172, 416, -1), (-171, 416, 1)):
+        p.place("bush", "Windbreaks", x, z, 35, 2.1, 0.2)
+        back = 1 if z < 350 else -1
+        p.place("tree_poplar", "Windbreaks", x - hand * 6, z + back * 4, 70, 1.1, 0.2)
+        p.place("bush", "Windbreaks", x + hand * 7, z + back * 2, 80, 1.65, 0.2)
+        p.place("tree_round", "Windbreaks", x, z + back * 11, 150, 0.86, 0.2)
+        p.place("milk_cans", "Windbreaks", x - hand * 6, z + back, 35, 1.0, 0.2)
 
 
 def barn_farm(ctx) -> None:

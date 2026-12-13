@@ -47,6 +47,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TV_Road_Fade
+    second: {fileID: 2100000, guid: 8fe3937516def407ea86a4c0b0a3f620, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TV_Roof
     second: {fileID: 2100000, guid: d6be15bf7d6dd465483a76a8c628edaa, type: 2}
   - first:

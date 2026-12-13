@@ -50,10 +50,9 @@ MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
 LAKE = (40.0, -432.0, 150.0, 42.0)  # centre x, z and half axes of the frozen lake
 LAKE_LEVEL = 1.5
-# The route across the lake lies flush in the level ice (a flush zone, whose ground is the road), rising to the main
-# road's height at its ends on the shores, where a strip of the lake's ice runs on to the road.
-ICE_ROUTE = LAKE_LEVEL
-SHORTCUT = [(-128, 1.9, -422), (-40, ICE_ROUTE, -424), (60, ICE_ROUTE, -422), (150, ICE_ROUTE, -414), (196, 2.6, -402)]
+# Swing round the wooded point on packed snow before the first ice. Keep the line north of the fishing holes.
+SHORTCUT = [(-128, 1.9, -422), (-90, 1.7, -408), (-38, LAKE_LEVEL, -424),
+            (60, LAKE_LEVEL, -422), (150, LAKE_LEVEL, -414), (196, 2.6, -402)]
 SHORTCUT_SPLINE = Spline(SHORTCUT, False)
 # Holes in the ice south of the route, each inside one terrain tile.
 ICE_HOLES = ((-60.0, -446.0, 7.5), (40.0, -449.0, 8.5), (130.0, -443.0, 7.5))
@@ -101,6 +100,8 @@ class AlpinePass(Track):
              ("Main", CAVE_START, CAVE_END, "cave"),
              ("Main", CAVE_END, SKI[0], "snow"),
              ("Main", SKI[0], SKI[1], "ski"),
+             ("Main", (-272, 202), (-320, 95), "glade"),
+             ("Shortcut", (-128, -422), (-77, -410), "shore"),
              ("Main", SKI[1], (-320, -100), "forest"),
              ("Main", (-320, -100), (-450, -290), "mill"),
              ("Main", (-450, -290), (-452, -398), "forest"))
@@ -114,39 +115,39 @@ class AlpinePass(Track):
               WaterSpec("RunRift", [(-381, 0, 12), (-358, 0, -9), (-335, 0, -30)], 9, 6, 10, 18, material=""))
     deck_zones = ("bridge", "ramp")
     surfaces = {"country": "Road", "village": "Cobble", "snow": "SnowRoad", "cave": "GlacierSnow", "ski": "SnowRoad",
-                "lift": "SnowRoad", "mill": "Planks", "forest": "Road", "ice": "Ice", "bridge": "Road", "ramp": "SnowRoad", "bridge_deck": "Planks"}
+                "glade": "Piste", "shore": "Piste", "lift": "SnowRoad", "mill": "Planks", "forest": "Road",
+                "ice": "Ice", "bridge": "Road", "ramp": "SnowRoad", "bridge_deck": "Planks"}
     surface_tiles = {"Cobble": 2.6, "Ice": 9.0, "Planks": 3.0}
     surface_across = {"Road": 14.0, "SnowRoad": 16.0, "GlacierSnow": 23.0}
-    surface_physics = {"SnowRoad": "Snow", "GlacierSnow": "Snow", "Ice": "Ice"}
+    surface_physics = {"SnowRoad": "Snow", "GlacierSnow": "Snow", "Piste": "Snow", "Ice": "Ice"}
     runoff_physics = "DeepSnow"
-    ground_physics = {"Ice": "Ice"}
+    ground_physics = {"Ice": "Ice", "Piste": "Snow"}
     fade_surfaces = ("SnowRoad", "Cobble", "Road")
     soft_edges = ("SnowRoad", "GlacierSnow")
     barrier_styles = {"country": "rail", "village": "fence", "snow": "snowbank", "cave": "none", "ski": "woodrail",
                       "forest": "woodrail", "bridge": "rail", "ramp": "snowbank", "lift": "snowbank", "mill": "woodrail"}
-    runoff_zones = {"bridge": 0.9, "village": 2.5, "snow": 3.0, "cave": 1.0, "ski": 1.2, "ice": 0.0}
-    # The frozen lake is open to drive across, with the ground beyond its shores resetting the karts.
-    open_zones = {"ice": 62.0}
-    flush_zones = ("ice",)
+    runoff_zones = {"bridge": 0.9, "village": 2.5, "snow": 3.0, "cave": 1.0, "ski": 1.2, "glade": 1.2, "ice": 0.0}
+    open_zones = {"ice": 62.0, "shore": 32.0, "glade": 45.0}
+    flush_zones = ("ice", "shore", "glade")
     ground_holes = ICE_HOLES
     # The racing line keeps to the lane through the pines on the ski run.
-    line_widths = {"ski": 5.0}
+    line_widths = {"ski": 5.0, "glade": 5.0}
     curb_zones = ("country",)
     shoulder_zones = ("country", "forest")
     gutter_zones = ("village",)
     tinted_surfaces = ("Cobble", "SnowRoad", "GlacierSnow")
     bridge_piers = "wood"
     gantry_post = "Wood"
-    ground_materials = ("Snow", "Rock", "Ice")
-    ground_tiles = {"Snow": 9.0, "Rock": 8.0, "Ice": 14.0}
-    ground_fades = ("Snow",)
+    ground_materials = ("Snow", "Rock", "Ice", "Piste")
+    ground_tiles = {"Snow": 9.0, "Rock": 8.0, "Ice": 14.0, "Piste": 9.0}
+    ground_fades = ("Snow", "Piste")
     runoff_material = "Snow"
     mountains = {"peak": (120, 200), "hills": (30, 55), "snow": 95, "foot": "Snow", "rock": "Rock", "snow_mat": "Snow",
                  "forest": ("PineTree", 0.93, 85, (9, 15), 6000), "houses": ("al_chalet", "al_hut", "al_chapel")}
     unity = {
         "sky": "al_sky", "sun": [38, 150, 0], "sunColor": [1.0, 0.97, 0.92], "sunIntensity": 1.3,
-        "fill": [30, -40, 0], "fillColor": [0.7, 0.8, 1.0], "fillIntensity": 0.35,
-        "ambientSky": [0.62, 0.74, 0.92], "ambientEquator": [0.66, 0.72, 0.8], "ambientGround": [0.75, 0.77, 0.82],
+        "fill": [30, -40, 0], "fillColor": [0.6, 0.74, 1.0], "fillIntensity": 0.22,
+        "ambientSky": [0.62, 0.74, 0.92], "ambientEquator": [0.53, 0.63, 0.78], "ambientGround": [0.55, 0.61, 0.76],
         "fog": [0.8, 0.87, 0.95], "fogDensity": 0.0008, "killHeight": -4.0,
     }
 
@@ -186,7 +187,11 @@ class AlpinePass(Track):
         out = np.zeros(len(centres), int)
         cap = (heights > 125.0) & (normals[:, 1] > 0.5 + 0.1 * crag)
         out[((normals[:, 1] < 0.8) & ~cap) | ((rim(centres) > 45) & (crag > 0.2))] = 1
-        out[(lake(centres) > 0.02) | (SHORTCUT_SPLINE.nearest(centres)[1] < 10.0)] = 2
+        # The point projects into the lake. No stripe of blue ice leading out from the village.
+        shore = (x < -75) & (z > -438)
+        out[((lake(centres) > 0.02) | (SHORTCUT_SPLINE.nearest(centres)[1] < 10.0)) & ~shore] = 2
+        out[shore & (x > -140) & (z < -385)] = 3
+        out[(x > -400) & (x < -240) & (z > 60) & (z < 255) & (out == 0)] = 3
         return out
 
     def ground_uv(self, slot: int, p: np.ndarray, n: np.ndarray) -> tuple:
@@ -198,9 +203,17 @@ class AlpinePass(Track):
 
     def decorate(self, ctx) -> None:
         ctx.shade.update({"al_chalet": 0.42, "al_chapel": 0.42, "al_hut": 0.33, "al_pine": 0.3, "al_boulder": 0.2})
+        ctx.layout["lighting"] = {
+            "minimum": .12, "sunShadowStrength": .76, "indirectIntensity": .82,
+            "emitters": [{"label": "Glacier veins", "objectPattern": "Cover_Main_icecave*", "materialPattern": "AL_Crystal*",
+                          "glowColor": [.12, .65, 1], "glowBake": 4, "lights": "Point", "lightColor": [.14, .67, 1],
+                          "lightIntensity": 3.8, "lightRange": 10, "offset": .95, "mergeDistance": 2.2}]}
+        ctx.layout["bakedLights"] = []
         ski_run(ctx)
         cableway(ctx)
         log_run(ctx)
+        _wooded_point(ctx)
+        _glade(ctx)
         village(ctx)
         slopes(ctx)
         forest(ctx)
@@ -252,12 +265,22 @@ def cableway(ctx) -> None:
     ctx.details.append(station)
 
 
+def _winch_lamp(ctx, mesh: MeshData, foot, outward, forward) -> None:
+    """Hang a lamp below the high loads and outside the drop hoist's sling."""
+    lamp = foot + UP * 8 - outward * 4
+    mesh.box(0, lamp + UP + outward * 2, outward * 2.9, UP * .23, forward * .4)
+    mesh.box(3, lamp, outward * .61, UP * .8, forward * .62)
+    mesh.box(0, lamp - UP * .87, outward * .76, UP * .12, forward * .77)
+    ctx.layout["bakedLights"].append({"pos": (lamp - outward * 1.9).tolist(), "color": [1, .52, .16],
+                                       "intensity": 8, "range": 15})
+
+
 def log_run(ctx) -> None:
     """Timber loads cross overhead. The middle crane lowers its load into the right lane on each return."""
     t, road = ctx.world.track, ctx.world.main
     s = road.spline
     a, b, _ = next(zone for zone in road.zones if zone[2] == "mill")
-    mesh = MeshData("TimberSlide", [t.mat("Wood"), t.mat("Planks"), t.mat("Banner")])
+    mesh = MeshData("TimberSlide", [t.mat("Wood"), t.mat("Planks"), t.mat("Banner"), t.mat("WinchLamp")])
     for side in (-1, 1):
         last = None
         for d in np.linspace(a, b, 85):
@@ -305,6 +328,7 @@ def log_run(ctx) -> None:
             y = float(ctx.terrain.surface(foot[[0, 2]][None])[0]) - 1
             mesh.box(0, foot + UP * ((top[1]+y)/2 - c[1]), r * 1.6, UP * (top[1]-y)/2, f * 2, uv_scale=5)
             ctx.props.occupied.append((foot[0], foot[2], 7))
+            _winch_lamp(ctx, mesh, foot, r * sign, f)
         mesh.box(2, top, r * 27, UP * 1.6, f * 2.2, uv_scale=7)
         if j == 1:
             for sign in (-1, 1):
@@ -335,6 +359,25 @@ def log_run(ctx) -> None:
     ctx.details.append(mesh)
 
 
+def _wooded_point(ctx) -> None:
+    """Block the view straight down the lake with pines rooted on a spur of snow-covered rock."""
+    p = ctx.props
+    for x, z, size in ((-90, -424, 1.1), (-100, -429, .95), (-79, -425, .85), (-93, -437, .9)):
+        p.place("al_pine", "Wooded Point", x, z, x, size, .2)
+    for x, z, size in ((-98, -422, 1.1), (-84, -419, .97), (-83, -434, 2.0), (-74, -431, 1.45)):
+        p.place("al_boulder", "Wooded Point", x, z, z, size, .2)
+
+
+def _glade(ctx) -> None:
+    """Keep the original slalom on the slope, but clear a second way round the trees on each side."""
+    road = ctx.world.main
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "glade")
+    for d in np.arange(a, b, 9):
+        for side in (-1, 1):
+            q = road.spline.point(d) + road.spline.right(d) * side * 31
+            ctx.props.occupied.append((q[0], q[2], 13))
+
+
 def village(ctx) -> None:
     """Chalets on both sides of the village street, snowmen and lamps, chapels on the knolls round the lake."""
     p, road = ctx.props, ctx.world.main
@@ -352,7 +395,11 @@ def village(ctx) -> None:
     for d in np.arange(a + 10, b - 6, 22.0 * g):
         side = 1.0 if int(d / (22 * g)) % 2 else -1.0
         q = s.point(d) + s.right(d) * side * (float(road.barrier_at(d)) + 0.9 * g)
-        p.place("street_lamp", "Village", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.2)
+        lamp = p.place("street_lamp", "Village", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.2)
+        if lamp:
+            bulb = np.array(lamp["pos"]) + UP * p.sizes["street_lamp"][1] * g * .85
+            ctx.layout["bakedLights"].append({"pos": (bulb - s.right(d) * side).tolist(), "color": [1, .64, .29],
+                                               "range": 12, "intensity": 5})
     f = ctx.world.finish
     for k in (14, 30, 46, -60):
         d = f + k * g
@@ -431,7 +478,7 @@ def forest(ctx) -> None:
         s = road.spline
         for d in np.arange(0.0, s.length, 7.0 * g):
             zone = road.zone(d).item()
-            if zone in ("village", "ice", "bridge", "ramp", "gap", "cave") or p.rng.random() < (0.1 if zone in ("forest", "ski") else 0.5):
+            if zone in ("village", "ice", "shore", "glade", "bridge", "ramp", "gap", "cave") or p.rng.random() < (0.1 if zone in ("forest", "ski") else 0.5):
                 continue
             side = -1.0 if p.rng.random() < 0.5 else 1.0
             sc = p.r(0.8, 1.25)
@@ -455,7 +502,7 @@ def forest(ctx) -> None:
 
 
 def ski_gates(ctx) -> int:
-    """Pairs of slalom poles with a banner between them beyond the rails on the inside of every bend of the ski run."""
+    """Pairs of slalom poles above the bends, beyond the ski run or at the far edge of the clearing."""
     world = ctx.world
     road = world.main
     s = road.spline
@@ -472,7 +519,7 @@ def ski_gates(ctx) -> int:
         d = ds[i]
         side = -1.0 if k[i] > 0 else 1.0
         c, r, t = s.point(d), s.right(d), s.tangent(d)
-        out = float(road.barrier_at(d)) + 1.2 * g
+        out = float(road.bound_at(d)) + 1.2 * g
         for along in (-3.0, 3.0):
             foot = c + r * side * out + t * along * g
             foot[1] = float(ctx.terrain.surface(np.array([foot[[0, 2]]]))[0]) - 0.2 * g

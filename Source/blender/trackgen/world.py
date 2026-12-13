@@ -308,7 +308,15 @@ class World:
         for road in self.roads:
             def flush_at(d, road=road):
                 return np.isin(road.zone(d), flush)
-            out.append((road.spline, road.bed_at, lambda d, f=flush_at: np.where(f(d), 0.0, below), flush_at, road.half_at))
+
+            def depth(d, road=road):
+                zones = road.zone(d)
+                # Leave clearance under steep tarmac, but keep the step back from playable ground under 10 cm.
+                limit = .09 / self.track.scale
+                bed = np.where(np.isin(zones, tuple(road.open)), limit, below) if below > limit and road.open else below
+                return np.where(np.isin(zones, flush), 0., bed)
+
+            out.append((road.spline, road.bed_at, depth, flush_at, road.half_at))
         if self.rail is not None:
             ballast = RAIL_BALLAST * self.track.size
             out.append((self.rail, lambda d: np.full(np.shape(d), self.rail_bed), lambda d: np.full(np.shape(d), ballast),

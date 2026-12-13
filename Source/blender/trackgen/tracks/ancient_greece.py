@@ -237,6 +237,9 @@ class AncientGreece(Track):
         ("Main", SUMMIT_END, DESCENT_END, "descent"),
         ("Main", DESCENT_END, VINES[0], "trench"),
         ("Main", VINES[0], VINES[1], "vines"),
+        # The pale path starts behind the press walls. The turn-offs lie flush in the vineyard turf.
+        ("Grove", (493, 241.5), (564.4, 307.6), "headland"),
+        ("Grove", (557.6, 381.7), (450, 431.3), "headland"),
         ("Main", STADIUM_ZONE[0], STADIUM_ZONE[1], "stadium"),
         ("Main", STADIUM_ZONE[1], ARCH[0], "zeus"),
         ("Main", ARCH[0], ARCH[1], "arch"),
@@ -262,6 +265,7 @@ class AncientGreece(Track):
         "bridge_walk": "Planks",
         "vines": "Dirt",
         "olives": "Path",
+        "headland": "Meadow",
         "stadium": "StadiumSand",
         "zeus": "Flagstones",
         "arch": "Flagstones",
@@ -269,10 +273,9 @@ class AncientGreece(Track):
     }
     surface_tiles = {"Flagstones": 7.0, "Cobble": 2.6, "MarbleFloor": 6.0, "Dirt": 6.0, "Planks": 3.0}
     surface_across = {"Path": 16.0, "StadiumSand": 14.0}
-    surface_physics = {"Dirt": "Dirt", "StadiumSand": "Dirt"}
+    surface_physics = {"Dirt": "Dirt", "StadiumSand": "Dirt", "Meadow": "Dirt"}
     runoff_physics = "Grass"
-    # The vineyard shoulder crosses the limestone at both forks. Keep the whole apron on packed dirt.
-    runoff_zone_physics = {"vines": "Dirt"}
+    runoff_zone_physics = {"vines": "Dirt", "olives": "Dirt"}
     dust_colours = {"Dirt": (0.72, 0.5, 0.32, 1.0), "Grass": (0.66, 0.56, 0.36, 0.8)}
     fade_surfaces = ("Flagstones", "MarbleFloor", "Cobble", "Path", "StadiumSand", "Dirt")
     soft_edges = ("Path", "Dirt")
@@ -288,8 +291,6 @@ class AncientGreece(Track):
         "summit": "wall",
         "descent": "rockwall",
         "trench": "rockwall",
-        "vines": "fence",
-        "olives": "woodrail",
         "stadium": "wall",
         "zeus": "hedge",
         "arch": "none",
@@ -311,8 +312,9 @@ class AncientGreece(Track):
         "zeus": 3.0,
         "vines": 3.0,
     }
-    # The Agora's market square and the Odeon's stage and orchestra are open to drive across.
-    open_zones = {"agora": 52.0, "odeon": 80.0}
+    # The open stretches overlap behind the press. Keep the outside of the bend below the eastern hillside.
+    open_zones = {"agora": 52.0, "odeon": 80.0, "vines": 52.0, "olives": 89.0, "headland": 72.0}
+    flush_zones = ("headland",)
     curb_zones = ()
     shoulder_zones = ()
     runoff_surfaces = {
@@ -324,6 +326,7 @@ class AncientGreece(Track):
         "propylaea": "Plaza",
         "summit": "Plaza",
         "olives": "GrovePath",
+        "vines": "Meadow",
         "stadium": "StadiumSand",
         "zeus": "Plaza",
         "arch": "Plaza",
@@ -337,8 +340,7 @@ class AncientGreece(Track):
     ground_materials = ("Ground", "Limestone", "Plaza", "Meadow")
     ground_tiles = {"Ground": 10.0, "Limestone": 9.0, "Plaza": 7.0, "Meadow": 10.0}
     ground_fades = ("Plaza", "Meadow", "Ground")
-    # The paved squares drive like the road, the bare ground like the run-off.
-    ground_physics = {"Plaza": "Road"}
+    ground_physics = {"Plaza": "Road", "Meadow": "Dirt"}
     runoff_material = "Ground"
     # The ring's own forest and houses are left out, as on the ring under the sea they would stand in the water. The
     # olive groves and houses on the hills at the edge of the terrain take their place (decorate).
@@ -357,7 +359,7 @@ class AncientGreece(Track):
         "sunIntensity": 1.4,
         "fill": [30, 30, 0],
         "fillColor": [0.74, 0.84, 1.0],
-        "fillIntensity": 0.3,
+        "fillIntensity": 0.21,
         "ambientSky": [0.66, 0.76, 0.92],
         "ambientEquator": [0.76, 0.72, 0.62],
         "ambientGround": [0.5, 0.44, 0.34],
@@ -414,7 +416,7 @@ class AncientGreece(Track):
         out[(np.hypot(x - ox, z - oz) < 60.0) | ((np.abs(z - oz) < 60.0) & (x > ox - 70.0) & (x < ox))] = 2
         sx, sz = STADIUM
         out[(np.abs(x - sx) < 44.0) & (z > 440.0) & (z < sz)] = 2
-        grove = (x > 430.0) & (x < 720.0) & (z > 180.0) & (z < 470.0) & (heights < 14.0)
+        grove = (x > 430.0) & (x < 745.0) & (z > 180.0) & (z < 480.0) & (heights < 14.0)
         out[grove & (out == 0)] = 3
         steep = normals[:, 1] < 0.82
         cliff = (plateau_out(centres) > -2.0) & (plateau_out(centres) < 22.0)

@@ -47,6 +47,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: SP_FlameCore
+    second: {fileID: 2100000, guid: cd7c9662e10b048e6b97b7514f1364c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: SP_Floor
     second: {fileID: 2100000, guid: cad49d61777a4472bac10cc98ab01d4f, type: 2}
   - first:
@@ -97,11 +102,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: SP_PoolSign
-    second: {fileID: 2100000, guid: a42b12087a3dd40a882c3bb4cb719943, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: SP_Red
     second: {fileID: 2100000, guid: 9a9b0d9d1f49d4271a6c17b9bc6d86f7, type: 2}
   - first:
@@ -124,11 +124,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: SP_Royal_Fade
     second: {fileID: 2100000, guid: b1934097de8194d00afe57801493f65a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SP_SluiceSign
-    second: {fileID: 2100000, guid: ad1cb29e712634182bff8ca39bf2b200, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

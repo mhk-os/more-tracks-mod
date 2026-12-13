@@ -90,6 +90,7 @@ def build(ctx) -> None:
     tunnels(ctx)
     boards(ctx)
     goals(ctx)
+    _camera_pits(ctx)
     promenade(ctx)
     touchline(ctx)
     ctx.layout.setdefault("sounds", []).append({"clip": "sd_crowd.ogg", "pos": [0.0, 24.0, 0.0], "volume": 0.9, "full": 55.0,
@@ -307,11 +308,19 @@ def tunnels(ctx) -> None:
             span = 2 * wa / 6.0
             quad(mesh, 1, ceil, ((u0, 0), (u1, 0), (u1, span), (u0, span)), -UP)
             quad(mesh, 1, [q + UP * 0.6 for q in ceil], ((u0, 0), (u1, 0), (u1, span), (u0, span)), UP)
-            if int(round(d / 2.0)) % 4 == 0:
-                f = s.tangent(d)
-                for lat in (-0.45, 0.45):
-                    c = ca + ra * wa * lat + UP * (TUNNEL_CLEAR - 0.15)
-                    mesh.box(2, c, f * 1.6, UP * 0.15, ra * 0.5, uv_scale=1.0)
+            bay = int(round((d - a) / 2.0))
+            if bay % 4:
+                continue
+            f = s.tangent(d)
+            bank = ca + UP * (TUNNEL_CLEAR - 0.15)
+            for lat in (-0.45, 0.45):
+                mesh.box(2, bank + ra * wa * lat, f * 1.6, UP * 0.15, ra * 0.5, uv_scale=1.0)
+            # Alternate active banks so the dark bays break up the warm light before the pitch.
+            if bay % 8 == 0 and a < d < b:
+                light = bank + ra * wa * (0.45 if bay % 16 == 0 else -0.45)
+                ctx.layout.setdefault("bakedLights", []).append({
+                    "pos": (light - UP * 0.8).tolist(), "color": [1.0, 0.53, 0.24], "intensity": 4.5, "range": 9,
+                })
     ctx.details.append(mesh)
 
 
@@ -364,6 +373,28 @@ def goals(ctx) -> None:
                  ((0, 0), (0, 0.25), (0.25, 0.25), (0.25, 0)))
     ctx.details.append(mesh)
     ctx.walls.append(wall)
+
+
+def _camera_pits(ctx) -> None:
+    """TV platforms along the south touchline and behind the west goal. The grass run starts past each camera."""
+    m = ctx.world.track.mat
+    mesh = MeshData("CameraPits", [m("Steel"), m("AdBoard"), m("Banners")])
+    walls = MeshData("COL_CameraPits", ["COL"])
+    for x, z, along, half in ((8, -59, (1, 0, 0), 10), (-114, 2, (0.96, 0, -0.28), 7.5)):
+        f = np.array(along, float)
+        r = np.cross(UP, f)
+        foot = np.array([x, sd.GROUND, z])
+        for part in (mesh, walls):
+            part.box(0, foot + UP * 1.9, f * half, UP * 2.1, r * 1.4, uv_scale=3)
+        for side in (-1, 1):
+            face = foot + r * side * 1.41
+            quad(mesh, 1, (face - f * half, face - f * half + UP * 3, face + f * half + UP * 3, face + f * half),
+                 ((0, 0), (0, 1), (2, 1), (2, 0)), r * side)
+            mesh.box(2, face + UP * 3.55, f * half, UP * 0.5, r * 0.08, uv_scale=4)
+        ctx.props.place("sd_camera", "TV Cameras", x, z, float(np.degrees(np.arctan2(-x, -z))),
+                        1.15, force=True, y=sd.GROUND + 4)
+    ctx.details.append(mesh)
+    ctx.walls.append(walls)
 
 
 def touchline(ctx) -> None:

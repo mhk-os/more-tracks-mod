@@ -88,6 +88,12 @@ def lantern(m: MeshData, p, r=0.68) -> None:
     turned(m, 'Iron', p, Y, ((-r * 1.28, 0.85 * r), (-r * 0.95, r)), 6, cap='Iron')
 
 
+def lamplight(ctx, p, intensity: float, reach: float) -> None:
+    """Oil light on the open side of a fixture, outside its iron shade."""
+    ctx.layout.setdefault('bakedLights', []).append(
+        {'pos': p.tolist(), 'color': [1, 0.61, 0.21], 'intensity': intensity, 'range': reach})
+
+
 def badge(m: MeshData, p, right, forward, index: int, width: float, *, flip=False) -> None:
     """Inlaid name boards and arrows, facing the approaching driver."""
     x, y = right * width / 2, Y * width / 4
@@ -105,9 +111,9 @@ def marker(ctx, m: MeshData, point: tuple, side: int, index=5, width=8.5) -> Non
     s = road.spline
     d = s.nearest(np.array(point))[0][0]
     forward, right = s.tangent(d), s.right(d)
-    q = s.point(d) + right * side * (road.barrier_at(d) + width / 2 + 1.2)
-    p = q + Y * (width / 4 + 2.4)
+    q = s.point(d) + right * side * (road.bound_at(d) + width / 2 + 1.2)
     base = site(ctx, q[0], q[2])
+    p = (base if road.zone(d).item() == 'meadow' else q) + Y * (width / 4 + 2.4)
     beam(m, base - Y, p + Y * (width / 4), 0.42)
     badge(m, p - forward * 0.65, right, forward, index, width, flip=index == 5 and side > 0)
     reserve(ctx, q, width * 0.64)

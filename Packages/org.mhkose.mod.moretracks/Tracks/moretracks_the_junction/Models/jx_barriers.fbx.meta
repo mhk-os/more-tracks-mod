@@ -14,26 +14,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: JX_Rail
     second: {fileID: 2100000, guid: f83eedf10863b4521822832f2b363fa1, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_RockWall
-    second: {fileID: 2100000, guid: 9df2c344b2e2045d4bc92a9c34855aed, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Rope
-    second: {fileID: 2100000, guid: d5257451c26254d848f72dc8ae617ae8, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Wall
-    second: {fileID: 2100000, guid: 4dff4a871fb5a4350ac3c2d8ea1ac862, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Wood
-    second: {fileID: 2100000, guid: 49e79e3d46966433c9aaedd912534eeb, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

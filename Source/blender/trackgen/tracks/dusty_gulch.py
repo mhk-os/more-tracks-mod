@@ -8,7 +8,7 @@ railroad on the ledge under the northern rim and drives on the line, the trains 
 shoulders to dodge onto. It follows the line round the north-east corner and down the east side (the hoodoo trail
 beside it winds between the rock towers instead). Back on dirt it weaves between cattle pens, crosses the creek twice
 and runs across the mine siding. It bores through the butte in the old mine and takes the railroad again west over
-the dunes (the dune trail runs beside it) back into town.
+the dunes back into town. Over the open sand drivers can cross from the railway to the dune trail and back.
 """
 import numpy as np
 
@@ -22,6 +22,8 @@ LEDGE = 8.0     # height of the ledge under the northern rim the railroad runs a
 STEEP = 0.8     # cells with a flatter normal than this are sand, steeper ones canyon rock
 ROCKY = 0.93    # on a mesa's flanks even gentler slopes are rock
 TRACK_HALF = 3.0  # half width of the railroad's bed the karts drive on, the sand shoulders beside it
+RAIL_SHOULDER = 8.5
+RAIL_LINE = 2 * (TRACK_HALF + RAIL_SHOULDER) - 2.0
 
 # Main loop as (x, z, road height, half width), clockwise from the south end of the main street.
 LAYOUT = (
@@ -58,7 +60,8 @@ WIDTHS = tuple(half for *_, half in LAYOUT)
 # The trails beside the railroad, the hoodoo trail down the east side and the dune trail in the south.
 HOODOO_TRAIL = [(390, 7.8, 262), (420, 6.0, 226), (444, 4.0, 178), (428, 2.6, 130), (452, 1.9, 86), (428, 1.6, 42),
                 (461, 1.5, -1), (481, 1.7, -25), (487, 1.7, -42), (490, 1.7, -56)]
-DUNE_TRAIL = [(300, 1.0, -426), (250, 1.2, -392), (180, 1.3, -378), (100, 1.3, -392), (20, 1.3, -376), (-60, 1.3, -392),
+DUNE_TRAIL = [(300, 1.0, -426), (271, 1.1, -404), (238, 1.2, -378), (195, 1.3, -374),
+              (100, 1.3, -392), (20, 1.3, -376), (-60, 1.3, -392),
               (-140, 1.2, -378), (-210, 1.1, -404), (-260, 1.0, -452)]
 RAILROADS = (((110.0, 266.0), (494.0, -48.0)), ((380.0, -436.0), (-260.0, -452.0)))
 # The railway's own stretches are railroads the karts may take as well. The west railroad runs from the north end of
@@ -86,7 +89,7 @@ RAIL = [
 CRACK = [(-146, 0, 60), (-152, 0, 122), (-144, 0, 170), (-150, 0, 210)]
 ARROYO = [(214, 0, 360), (218, 0, 320), (212, 0, 278), (220, 0, 236), (208, 0, 190)]
 CREEK = [(330, 0, 120), (290, 0, 40), (230, 0, -10), (180, 0, -80), (150, 0, -160), (110, 0, -220), (80, 0, -300),
-         (60, 0, -360)]
+         (72, 0, -320)]
 
 # Mesas as (top height, capsules (ax, az, bx, bz, radius)), the union of the capsules forms the flat top.
 MESAS = (
@@ -172,15 +175,23 @@ class DustyGulch(Track):
     roads = (RoadSpec("Main", MAIN, 6.5, 3.0, zone="trail", widths=WIDTHS),
              RoadSpec("HoodooTrail", HOODOO_TRAIL, 5.5, 1.5, zone="hoodoos", route="Route 1 (hoodoo trail)"),
              RoadSpec("DuneTrail", DUNE_TRAIL, 5.0, 1.5, zone="dunetrail", route="Route 2 (dune trail)"),
-             RoadSpec("RailWest", RAIL_WEST, TRACK_HALF, 7.0, zone="railroad", route="Route 3 (west railroad)"),
-             RoadSpec("RailEast", RAIL_EAST, TRACK_HALF, 7.0, zone="railroad", route="Route 4 (railroad tunnel)"))
+             RoadSpec("RailWest", RAIL_WEST, TRACK_HALF, RAIL_SHOULDER, zone="spur", route="Route 3 (west railroad)"),
+             RoadSpec("RailEast", RAIL_EAST, TRACK_HALF, RAIL_SHOULDER, zone="spur", route="Route 4 (railroad tunnel)"))
     finish_at = (-380.0, -410.0)
     zones = (("Main", (-380.0, -452.0), (-372.0, -300.0), "town"),
              ("Main", (-352.0, -262.0), (-306.0, -46.0), "slot"),
+             # Keep the inside shoulder through the fork until the oncoming train clears the ranch road.
+             ("Main", (494, -48), (462, -92), "siding"),
              ("Main", (389, -111), (193, -102), "ranch"),
              ("Main", (264, -214), (276, -214), "crossing"),
              ("Main", (428.0, -288.0), (438.0, -356.0), "mine"),
-             *(("Main", a, b, "railroad") for a, b in RAILROADS))
+             *(("Main", a, b, "railroad") for a, b in RAILROADS),
+             ("Main", (181, -434), (-167, -435), "openrail"),
+             ("DuneTrail", (181, -376), (-167, -384), "apron"),
+             ("DuneTrail", (300, -426), (260, -381), "drift"),
+             ("DuneTrail", (-201, -399), (-260, -452), "drift"),
+             ("HoodooTrail", (390, 262), (433, 207), "drift"),
+             ("HoodooTrail", (461, -1), (490, -56), "drift"))
     covers = (CoverSpec("Main", (428, -288), (438, -356), "mine", height=4.4, material="Canyon"),
               CoverSpec("Main", (-324, -222), (-322, -206), "arch", height=9.0, material="Canyon"),
               CoverSpec("RailEast", *RAIL_TUNNEL, "tunnel", height=7.0, material="Canyon"))
@@ -188,27 +199,34 @@ class DustyGulch(Track):
     rail = RailSpec(RAIL, speed=14.0, reverse=True, trains=2)
     rail_surfaces = ("Railroad",)
     surfaces = {"trail": "Trail", "town": "Trail", "slot": "Trail", "hoodoos": "Trail", "dunetrail": "Trail",
-                "railroad": "Railroad", "mine": "MineFloor", "bridge": "Planks", "bridge_deck": "Planks",
+                "railroad": "Railroad", "openrail": "Railroad", "spur": "Railroad", "apron": "Trail", "drift": "Sand",
+                "mine": "MineFloor", "siding": "Trail", "bridge": "Planks", "bridge_deck": "Planks",
                 "bridge_walk": "Planks", "ranch": "MineFloor", "crossing": "Planks"}
     surface_tiles = {"Planks": 3.0, "MineFloor": 5.0}
     surface_across = {"Trail": 16.0, "Railroad": 2.4}
-    surface_physics = {"Trail": "Dirt", "Railroad": "Dirt", "MineFloor": "Dirt"}
+    surface_physics = {"Trail": "Dirt", "Railroad": "Dirt", "MineFloor": "Dirt", "Sand": "Dirt"}
     runoff_physics = "DeepSand"
     # The railroad's shoulders are slow sand, still road to the computer drivers, whose racing line spans them so they
     # can swerve out of a train's way.
-    runoff_zone_physics = {"railroad": "Shoulder"}
-    line_widths = {"railroad": 2 * (TRACK_HALF + 7.0) - 1.0, "hoodoos": 8.0}
+    # The open strips overlap across the widest part of the dune field. The sand between them is slow but driveable.
+    open_zones = {"openrail": 43.0, "apron": 43.0}
+    runoff_zone_physics = dict.fromkeys(("railroad", "openrail", "apron", "siding", "spur"), "Shoulder")
+    ground_physics = {"Sand": "Shoulder"}
+    # Match the trestle on the main line. Only the two spurs have room for a wider passing lane.
+    line_widths = {"railroad": 19.0, "openrail": 19.0, "spur": RAIL_LINE, "siding": 15.0,
+                   "hoodoos": 8.0, "drift": 8.0}
     dust_colours = {"Dirt": (0.74, 0.46, 0.3, 1.0), "DeepSand": (0.86, 0.56, 0.36, 1.0), "Shoulder": (0.86, 0.56, 0.36, 1.0)}
     fade_surfaces = ("Trail",)
     soft_edges = ("Trail",)
     barrier_styles = {"trail": "woodrail", "town": "fence", "slot": "rockwall", "railroad": "woodrail",
                       "hoodoos": "woodrail", "dunetrail": "rope", "mine": "none", "bridge": "rope", "country": "woodrail",
-                      "ranch": "fence", "crossing": "none"}
+                      "siding": "woodrail", "spur": "woodrail", "ranch": "fence", "crossing": "none", "drift": "rope"}
     # Keep a train's width of planking free on each side of the trestle. The jump only needs narrow lips.
-    runoff_zones = {"bridge": 5.0, "ramp": 0.9, "town": 2.5, "slot": 1.0, "mine": 0.6, "railroad": 7.0, "ranch": 1.2}
+    runoff_zones = {"bridge": 5.0, "ramp": 0.9, "town": 2.5, "slot": 1.0, "mine": 0.6, "siding": 5.8,
+                    "railroad": 7.0, "openrail": 7.0, "ranch": 1.2}
     curb_zones = ()
     shoulder_zones = ()
-    tinted_surfaces = ("Trail", "MineFloor")
+    tinted_surfaces = ("Trail", "MineFloor", "Sand")
     bridge_piers = "wood"
     gantry_post = "Wood"
     waters = (WaterSpec("Crack", CRACK, 7.0, 7.0, 4.0, PLATEAU - 1.7, material=""),
@@ -221,10 +239,10 @@ class DustyGulch(Track):
     mountains = {"peak": (60, 120), "hills": (14, 30), "snow": 10000, "foot": "Sand", "rock": "Canyon",
                  "snow_mat": "CanyonTop", "houses": ("dg_watertower", "dg_windpump", "dg_saloon")}
     unity = {
-        "sky": "dg_sky", "sun": [52, 200, 0], "sunColor": [1.0, 0.92, 0.78], "sunIntensity": 1.4,
-        "fill": [30, 20, 0], "fillColor": [0.8, 0.84, 1.0], "fillIntensity": 0.25,
-        "ambientSky": [0.8, 0.74, 0.64], "ambientEquator": [0.76, 0.62, 0.46], "ambientGround": [0.46, 0.34, 0.24],
-        "fog": [0.93, 0.82, 0.66], "fogDensity": 0.0008, "killHeight": -1.2,
+        "sky": "dg_sky", "sun": [23, 112, 0], "sunColor": [1.0, 0.74, 0.47], "sunIntensity": 1.65,
+        "fill": [32, -68, 0], "fillColor": [0.62, 0.74, 1.0], "fillIntensity": 0.22,
+        "ambientSky": [0.61, 0.6, 0.73], "ambientEquator": [0.7, 0.5, 0.39], "ambientGround": [0.41, 0.27, 0.2],
+        "fog": [0.94, 0.73, 0.53], "fogDensity": 0.0008, "killHeight": -1.2,
     }
 
     def natural(self, xz: np.ndarray) -> np.ndarray:
@@ -244,7 +262,10 @@ class DustyGulch(Track):
         r = rim(xz)
         # Rising further out to a plateau, the height of the walls of the slot canyons cut through it to the east.
         wall = 26.0 * smooth(r / 10.0) + (28.0 + ledge) * smooth((r - 34.0) / 10.0) + 0.3 * np.clip(r - 60.0, 0, 60.0)
-        return np.maximum(h, floor + wall)
+        h = np.maximum(h, floor + wall)
+        # Recess the southern cliffs and the toe of the mesa beyond the playable sand. Keep the rolling dune crests.
+        apron = smooth((249 - np.abs(x)) / 47) * smooth((z + 525) / 30) * smooth((-299 - z) / 27)
+        return h + (1.0 + .23 * (floor - 1.0) - h) * apron
 
     def tint(self, xz: np.ndarray, heights: np.ndarray) -> np.ndarray:
         """Sand in soft lighter and darker drifts, the rock in faint bands with height."""

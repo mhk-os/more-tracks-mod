@@ -21,8 +21,13 @@ def place_all(ctx, lighthouse: tuple, falls: tuple, campfire: tuple) -> None:
     _lagoon_landing(ctx)
     _fallen_log(ctx)
     waterfall(ctx, falls)
+    _fishing_lamps(ctx)
     giant_trees(ctx)
     treehouses(ctx)
+    # A canopy at eye level hides the planks from the hairpin and the reverse climb.
+    for x, z in ((-154, 177), (-145, 186), (220, 135), (229, 130)):
+        p.place("cc_palm", "Canopy Ramp", x, z, p.face_road(x, z), 0.95)
+        p.place("bush", "Canopy Ramp", x + 5, z + 4, 60, 1.25)
     village(ctx, campfire)
     beach_buildings(ctx)
     beach_life(ctx)
@@ -57,21 +62,33 @@ def _fish_sign(mesh: MeshData, at: np.ndarray, axis: np.ndarray) -> None:
 def _lagoon_landing(ctx) -> None:
     """Stilt huts between the lagoon lanes, with a timber landing going down to the ford."""
     mesh = MeshData("FishLanding", ["CC_Wood", "CC_Planks"])
+    walls = MeshData("COL_FishLanding", ["COL"])
     east, up, north = np.eye(3)
+    # At both bends the first glimpse of the ford is between a pair of net sheds and a palm.
+    for x, z, yaw in ((-374, -194, 150), (-385, -197, 200), (-398, -352, -40), (-386, -350, 15), (-381, -333, 35)):
+        ctx.props.place("cc_hut", "Net Sheds", x, z, yaw, 1.22, force=True)
+    for x, z in ((-365, -192), (-383, -208), (-391, -341), (-374, -345)):
+        ctx.props.place("cc_palm", "Net Sheds", x, z, 135, 1.04, force=True)
     for z in (-250, -302):
         deck = np.array([-462, 2.4, z])
         mesh.box(1, deck - up * 0.35, east * 17, up * 0.35, north * 6, uv_scale=4)
+        # Karts in the shallows can now reach the timber fenders.
+        walls.box(0, deck - up * 2, east * 17, up * 2, north * 6)
+        for side in (-1, 1):
+            mesh.box(0, deck + north * side * 5.7 - up * 1.15, east * 17, up * 0.5, north * 0.3, uv_scale=3)
+            mesh.box(0, deck + east * side * 16.7 - up * 1.15, east * 0.3, up * 0.5, north * 5.4, uv_scale=3)
         for x in range(-16, 17, 8):
             for side in (-1, 1):
                 q = deck + east * x + north * side * 5.5
                 q[1] = ctx.terrain.surface(q[[0, 2]][None])[0] - 0.35
                 h = deck[1] + (6 if x == 16 else 1.5) - q[1]
                 mesh.box(0, q + up * h * 0.5, east * 0.3, up * h * 0.5, north * 0.3, uv_scale=2)
-                if x == 16:
+                if x == 16 and side < 0:
                     _fish_sign(mesh, q + up * h, north * 2.6)
         ctx.props.place("cc_hut", "Fish Landing", -469, z, 90, 1.12, y=deck[1], force=True)
         ctx.props.occupied.extend((x, z, 7) for x in range(-478, -445, 8))
     ctx.details.append(mesh)
+    ctx.walls.append(walls)
     # On the long way round the lagoon, vary the height of the palm fringe and leave views of the landing.
     road = ctx.world.main
     a, b = road.spline.nearest(np.array([[-400, -168], [-500, -350]]))[0]
@@ -81,6 +98,44 @@ def _lagoon_landing(ctx) -> None:
                 continue
             x, z = beside(road, d, side, 7.5 + 2.5 * (i % 3))
             ctx.props.place("cc_palm", "Lagoon Rim", x, z, i * 137.5, 0.9 + 0.08 * (i % 4))
+
+
+def _fishing_lamps(ctx) -> None:
+    """Glass floats on ropes under the hollow trunk and the basalt overhang, oil lamps on the pier heads."""
+    east, up, north = np.eye(3)
+    mesh = MeshData("FishingLamps", ["CC_Wood", "CC_Rope", "CC_Lantern", "CC_GlassLamp"])
+    lights = ctx.layout.setdefault("bakedLights", [])
+
+    def lamp(q, cool, length):
+        if length:
+            mesh.box(1, q + up * (length / 2), east * 0.09, up * (length / 2), north * 0.09)
+        mesh.box(3 if cool else 2, q, east * 0.65, up * 0.82, north * 0.65, uv_scale=1.5)
+        for side in (-1, 1):
+            mesh.box(0, q + up * side * 0.9, east * 0.78, up * 0.12, north * 0.78)
+        light = q - up * 1.25 if length else q + east
+        lights.append({"pos": light.tolist(), "color": [0.26, 0.88, 1.0] if cool else [1.0, 0.51, 0.18],
+                       "intensity": 4.2 if cool else 3.4, "range": 11 if length else 9})
+
+    road = ctx.world.main
+    s = road.spline
+    a, b, _ = next(zone for zone in road.zones if zone[2] == "log")
+    for d, side in ((a + 14, 1), (a + 40, -1), (b - 39, 1), (b - 12, -1)):
+        lamp(s.point(d) + s.right(d) * side * 5 + up * 9.2, False, 5)
+    for x in (-14, 10, 34):
+        d = s.nearest(np.array([x, 292]))[0][0]
+        lamp(s.point(d) + north * 5 + up * 8.6, True, 6)
+    for z in (-250, -302):
+        lamp(np.array([-446, 9.4, z + 5.5]), False, 0)
+    ctx.details.append(mesh)
+    ctx.layout["lighting"] = {
+        "minimum": 0.12, "sunShadowStrength": 0.78, "indirectIntensity": 0.9,
+        "emitters": [
+            {"label": "Fishing lamps", "objectPattern": "FishingLamps*", "materialPattern": "CC_Lantern*",
+             "glowColor": [1.0, 0.57, 0.25], "glowBake": 3, "lights": "None"},
+            {"label": "Sea glass", "objectPattern": "FishingLamps*", "materialPattern": "CC_GlassLamp*",
+             "glowColor": [0.28, 0.92, 1.0], "glowBake": 3, "lights": "None"},
+        ],
+    }
 
 
 def _fishery(ctx) -> None:

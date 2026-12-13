@@ -5,7 +5,7 @@ from math import atan2, cos, degrees, sin
 import numpy as np
 
 from ..meshdata import MeshData
-from .forest_shapes import Y, Z, beam, lantern, reserve, site, sound, stone, turned
+from .forest_shapes import Y, Z, beam, lamplight, lantern, reserve, site, sound, stone, turned
 
 
 def cascade(ctx, mouth, direction, height: float, width: float) -> None:
@@ -93,8 +93,10 @@ def flume(ctx) -> None:
             if k % 4 == 0:
                 beam(m, foot - Y * 2, foot + Y * 3.9, 0.81)
                 reserve(ctx, foot, 3.5)
-                if k % 16 == 0:
-                    lantern(m, foot + Y * 4.5, 0.73)
+            if k % 16 == 0:
+                lantern(m, foot + Y * 4.5, 0.73)
+                if side == (1 if k % 32 else -1):
+                    lamplight(ctx, foot + Y * 4.5 - s.right(d) * side, 4, 11)
             last = foot
     # Short trigger boxes follow the bends without accelerating karts on the dry half.
     spans = ((0.025, 0.244, -1), (0.285, 0.463, 1), (0.51, 0.685, -1), (0.735, 0.95, 1))

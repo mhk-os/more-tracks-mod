@@ -9,6 +9,19 @@ from ..meshdata import MeshData
 UP = np.array([0.0, 1.0, 0.0])
 
 
+def prop_lamp_pool(ctx, item: dict | None, intensity: float = 2.6, reach: float = 12.0) -> None:
+    """Bake a warm pool at the head of an installed candy-cane lamp, never at a rejected placement."""
+    if item is None:
+        return
+    q = np.array(item["pos"], float)
+    q[1] += ctx.props.sizes[item["prefab"]][1] * item["scale"] * 0.82
+    # The bulb sits in an open shade, offset slightly towards the lane to keep its metal stem out of the light.
+    yaw = np.radians(item["yaw"])
+    q += np.array([np.sin(yaw), 0., np.cos(yaw)]) * 0.45
+    ctx.layout.setdefault("bakedLights", []).append(
+        {"pos": q.tolist(), "color": [1., 0.66, 0.3], "intensity": intensity, "range": reach})
+
+
 def horizontal(v: np.ndarray) -> np.ndarray:
     v = np.array([v[0], 0.0, v[2]], float)
     return v / max(np.linalg.norm(v), 1e-9)

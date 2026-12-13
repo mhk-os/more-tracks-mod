@@ -21,7 +21,7 @@ MonoBehaviour:
     asset: {fileID: 102900000, guid: 463cb86a10f794682b40d1589b4e989b, type: 3}
     path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_the_junction/moretracks_the_junction.unity
   layout: 0
-  defaultLaps: 3
+  defaultLaps: 2
   music: {fileID: 8300000, guid: 08d3a5e577c054b7eadb182f32139b2c, type: 3}
   musicVolume: 0.7
   previewImage: {fileID: 2800000, guid: 4756f49d5ce1b4a2a854afeb55af8ddf, type: 3}

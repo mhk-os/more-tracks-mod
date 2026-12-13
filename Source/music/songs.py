@@ -3,10 +3,12 @@
 
     python3 songs.py [track ...]
 
-suno/songs.json identifies Suno takes by clip id (duration is the length requested) and local arrangements by
-MIDI score and tempo (see render.py). The script reads each lossless source (suno/<track>.flac) and
-resamples it to 44.1 kHz. It trims the silence at both ends, fades out the last fade_out seconds where the take stops
-abruptly and writes Music/moretracks_<track>_music.ogg at -16 LUFS like the music of the other mods.
+suno/songs.json identifies Suno takes by clip id, local MIDI arrangements by score
+and tempo, and procedural soundscapes by renderer and seed. The script reads each
+lossless source (suno/<track>.flac) and resamples it to 44.1 kHz when necessary.
+Songs are trimmed and faded. Circular sources retain every sample and use
+wrapping limiter gain. Music/moretracks_<track>_music.ogg defaults to -16 LUFS.
+A soundscape can specify a quieter target_lufs in the manifest.
 """
 import json
 import sys
@@ -42,16 +44,20 @@ def faded(x: np.ndarray, seconds: float) -> np.ndarray:
 
 def song(track: str, spec: dict) -> None:
     x, rate = sf.read(HERE / "suno" / f"{track}.flac", always_2d=True)
-    common = np.gcd(RATE, rate)
-    x = resample_poly(x, RATE // common, rate // common, axis=0)
-    data, decoded = master(faded(trimmed(x), spec["fade_out"]), TARGET_LUFS, mode="nearest")
+    looping = spec.get("loop", False)
+    if rate != RATE:
+        common = np.gcd(RATE, rate)
+        x = resample_poly(x, RATE // common, rate // common, axis=0, padtype="wrap" if looping else "constant")
+    if not looping:
+        x = faded(trimmed(x), spec["fade_out"])
+    data, decoded = master(x, spec.get("target_lufs", TARGET_LUFS), mode="wrap" if looping else "nearest")
     out = MUSIC_DIR / f"moretracks_{track}_music.ogg"
     out.write_bytes(data)
     print(f"{track}: {len(decoded) / RATE:.2f} s, {loudness(decoded):.2f} LUFS, true peak {true_peak(decoded):.2f} dBTP")
 
 
 def main() -> None:
-    songs = json.loads((HERE / "suno" / "songs.json").read_text())
+    songs = json.loads((HERE / "suno" / "songs.json").read_text(encoding="utf-8"))
     for track in sys.argv[1:] or songs:
         song(track, songs[track])
 

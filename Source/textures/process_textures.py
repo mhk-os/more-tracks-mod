@@ -101,7 +101,7 @@ def dusty_gulch(img, out: Path) -> None:
     tx.cutout(tx.fit(tx.alpha_crop(img("cut_dg_scrub")), 512, 512, pad=True), out / "dg_cut_scrub.png")
     tx.save(tx.vertical_tile(tx.load(img("dg_railbed"), 512)), out / "dg_railbed.jpg")
     tx.save(railroad(tx.load(img("dg_railbed"), 512), tx.load(img("dg_trail"), 512)), out / "dg_railroad.jpg")
-    tx.skies(img("tex_dg_sky"), out, "dg_sky", ("rain", "sandstorm"))
+    tx.skies(img("tex_dg_sky"), out, "dg_sky", ("sandstorm",))
 
 
 def coconut_cove(img, bands: Path, out: Path) -> None:

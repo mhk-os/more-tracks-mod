@@ -27,23 +27,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: JX_Chalk
+    second: {fileID: 2100000, guid: 63235c2afa6204d7cb410f4287360224, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: JX_Checker
     second: {fileID: 2100000, guid: f5de10b70ae55416884b96293f4e473e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: JX_Cinder_Fade
-    second: {fileID: 2100000, guid: d65b7b85b1c39437e8ea832e5531d5f4, type: 2}
+      name: JX_Cinder
+    second: {fileID: 2100000, guid: afd8a8e38290e4c8abb751661dc70380, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: JX_Clock
     second: {fileID: 2100000, guid: aa8ac3209dc2c426eb9ea8510ae7a6dd, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Current
-    second: {fileID: 2100000, guid: 4205d8e67d89d4a319a5ab553a5bb560, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -82,13 +82,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: JX_Runway_Fade
-    second: {fileID: 2100000, guid: 668662b1c10aa418882ee6e03fafca65, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Sand_Fade
-    second: {fileID: 2100000, guid: e5189447b266c4b3f8de55db0f4e6e7f, type: 2}
+      name: JX_Sand
+    second: {fileID: 2100000, guid: dacc707963ae14b97a5b1377af7a9f41, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

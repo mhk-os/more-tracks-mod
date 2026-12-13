@@ -3,6 +3,9 @@
     "al_pine": 0.04, "al_boulder": 0.022, "al_snowman": 0.02, "tires": 0.016
   },
   "materials": {
+    "Piste": ["mt_snow", "tint"],
+    "WinchLamp": ["mt_snow", "rgb1,0.65,0.24 emit0.95"],
+    "CaveIce": ["al_caveice", "tint emit0.19"],
     "CaveSnow": ["mt_snow", "tint emit0.26"],
     "GlacierSnow": ["al_glaciersnow", "tint emit0.16"],
     "GlacierSnow_Fade": ["al_glaciersnow", "cutout tint fade emit0.16"]

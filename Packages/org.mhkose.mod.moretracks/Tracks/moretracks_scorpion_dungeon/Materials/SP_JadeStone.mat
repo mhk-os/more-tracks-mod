@@ -45,7 +45,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _DstBlend: 0
-    - _Emission: 0.32
+    - _Emission: 0.04
     - _FlipbookOn: 0
     - _Fog: 1
     - _GlowBake: 1
@@ -60,8 +60,8 @@ Material:
     - _ZTest: 4
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.24, g: 1.08, b: 1.64, a: 1}
-    - _Color: {r: 0.23999995, g: 1.08, b: 1.64, a: 1}
+    - _BaseColor: {r: 0.22, g: 0.89, b: 1.17, a: 1}
+    - _Color: {r: 0.21999997, g: 0.89, b: 1.17, a: 1}
     - _Flipbook: {r: 1, g: 0, b: 0, a: 0}
     - _Glitch: {r: 0, g: 0, b: 12, a: 0.2}
     - _GlitchOrigin: {r: 0, g: 0, b: 0, a: 0}

@@ -46,7 +46,7 @@ Material:
     - _Cull: 2
     - _Cutoff: 0.5
     - _DstBlend: 0
-    - _Emission: 0.34
+    - _Emission: 0.1
     - _FlipbookOn: 0
     - _Fog: 1
     - _GlowBake: 1

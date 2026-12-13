@@ -33,7 +33,7 @@ LAYOUT = (
     (-443, -392, 80, 7), (-422, -445, 74, 7), (-352, -450, 68, 8),
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
-SLUICE = [(285, 8, 360), (232, 8, 355), (188, 10, 352), (143, 17, 349), (98, 17, 349),
+SLUICE = [(285, 8, 360), (251, 8, 350), (221, 8, 339), (188, 10, 345), (143, 17, 349), (98, 17, 349),
           (46, 10, 351), (-9, 8, 356), (-55, 8, 360)]
 
 
@@ -47,7 +47,8 @@ class ScorpionDungeon(Track):
     centre = (0, 0)
     sky_radius = 1500
     road_blend = 24.0
-    line_widths = {'vault': 8.0, 'maze': 6.0, 'gallery': 6.0, 'treasury': 6.0, 'sluice': 5.2}
+    line_widths = {'vault': 8.0, 'maze': 6.0, 'gallery': 6.0, 'cloister': 6.0, 'treasury': 6.0,
+                   'sluice': 5.2, 'inlet': 5.2}
     terrain_below_road = 0.31
 
     roads = (RoadSpec('Main', MAIN, 8, 1.35, widths=tuple(q[3] for q in LAYOUT)),
@@ -62,26 +63,30 @@ class ScorpionDungeon(Track):
         ('Main', (-100, 356), (-171, 370), 'channel'),
         ('Main', (-171, 370), (-395, 69), 'maze'),
         ('Main', (-395, 69), (-420, -102), 'gallery'),
+        ('Main', (-371, 57), (-372, -87), 'cloister'),
+        ('Sluice', (285, 360), (188, 345), 'inlet'),
         ('Main', (-420, -102), (-437, -242), 'treasury'),
         ('Main', (-437, -242), (-342, -450), 'aqueduct'),
     )
-    open_zones = {'plaza': 30}
-    stilt_zones = ('pool', 'sluice', 'treasury', 'aqueduct')
+    open_zones = {'plaza': 30, 'cloister': 40}
+    stilt_zones = ('pool', 'inlet', 'sluice', 'treasury', 'aqueduct')
     jumps = (JumpSpec('Main', (295, -414), gap=9.375, lip=1.5, ramp=12, lip_far=0, drop=85, width=55),)
     waters = (WaterSpec('Spillway', [(295, 0, -367), (295, 0, -414), (295, 0, -482), (250, 0, -568)],
                         10, 9, 40, 48),)
     surfaces = {'country': 'Ashlar', 'plaza': 'Ashlar', 'spillway': 'Steps', 'bridge': 'Steps', 'ramp': 'Steps',
                 'vault': 'Obsidian', 'channel': 'Jade', 'pool': 'Jade', 'sluice': 'Steps', 'maze': 'Ochre',
-                'gallery': 'Royal', 'treasury': 'Royal', 'aqueduct': 'Ashlar', 'bridge_deck': 'Wall', 'bridge_walk': 'Wall'}
+                'gallery': 'Royal', 'cloister': 'Royal', 'inlet': 'Jade', 'treasury': 'Royal', 'aqueduct': 'Ashlar',
+                'bridge_deck': 'Wall', 'bridge_walk': 'Wall'}
     surface_tiles = {'Ashlar': 6.5}
     surface_across = {'Steps': 12, 'Jade': 13, 'Obsidian': 15, 'Ochre': 13, 'Royal': 14}
     fade_surfaces = ('Steps', 'Obsidian', 'Jade', 'Royal', 'Ochre', 'Ashlar')
     tinted_surfaces = ('Ashlar', 'Steps', 'Jade', 'Obsidian', 'Ochre', 'Royal')
     barrier_styles = {'country': 'rope', 'spillway': 'rockwall', 'bridge': 'wall', 'vault': 'rockwall',
                       'channel': 'wall', 'pool': 'rope', 'sluice': 'wall', 'maze': 'wall', 'gallery': 'rockwall',
-                      'treasury': 'rockwall', 'aqueduct': 'wall'}
+                      'inlet': 'rope', 'treasury': 'rockwall', 'aqueduct': 'wall'}
     runoff_material = 'Moss'
-    runoff_surfaces = {'vault': 'Relief', 'channel': 'Wall', 'maze': 'Relief', 'gallery': 'Wall', 'spillway': 'Wall'}
+    runoff_surfaces = {'vault': 'Relief', 'channel': 'Wall', 'maze': 'Relief', 'gallery': 'Wall',
+                       'cloister': 'Wall', 'spillway': 'Wall'}
     runoff_zone_physics = {z: 'Road' for z in runoff_surfaces}
     runoff_zones = {'bridge': 1.35, 'plaza': 3.5, 'country': 2.4}
     dust_colours = {'Grass': (0.46, 0.56, 0.18, 0.85)}
@@ -96,10 +101,10 @@ class ScorpionDungeon(Track):
                  'snow_mat': 'Moss', 'forest': ('Palm', 1.0, 145, (11, 18), 1650),
                  'falls': ((142, 35), (202, 25), (245, 42))}
     unity = {
-        'sky': 'sp_sky', 'sun': [36, 132, 0], 'sunColor': [1, 0.86, 0.62], 'sunIntensity': 1.4,
-        'fill': [33, -50, 0], 'fillColor': [0.54, 0.8, 1], 'fillIntensity': 0.45,
-        'ambientSky': [0.59, 0.83, 0.94], 'ambientEquator': [0.75, 0.68, 0.59],
-        'ambientGround': [0.65, 0.54, 0.42], 'fog': [0.46, 0.71, 0.69], 'fogDensity': 0.00094, 'killHeight': -25,
+        'sky': 'sp_sky', 'sun': [41, 132, 0], 'sunColor': [1, 0.88, 0.65], 'sunIntensity': 1.72,
+        'fill': [33, -50, 0], 'fillColor': [0.46, 0.72, 1], 'fillIntensity': 0.12,
+        'ambientSky': [0.32, 0.46, 0.64], 'ambientEquator': [0.31, 0.34, 0.42],
+        'ambientGround': [0.19, 0.15, 0.17], 'fog': [0.28, 0.48, 0.54], 'fogDensity': 0.00078, 'killHeight': -25,
     }
 
     def natural(self, xz: np.ndarray) -> np.ndarray:
@@ -115,6 +120,11 @@ class ScorpionDungeon(Track):
         mass += 165 * np.exp(-((x + 230) / 115)**2 - ((z + 194) / 114)**2)
         h = mesa * plateau + (1 - mesa) * valley + mass * smooth((z + 378) / 125)
         h = np.where((x < -406) & (z > -313) & (z < -32), -4, h)
+        # Cut the entire cloister out of the massif, not just the royal carpet down the middle.
+        court = smooth((100 - abs(x + 345)) / 22) * smooth((154 - abs(z + 15)) / 24)
+        ascent = -z - 32 + 0.6 * np.maximum(-x - 340, 0)
+        floor = 14.3 + 0.044 * np.maximum(z - 8, 0) + 0.088 * np.maximum(ascent, 0)
+        h += (floor - h) * court
         return np.where((z > 275) & (x > -170) & (x < 390), -3, h)
 
     def ground(self, world, centres, heights, normals) -> np.ndarray:
@@ -128,13 +138,12 @@ class ScorpionDungeon(Track):
         halls.build(ctx)
         traps.build(ctx)
         ctx.layout['lighting'] = {
-            'minimum': 0.35, 'sunShadowStrength': 0.65, 'indirectIntensity': 1.2,
-            'unbaked': 'Roof*|Jungle*|Idol*|Offerings*|Houses*|Sierra*|ReservoirWater*',
+            'minimum': 0.105, 'sunShadowStrength': 0.94, 'indirectIntensity': 0.72,
+            'unbaked': 'Jungle*|Offerings*|Houses*|Sierra*|ReservoirWater*|CisternSpouts*',
             'emitters': [
-                {'label': f'{name} shrine', 'materialPattern': f'SP_{name}Lamp*', 'objectPattern': 'Shrine*',
-                 'glowColor': colour, 'glowBake': 3, 'lights': 'Point', 'lightColor': colour,
-                 'lightIntensity': 4.5, 'lightRange': 20, 'offset': 0.5, 'mergeDistance': 3}
-                for name, colour in (('Amber', [1, 0.59, 0.18]), ('Blue', [0.12, 0.84, 1]))
+                {'label': f'{name} jewels', 'materialPattern': f'SP_{name}Lamp*', 'objectPattern': 'Shrine*',
+                 'glowColor': colour, 'glowBake': 1.7, 'lights': 'None'}
+                for name, colour in (('Amber', [1, 0.48, 0.09]), ('Blue', [0.05, 0.83, 1]))
             ],
         }
 

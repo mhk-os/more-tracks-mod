@@ -85,10 +85,13 @@
     "fade_out": 0.0
   },
   "the_junction": {
-    "title": "The Junction",
-    "score": "scores/the_junction.mid",
-    "bpm": 160,
-    "style": "Portal medley, one motif passing between orchestral strings, saloon piano, harpsichord, arcade synth and brass",
-    "fade_out": 0.0
+    "title": "The Junction - Between Dimensions",
+    "renderer": "junction_ambient.py",
+    "origin": "Original offline procedural synthesis. No samples, recordings or downloads.",
+    "seed": 12012026,
+    "duration": 300,
+    "style": "Sparse hollow distant echoes, granular air, far-off chasms and slowly shifting sub and mid bass. Barren haunted void with no beat, melody or song structure.",
+    "loop": true,
+    "target_lufs": -22.0
   }
 }

@@ -6,10 +6,15 @@ import numpy as np
 
 from ..meshdata import MeshData
 from .cakelandia_sweets import (BERRY, COCOA, CREAM, GINGER, GRAPE, HONEY, JAM, MINT, PALETTE, PINK, X, Y, Z,
-                                bean, candle, cupcake, ginger, pipe, ring_bun, stick, unit)
+                                bean, cake, cupcake, ginger, pipe, ring_bun, stick, unit)
 
 
-def cottage(m, c, face, width, depth, colour, through=False) -> None:
+def _glow(ctx, p, intensity: float, reach: float, colour=(1, 0.65, 0.25)) -> None:
+    ctx.layout.setdefault("bakedLights", []).append(
+        {"pos": p.tolist(), "color": list(colour), "intensity": intensity, "range": reach})
+
+
+def cottage(ctx, m, c, face, width, depth, colour, through=False) -> None:
     """Pitched wafer roof with jam chimney, piped gables and a glazed roundel in each end wall."""
     right = np.cross(Y, face)
     x, y = width / 2, width * 0.53
@@ -35,6 +40,8 @@ def cottage(m, c, face, width, depth, colour, through=False) -> None:
                 stick(m, spot, spot - right * side * 0.52, 4.7, CREAM, 12)
                 stick(m, spot - right * side * 0.52, spot - right * side, 3.9, HONEY, 12, "Lamp")
                 ring_bun(m, spot - right * side * 1.1, 4.4, -right * side, PALETTE[i % 5])
+                if side == (1 if i % 2 else -1):
+                    _glow(ctx, spot - right * side * 3, 5.5, 13)
     chimney = c + right * x * 0.55 + Y * (y + x * 0.51)
     stick(m, chimney - Y * (0.32 * x), chimney + Y * (0.41 * x), 0.148 * x, BERRY, 7)
     stick(m, chimney + Y * (0.38 * x), chimney + Y * (0.5 * x), 0.19 * x, CREAM, 7)
@@ -69,6 +76,8 @@ def cottage(m, c, face, width, depth, colour, through=False) -> None:
                 p = e + right * (x * side * 0.63) + Y * y * 0.56
                 stick(m, p, p + front * trim, x * 0.219, HONEY, 9, "Lamp")
                 ring_bun(m, p + front * trim, 0.25 * x, front, CREAM)
+                if side > 0:
+                    _glow(ctx, p + front * (trim + 1.6), 5, 14)
 
 
 def market(ctx) -> None:
@@ -90,10 +99,36 @@ def market(ctx) -> None:
                 stick(m, q + Y * 12 + r * 5, q + Y * 10 - r * 6, 1.54, CREAM if i % 2 else PALETTE[k])
                 for j in (-1, 1):
                     bean(m, q + Y * 4.17 + r * 1.56 * j, (1.15, 1.96), PALETTE[(k + i + j) % 5], 6, axis=unit(r + Y * 0.49))
+            bulb = p - r * 5 + Y * 8.6
+            stick(m, bulb, bulb + Y * 2.1, 0.3, COCOA)
+            bean(m, bulb, (1.3, 1.2), HONEY, mat="Lamp")
+            _glow(ctx, bulb - r * 1.6, 6, 14)
             ginger(m, p + r * 6, -r, 12, PALETTE[k + 2])
             if k == 1:
                 # The middle awning carries a cut-out race car as its shop sign.
                 m.card(m.slot("CK_Pop"), p + 12.7 * Y, 6, 12, np.arctan2(r[0], r[2]))
+    ctx.details.append(m)
+
+
+def _picnic(ctx) -> None:
+    """A frosted arch across the chord of the biscuit bend, entirely off the racing surface."""
+    m = MeshData("ShortbreadArbour", [])
+    walls = MeshData("ArbourPosts", ["COL"])
+    s = ctx.world.main.spline
+    r, f = s.right(1421), s.tangent(1421)
+    c = s.point(1421) + r * 29
+    for side in (-1, 1):
+        p = c + r * side * 9
+        half = (r * 1.45, Y * 7.5, f * 1.45)
+        m.box(m.slot("CK_Stripe"), p + Y * 4.5, *half, uv_scale=6)
+        walls.box(0, p + Y * 4.5, *half)
+        ring_bun(m, p + Y * 12 - f * 1.5, 2.5, -f, PINK)
+    pipe(m, [c + r * (9 * cos(a)) + Y * (12 + 6 * sin(a)) for a in np.linspace(0, pi, 15)], f, 1.65, MINT)
+    for k in range(-2, 3):
+        q = c + r * (3 * k) + Y * (16.3 - k * k * 0.42)
+        bean(m, q, (1.14, 1.47), HONEY, mat="Lamp")
+    _glow(ctx, c + Y * 14, 6, 14)
+    ctx.walls.append(walls)
     ctx.details.append(m)
 
 
@@ -127,16 +162,22 @@ def rolling_pin(ctx) -> None:
 def village(ctx) -> None:
     s = ctx.world.main.spline
     m = MeshData("ThroughThePantry", [])
-    cottage(m, np.array([560., 30., 130.]), -Z, 32, 113, MINT, True)
-    ctx.props.occupied.append((560, 130, 73))
-    # The low flour board carries two candle beacons and mint bulbs over the open door.
+    cottage(ctx, m, np.array([556., 30., 145.]), -Z, 32, 90, MINT, True)
+    ctx.props.occupied.append((556, 145, 62))
+    # Two tall layer cakes mask the pantry windows. A few crumbs on the far edge
+    # of the taffy are the only indication that bakers use the lane behind them.
+    for x, z, radius in ((560, 49, 6.7), (571, 65, 9.5)):
+        p = np.array([x, ctx.terrain.surface(np.array([x, z]))[0] - 0.5, z])
+        cake(m, p, radius, 11, PINK)
+        cake(m, p + Y * 11.6, radius * 0.74, 7, CREAM)
+        bean(m, p + Y * 20, (2.1, 2.2), BERRY)
+        ctx.props.occupied.append((x, z, radius + 3))
+    for k in range(5):
+        p = np.array([529 + k % 2, 0., 34 + k * 2.7])
+        p[1] = ctx.terrain.surface(p[[0, 2]])[0]
+        bean(m, p, (0.62, 0.51), CREAM if k % 2 else GINGER)
     for side in (-1, 1):
-        ginger(m, np.array([560 + side * 21, 29.7, 65]), -Z, 14, GRAPE)
-        candle(m, np.array([560 + side * 14, 28.5, 57]), 11, 1.6)
         ginger(m, np.array([560 + side * 24, 29.7, -88]), -Z, 18, PINK)
-    for z in (73.5, 186.5):
-        for k in range(-2, 3):
-            bean(m, np.array([560 + k * 4, 45.55, z]), (1.1, 1.54), MINT, mat="Lamp")
     # The two rows of spectators stand outside the rails, clear of the roller and its handles.
     for side in (-1, 1):
         for i in range(3):
@@ -154,13 +195,14 @@ def village(ctx) -> None:
                 continue
             p[1] = ctx.terrain.surface(p[[0, 2]])[0]
             ctx.props.occupied.append((p[0], p[2], 24))
-            cottage(m, p, face, 24 + k % 3 * 3, 22, PALETTE[k % 5])
+            cottage(ctx, m, p, face, 24 + k % 3 * 3, 22, PALETTE[k % 5])
             if k % 2:
                 q = p + face * 18
                 q[1] = ctx.terrain.surface(q[[0, 2]])[0]
                 ginger(m, q, unit(face - s.tangent(d)), 11, PALETTE[(k + 2) % 5])
         ctx.details.append(m)
     market(ctx)
+    _picnic(ctx)
     rolling_pin(ctx)
 
 
@@ -203,6 +245,19 @@ def tools(ctx) -> None:
         cutter(ctx, x, side)
 
 
+def _hearth(ctx, oven, side: int) -> None:
+    """Recessed glowing grates at the foot of the pastry counters."""
+    chocolate = oven.slot("CK_Chocolate")
+    for x in (154, 96, 42, -15, -69, -119):
+        grate = np.array([x, 25., 440 + side * 18.8])
+        oven.box(chocolate, grate, X * 6.1, Y * 1.38, Z * 0.3)
+        hot = grate - side * Z * 0.34
+        oven.box(oven.slot("CK_Embers"), hot, X * 5.7, Y, Z * 0.09)
+        for k in range(-3, 4):
+            oven.box(chocolate, hot + X * k * 1.5 - Z * side * 0.12, X * 0.21, Y * 1.14, Z * 0.15)
+        _glow(ctx, hot - Z * side + Y * 0.32, 5, 10, (1, 0.22, 0.035))
+
+
 def bakery(ctx) -> None:
     """Barrel-vaulted oven with skylight rings, heated walls, moving cutters and two long pastry counters."""
     tools(ctx)
@@ -215,6 +270,7 @@ def bakery(ctx) -> None:
         p = centre + side * Z * 32
         oven.box(chocolate, p + 7 * Y, X * 159, Y * 12, Z * 2.5, uv_scale=9)
         oven.box(wafer, p - side * Z * 8, X * 159, Y * 2.5, Z * 5.1, uv_scale=11)
+        _hearth(ctx, oven, side)
         for i in range(24):
             spot = p - side * Z * 8 + X * (150 - i * 13)
             if i % 8 == 3:
@@ -254,6 +310,7 @@ def bakery(ctx) -> None:
             top = centre + dx + 28 * Y
             stick(oven, top, top - 8 * Y, 0.47, COCOA)
             bean(lamps, top - 8 * Y, (3.8, 2.4), CREAM, 12, "OvenLamp")
+            _glow(ctx, top - 11 * Y, 8, 21, (1, 0.72, 0.39))
         if x in (182, -136):
             for side in (-1, 1):
                 p = centre + dx + Z * side * 28 + Y * 16
@@ -280,9 +337,12 @@ def bakery(ctx) -> None:
         stick(oven, p, p + Y * 28, 9, BERRY, 10, top=6.9)
         stick(oven, p + Y * 26, p + Y * 29, 8.6, HONEY, 10, "Lamp")
     ctx.details.extend((oven, lamps))
-    ctx.layout["lighting"] = {"minimum": 0.36, "sunShadowStrength": 0.61, "emitters": [
+    ctx.layout["lighting"] = {"minimum": 0.24, "sunShadowStrength": 0.82, "indirectIntensity": 0.92, "emitters": [
         {"label": "Oven", "objectPattern": "OvenLamps*", "materialPattern": "CK_OvenLamp*",
-         "glowColor": [1, 0.78, 0.46], "glowBake": 4, "lights": "Point", "lightColor": [1, 0.78, 0.48],
-         "lightIntensity": 5, "lightRange": 25, "offset": 0.5, "mergeDistance": 1}]}
+         "glowColor": [1, 0.78, 0.46], "glowBake": 3, "lights": "None"},
+        {"label": "Hot coals", "objectPattern": "BiscuitOven*", "materialPattern": "CK_Embers",
+         "glowColor": [1, 0.24, 0.04], "glowBake": 2.5, "lights": "None"},
+        {"label": "Shop windows", "objectPattern": "CookieLane*", "materialPattern": "CK_Lamp",
+         "glowColor": [1, 0.7, 0.31], "glowBake": 2, "lights": "None"}]}
     ctx.layout["sounds"] = [{"clip": "ck_simmer.ogg", "pos": [x, 13, z], "volume": 0.72, "full": 12, "fade": 58}
                             for x, z in ((226, 432), (-520, 58))]

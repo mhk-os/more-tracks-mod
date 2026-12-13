@@ -62,10 +62,10 @@ def _goal(ctx, mesh: MeshData, d: float, side: int, period: float) -> None:
     quad(mesh, 2, (top - r * reach, back - r * reach, back + r * reach, top + r * reach),
          ((0, 0), (0, 3), (16, 3), (16, 0)), UP)
     _paint(mesh, c + UP * 0.04, r * 10, f * 0.3, WHITE)
-    _pad(ctx, mesh, d, side * 5, colour)
+    _pad(ctx, mesh, d - side * 32, side * 6, colour)
     face = yaw_quat(np.arctan2(side * f[0], side * f[2]))
-    # Guard the sprint pad, but leave the opposite wing open. Don't pin a kart against the side net.
-    keys = [[t * period, *(c + r * x * side), *face] for t, x in ((0, -1), (0.45, 6), (0.5, 6), (0.95, -1))]
+    # Leave the centre line free. Keep a run-up in both directions between the boost and the keeper.
+    keys = [[t * period, *(c + r * x * side), *face] for t, x in ((0, 4), (0.45, 8), (0.5, 8), (0.95, 4))]
     kit = "Red" if side < 0 else "Blue"
     hen(ctx, "Training" + kit, kit, "Drill", keys, period, keeper=True)
 

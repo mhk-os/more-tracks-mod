@@ -7,33 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: JX_Chalk
+    second: {fileID: 2100000, guid: 63235c2afa6204d7cb410f4287360224, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: JX_Cinder
     second: {fileID: 2100000, guid: afd8a8e38290e4c8abb751661dc70380, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: JX_Copper
-    second: {fileID: 2100000, guid: a38c4650be4644a8bb8f3909837717f7, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Edging
-    second: {fileID: 2100000, guid: 277b92d17148b4e75a847d1f6f9047e0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Kerb
-    second: {fileID: 2100000, guid: 2e74f7f73a9a240929a341e9119afea3, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: JX_Lagoon
     second: {fileID: 2100000, guid: 4dfaa14deb61243a384ba2c49b86526b, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_Marble
-    second: {fileID: 2100000, guid: f81978cd55c494904bb0d30518e037de, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -64,11 +49,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: JX_Slab
     second: {fileID: 2100000, guid: fc6375442d6984f2a881d52a2c648180, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: JX_SunTile
-    second: {fileID: 2100000, guid: 64448b518b70845b9bfb4591a85ee406, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -127,6 +127,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AG_Vines
+    second: {fileID: 2100000, guid: e962e073ee256410e9343121175fa631, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AG_Wood
     second: {fileID: 2100000, guid: d11e83764366f4d4382c5f67648cc652, type: 2}
   materials:

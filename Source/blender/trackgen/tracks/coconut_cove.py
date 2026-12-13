@@ -51,7 +51,9 @@ LAYOUT = (
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
-SHORTCUT = [(-352, 3.8, -160), (-390, 1.0, -214), (-418, -0.3, -262), (-428, -0.3, -312), (-424, 0.6, -350),
+# Stay on the strand past the net sheds before swinging into the water behind them.
+SHORTCUT = [(-352, 3.8, -160), (-381, 2.7, -173), (-405, 1.3, -196), (-415, 0.2, -222),
+            (-418, -0.3, -262), (-428, -0.3, -312), (-424, 0.6, -350),
             (-404, 1.1, -373), (-370, 1.2, -381)]
 # The treetop walkways on stilts above the village, from the bend at the head of the valley to the village's east end.
 # They leave and rejoin the main road level with it, so no step shows where their surface meets its.
@@ -131,6 +133,7 @@ class CoconutCove(Track):
              ("Main", *LOG, "log"),
              ("Main", LOG[1], (-193, -60), "grove"),
              ("Main", (-193, -60), (-250, -56), "jungle"),
+             ("Main", (-320, -109), (-500, -350), "strand"),
              ("Main", (-500, -350), (-360, -380), "beach"),
              # Earth ramps up to the treetop walkways at both ends, so their decks start level with the ground.
              ("Treetops", (-184.0, 166.0), (-126.0, 168.0), "treeramp"),
@@ -139,27 +142,28 @@ class CoconutCove(Track):
     jumps = (JumpSpec("Main", (40.0, -376.0), gap=7.0, lip=1.7, ramp=12.0, drop=SEA_LEVEL + 0.2),)
     surfaces = {"country": "Road", "headland": "Road", "beach": "SandTrack", "jungle": "JunglePath", "village": "JunglePath",
                 "treeramp": "JunglePath", "fishery": "SandTrack", "ledge": "Rock", "log": "Heartwood", "grove": "JunglePath",
-                "lagoon": "SandTrack", "treetops": "Planks", "ford": "Ford", "bridge": "Planks", "ramp": "Planks",
+                "strand": "SandTrack", "lagoon": "Sand", "treetops": "Planks", "ford": "Ford", "bridge": "Planks", "ramp": "Planks",
                 "bridge_deck": "Planks", "bridge_walk": "Planks"}
     surface_tiles = {"Planks": 3.0, "Ford": 6.0, "Heartwood": 5.0, "Rock": 8.0}
     surface_across = {"Road": 14.0, "SandTrack": 16.0, "JunglePath": 16.0}
-    surface_physics = {"SandTrack": "Sand", "JunglePath": "Dirt", "Ford": "Ford", "Heartwood": "Wood"}
+    surface_physics = {"SandTrack": "Sand", "Sand": "Sand", "JunglePath": "Dirt", "Ford": "Ford", "Heartwood": "Wood"}
     runoff_physics = "Grass"
     dust_colours = {"Dirt": (0.6, 0.34, 0.22, 1.0)}
     fade_surfaces = ("JunglePath", "SandTrack", "Road")
     soft_edges = ("JunglePath", "SandTrack")
-    barrier_styles = {"country": "rail", "headland": "wall", "jungle": "woodrail", "lagoon": "rope", "ford": "rope",
+    barrier_styles = {"country": "rail", "headland": "wall", "jungle": "woodrail",
                       "treetops": "rope", "treeramp": "rope", "bridge": "rope", "log": "none", "grove": "woodrail",
                       "ledge": "rockwall"}
     runoff_zones = {"bridge": 0.9, "beach": 3.0, "fishery": 3.0, "ford": 1.2, "treetops": 0.7, "treeramp": 1.0,
                     "log": 0.6, "grove": 0.6, "ledge": 1.0}
     # Leave elbow room by the rope posts on both landings and on the turn down from the canopy.
     line_widths = {"fishery": 6.5, "jungle": 9.0, "treetops": 5.2, "treeramp": 5.2, "bridge": 8.0, "ramp": 8.0}
-    # The beach is open to the sand and the shallows, the deep water resetting the karts, and so is the village.
-    open_zones = {"beach": 70.0, "fishery": 70.0, "village": 58.0}
+    # The lagoon is one continuous sand flat. The route has no painted edges or rope on the way into the water.
+    open_zones = {"beach": 70.0, "fishery": 70.0, "village": 58.0, "strand": 58.0, "lagoon": 58.0, "ford": 66.0}
+    flush_zones = ("lagoon", "ford")
     stilt_zones = ("treetops", "log")
-    runoff_surfaces = {"beach": "Sand", "fishery": "Sand", "lagoon": "Sand", "ford": "Sand", "ledge": "Rock"}
-    runoff_zone_physics = {"beach": "DeepSand", "fishery": "DeepSand", "ledge": "Road"}
+    runoff_surfaces = {"beach": "Sand", "fishery": "Sand", "strand": "Sand", "ledge": "Rock"}
+    runoff_zone_physics = {"beach": "DeepSand", "fishery": "DeepSand", "strand": "DeepSand", "ledge": "Road"}
     ground_physics = {"Sand": "DeepSand"}
     curb_zones = ("country", "headland")
     shoulder_zones = ("country", "headland")
@@ -167,7 +171,7 @@ class CoconutCove(Track):
     bridge_piers = "wood"
     gantry_post = "Wood"
     waters = (WaterSpec("River", RIVER, 12.0, 6.0, -1.8, -0.7, sloped=True),
-              WaterSpec("Lagoon", LAGOON, 38.0, 8.0, -2.6, LAGOON_LEVEL, ford=True))
+              WaterSpec("Lagoon", LAGOON, 38.0, 8.0, -0.64, LAGOON_LEVEL, ford=True))
     sea = {"level": SEA_LEVEL, "material": "Sea"}
     ground_materials = ("Sand", "Meadow", "Rock")
     ground_tiles = {"Sand": 6.0, "Meadow": 10.0, "Rock": 8.0}
@@ -177,7 +181,7 @@ class CoconutCove(Track):
                  "forest": ("Jungle", 3.28, 70, (10, 16)), "houses": ("cc_hut",)}
     unity = {
         "sky": "cc_sky", "sun": [55, 160, 0], "sunColor": [1.0, 0.96, 0.88], "sunIntensity": 1.35,
-        "fill": [30, -20, 0], "fillColor": [0.72, 0.86, 1.0], "fillIntensity": 0.32,
+        "fill": [30, -20, 0], "fillColor": [0.65, 0.83, 1.0], "fillIntensity": 0.22,
         "ambientSky": [0.6, 0.75, 0.9], "ambientEquator": [0.6, 0.7, 0.66], "ambientGround": [0.42, 0.4, 0.32],
         "fog": [0.7, 0.88, 0.95], "fogDensity": 0.0008, "killHeight": -3.0,
     }
@@ -195,6 +199,10 @@ class CoconutCove(Track):
         land = np.maximum(land, LAGOON_LEVEL + 0.3)
         land = 0.9 + (land - 0.9) * smooth(u / 30.0)
         h = np.where(s > 0, sea, land) + cliffs(xz)
+        # Ease the sand down to the ford on the open banks as well as along the racing line.
+        distance = np.hypot(x - LAGOON[0][0], z - np.clip(z, LAGOON[-1][2], LAGOON[0][2]))
+        sand = self.waters[1].bed + 0.11 * np.maximum(distance - 33.0, 0)
+        h -= np.maximum(h - sand, 0) * smooth((75.0 - distance) / 17.0)
         # Leave daylight and a clear river valley beneath the unsupported road corridor.
         valley = smooth((110 - np.abs(z + 55)) / 65) * smooth((210 - np.abs(x)) / 60)
         river_bank = np.exp(-((x - 20) / 60) ** 2)
@@ -221,12 +229,13 @@ class CoconutCove(Track):
         out = np.ones(len(centres), int)
         main = world.main
         d, dist = main.spline.nearest(centres)
-        beach = np.isin(main.zone(d), ("beach", "fishery"))
+        zone = main.zone(d)
+        beach = np.isin(zone, ("beach", "fishery"))
         offset = ((centres - main.spline.point(d)[:, [0, 2]]) * main.spline.right(d)[:, [0, 2]]).sum(1)
         near_beach = beach & (dist < 40)
         sandy = np.where(near_beach, offset > 0, (coast(centres) > 2.0) & (headland(centres) < 0.3))
         sandy |= ((heights < 0.4) | (world.water_distance(centres) < 6.0)) & (coast(centres) > -40)
-        sandy |= world.waters[1].distance(centres) < 52.0
+        sandy |= (world.waters[1].distance(centres) < 74.0) | ((zone == "strand") & (dist < 42))
         out[sandy] = 0
         cliff = headland(centres)
         cliff = (cliff > 0.02) & (cliff < 0.8) & (coast(centres) > 0)

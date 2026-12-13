@@ -36,7 +36,7 @@ LAYOUT = (
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 LINE = Spline(MAIN, True)
-BROOK = [(229, 18, 304), (160, 18, 302), (117, 17, 300), (60, 16, 294), (5, 16, 293),
+BROOK = [(229, 18, 304), (193, 18, 295), (151, 18, 278), (104, 17, 297), (60, 16, 294), (5, 16, 293),
          (-32, 17, 297), (-72, 18, 301), (-110, 18, 304)]
 MILLRACE = [(87, 5, -273), (36, 4, -286), (-18, 3.5, -286), (-100, 3, -300),
             (-145, 2, -335), (-151, 1, -401), (-179, 0, -469), (-212, -1, -555)]
@@ -61,6 +61,7 @@ class Forest(Track):
         ('Main', (-429, -364), (-168, -400), 'yard'), ('Main', (-42, -318), (58, -318), 'mill'),
         ('Main', (144, -372), (283, -369), 'heartwood'),
         ('Main', (330, -322), (465, -40), 'roots'), ('Main', (461, -9), (347, 80), 'heartwood'),
+        ('Main', (334, 105), (309, 290), 'meadow'), ('Brook', (229, 304), (104, 297), 'bank'),
         ('Main', (229, 304), (-110, 304), 'ridge'), ('Main', (-190, 304), (-485, 177), 'climb'),
         ('Main', (-363, 301), (-305, 269), 'slide'),
         ('Main', (-485, 177), (-481, -133), 'viaduct'), ('Main', (-481, -133), (-442, -292), 'flume'),
@@ -70,14 +71,15 @@ class Forest(Track):
               WaterSpec('ColdBrook', CREEK, 17, 7, -1.35, 0, sloped=True, ford=True),
               WaterSpec('Ravine', RIFT, 38, 19, 34, 39))
     wade_depth = 1.55
-    open_zones = {'ford': 29.0}
+    open_zones = {'ford': 29.0, 'meadow': 46.0}
     surfaces = {'country': 'Loam', 'yard': 'Shingle', 'mill': 'Planks', 'heartwood': 'Heartwood',
-                'roots': 'Loam', 'ridge': 'Loam', 'shingle': 'Shingle', 'ford': 'BrookBed',
+                'roots': 'Loam', 'meadow': 'Loam', 'ridge': 'Loam', 'bank': 'Loam', 'shingle': 'Shingle', 'ford': 'BrookBed',
                 'climb': 'Shingle', 'slide': 'Planks', 'viaduct': 'Planks', 'flume': 'Flume',
                 'bridge': 'Planks', 'ramp': 'Planks', 'bridge_walk': 'Planks', 'bridge_deck': 'Wood'}
     surface_tiles = {'Loam': 6.5, 'Shingle': 5, 'BrookBed': 5, 'Planks': 5, 'Heartwood': 8, 'Flume': 5}
     surface_physics = {'Loam': 'Dirt', 'Shingle': 'Dirt', 'BrookBed': 'Ford', 'Heartwood': 'Wood', 'Flume': 'Wood'}
-    runoff_zone_physics = {'ford': 'Ford', 'shingle': 'Shoulder', 'heartwood': 'Wood', 'mill': 'Wood', 'slide': 'Wood'}
+    runoff_zone_physics = {'ford': 'Ford', 'shingle': 'Shoulder', 'heartwood': 'Wood', 'mill': 'Wood', 'slide': 'Wood',
+                           'meadow': 'Dirt'}
     runoff_zones = {'bridge': 1.2, 'viaduct': 1.2, 'mill': 1.1, 'heartwood': 1.1, 'flume': 1.1}
     runoff_surfaces = {'ford': 'BrookBed', 'shingle': 'Shingle', 'heartwood': 'Heartwood', 'mill': 'Planks', 'slide': 'Planks'}
     dust_colours = {'Grass': (0.48, 0.57, 0.17, 0.85), 'Dirt': (0.81, 0.56, 0.25, 0.9),
@@ -87,7 +89,7 @@ class Forest(Track):
     tinted_surfaces = ('Loam', 'Shingle', 'Heartwood')
     curb_zones = shoulder_zones = ()
     barrier_styles = {'country': 'rope', 'yard': 'fence', 'mill': 'none', 'heartwood': 'woodrail', 'roots': 'rope',
-                      'climb': 'rockwall', 'slide': 'none', 'ridge': 'woodrail', 'shingle': 'rockwall',
+                      'climb': 'rockwall', 'slide': 'none', 'ridge': 'woodrail', 'bank': 'woodrail', 'shingle': 'rockwall',
                       'bridge': 'woodrail', 'viaduct': 'woodrail', 'flume': 'none'}
     line_widths = {'roots': 6.5, 'slide': 6.0, 'mill': 6.25, 'ridge': 7.0}
 
@@ -95,15 +97,16 @@ class Forest(Track):
 
     gantry_post = 'Wood'
     ground_materials = ('Moss', 'Cliff', 'GravelBank')
+    ground_physics = {'Moss': 'Dirt'}
     ground_tiles = {'Moss': 7, 'Cliff': 11, 'GravelBank': 4.5}
     ground_fades = ('Moss', 'GravelBank')
     runoff_material = 'Moss'
     mountains = {'peak': (150, 236), 'hills': (47, 86), 'snow': 165, 'foot': 'Moss', 'rock': 'Cliff',
                  'snow_mat': 'Snow', 'forest': ('Sequoias', 0.38, 129, (17, 32), 3300)}
-    unity = {'sky': 'fr_sky', 'sun': [41, 134, 0], 'sunColor': [1.0, 0.91, 0.71], 'sunIntensity': 1.37,
-             'fill': [33, -29, 0], 'fillColor': [0.64, 0.83, 1.0], 'fillIntensity': 0.38,
-             'ambientSky': [0.65, 0.83, 0.96], 'ambientEquator': [0.75, 0.79, 0.69],
-             'ambientGround': [0.68, 0.62, 0.48], 'fog': [0.72, 0.84, 0.82], 'fogDensity': 0.0012, 'killHeight': -8}
+    unity = {'sky': 'fr_sky', 'sun': [53, 134, 0], 'sunColor': [1.0, 0.91, 0.67], 'sunIntensity': 1.56,
+             'fill': [33, -29, 0], 'fillColor': [0.54, 0.81, 1.0], 'fillIntensity': 0.22,
+             'ambientSky': [0.48, 0.68, 0.86], 'ambientEquator': [0.54, 0.66, 0.53],
+             'ambientGround': [0.43, 0.4, 0.31], 'fog': [0.67, 0.81, 0.78], 'fogDensity': 0.0012, 'killHeight': -8}
 
     def natural(self, xz: np.ndarray) -> np.ndarray:
         x, z = xz.T
@@ -111,6 +114,10 @@ class Forest(Track):
         for a, b, rx, rz, rise in ((-343, 64, 136, 135, 62), (185, 71, 100, 110, 95),
                                     (37, -164, 203, 67, 54), (263, 493, 126, 92, 81), (-528, 313, 78, 162, 92)):
             h += rise * np.exp(-(((x - a) / rx) ** 2 + ((z - b) / rz) ** 2))
+        # A meadow between the hollow and ridge, with the same shallow dip as the racing line.
+        clearing = smooth((143 - abs(x - 345)) / 35) * smooth((181 - abs(z - 196)) / 30)
+        meadow = 15.9 + np.minimum((z - 201) ** 2 * 0.00026, 4)
+        h += (meadow - h) * clearing
         # A low gravel shelf round the ford, and higher ground behind both cascade springs.
         basin = smooth((150 - np.hypot(x - 53, (z - 281) * 1.7)) / 65)
         h += (18.7 - h) * basin
@@ -134,11 +141,13 @@ class Forest(Track):
         grove(ctx)
         ctx.layout['noShadow'] = ['Forest_', 'MountainTrees_', 'Rapids', 'Whitewater']
         ctx.layout['lighting'] = {
-            'minimum': 0.47, 'sunShadowStrength': 0.7, 'indirectIntensity': 1.05,
-            'unbaked': 'Redwoods|Undergrowth|Whitewater|Rapids',
-            'emitters': [{'label': 'Mill lanterns', 'materialPattern': 'FR_Lantern', 'glowColor': [1, 0.62, 0.22],
-                          'glowBake': 1.3, 'lights': 'Point', 'lightColor': [1, 0.66, 0.24], 'lightIntensity': 4,
-                          'lightRange': 9, 'offset': 0.5, 'mergeDistance': 3}],
+            'minimum': 0.24, 'sunShadowStrength': 0.87, 'indirectIntensity': 0.9,
+            'unbaked': 'Undergrowth|Whitewater*|Rapids*',
+            'emitters': [
+                {'label': 'Trail lanterns', 'materialPattern': 'FR_Lantern', 'glowColor': [1, 0.63, 0.22],
+                 'glowBake': 1.6, 'lights': 'None'},
+                {'label': 'Cabin windows', 'objectPattern': 'Cabin*', 'materialPattern': 'FR_Window',
+                 'glowColor': [1, 0.77, 0.35], 'glowBake': 2.5, 'lights': 'None'}],
         }
 
 

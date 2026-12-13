@@ -7,7 +7,7 @@ import numpy as np
 from ..meshdata import MeshData
 from .north_pole_land import SEA_ICE, in_hall, shore
 from .north_pole_post import dispatch, lantern_channel
-from .north_pole_shapes import UP, cane, iceberg, pillar, string_lights, wall_ring
+from .north_pole_shapes import UP, cane, iceberg, pillar, prop_lamp_pool, string_lights, wall_ring
 
 SHADE = {"np_cottage": 0.42, "np_gingerbread": 0.42, "np_tree": 0.33, "al_pine": 0.3, "np_igloo": 0.3, "np_sleigh": 0.22,
          "np_reindeer": 0.18, "np_polarbear": 0.18, "np_gifts": 0.15, "np_lamp": 0.12, "np_mailbox": 0.15}
@@ -25,7 +25,18 @@ def place_all(ctx) -> None:
     sea(ctx)
     dispatch(ctx, *span(ctx.world.main, "dispatch"))
     candy_forest(ctx)
+    cave_lights(ctx)
     forest(ctx)
+    ctx.layout["lighting"]["emitters"].extend([
+        {"label": "Polar amber glass", "objectPattern": "PolarBeacons*", "materialPattern": "NP_GoldLamp*",
+         "glowColor": [1., 0.55, 0.12], "glowBake": 2.2, "lights": "None"},
+        {"label": "Polar blue glass", "objectPattern": "PolarBeacons*", "materialPattern": "NP_BlueLamp*",
+         "glowColor": [0.12, 0.55, 1.], "glowBake": 2.2, "lights": "None"},
+        {"label": "Cave survey lamps", "objectPattern": "CaveSurveyLamps*", "materialPattern": "NP_CaveLamp*",
+         "glowColor": [0.15, 0.7, 1.], "glowBake": 2.5, "lights": "None"},
+        {"label": "Christmas bulbs", "objectPattern": "StringLights*|EaveLights*", "materialPattern": "NP_StringLamp*",
+         "glowColor": [1., 0.5, 0.25], "glowBake": 1.5, "lights": "None"},
+    ])
 
 
 def span(road, zone: str) -> tuple[float, float]:
@@ -41,8 +52,7 @@ def beside(road, d: float, side: float, extra: float) -> np.ndarray:
 
 
 def village(ctx) -> None:
-    """Gingerbread houses and log cottages shoulder to shoulder along both sides of the main street with candy-cane
-    lamps between them, a second row behind, and snowmen, presents and elves in the gardens."""
+    """Houses frame a broad snow common with lamps by the street and scattered presents to steer around."""
     p, road = ctx.props, ctx.world.main
     g = ctx.world.track.size
     a, b = span(road, "village")
@@ -56,13 +66,15 @@ def village(ctx) -> None:
             sc = p.r(0.95, 1.1)
             rad = p.footprint(prop, sc)
             d += rad
-            q = beside(road, d, side, 2.6 * g + rad)
+            q = road.spline.point(d) + road.spline.right(d) * side * (ctx.world.track.open_zones["village"] + rad + 3.0)
             p.place(prop, "Village", q[0], q[2], p.face_road(q[0], q[2]), sc, 0.3)
             d += rad + p.r(1.5, 4.0) * g
-    for d in np.arange(a + 4.0 * g, b, 16.0 * g):
+    for k, d in enumerate(np.arange(a + 4.0 * g, b, 16.0 * g)):
         for side in (-1.0, 1.0):
-            q = beside(road, d + (8.0 * g if side > 0 else 0.0), side, 0.9 * g)
-            p.place("np_lamp", "Village Lamps", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.1)
+            q = beside(road, d + (8.0 * g if side > 0 else 0.0), side, 7.0 * g)
+            item = p.place("np_lamp", "Village Lamps", q[0], q[2], p.face_road(q[0], q[2]), 1.0, 0.1)
+            if (k + (side > 0)) % 2 == 0:
+                prop_lamp_pool(ctx, item, reach=14.0)
     for d in np.arange(a + 10.0 * g, b - 6.0 * g, 21.0 * g):
         side = -1.0 if int(d / (21.0 * g)) % 2 else 1.0
         q = beside(road, d, side, 1.4 * g)
@@ -70,7 +82,7 @@ def village(ctx) -> None:
         p.place(prop, "Village Street", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-30, 30), p.r(0.9, 1.2), 0.1)
     for d in np.arange(a + 20.0 * g, b - 20.0 * g, 14.0 * g):
         for side in (-1.0, 1.0):
-            q = beside(road, d + p.r(-4, 4) * g, side, p.r(24.0, 34.0) * g)
+            q = beside(road, d + p.r(-4, 4) * g, side, p.r(47.0, 57.0) * g)
             prop = ("np_gingerbread", "np_cottage", "np_tree", "np_gingerbread")[int(p.rng.integers(4))]
             p.place(prop, "Village Back", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-20, 20), p.r(0.9, 1.1), 1.0)
     for d in np.arange(a + 12.0 * g, b - 12.0 * g, 9.0 * g):
@@ -206,7 +218,7 @@ def runway(ctx) -> None:
     jump = world.jumps[0]
     m = world.track.mat
     mesh = MeshData("RunwayLamps", [m("Iron"), m("RunwayLamp"), m("Candy"), m("StringWire"), m("StringLamp")])
-    for d in np.arange(a + 4.0 * g, jump.a, 9.0 * g):
+    for k, d in enumerate(np.arange(a + 4.0 * g, jump.a, 9.0 * g)):
         for side in (-1.0, 1.0):
             q = beside(road, d, side, 0.8 * g)
             if world.clearance(q[[0, 2]][None])[0] < 0.3 * g:
@@ -215,6 +227,10 @@ def runway(ctx) -> None:
             q[1] = max(q[1], float(s.point(d)[1]) - 0.4)
             mesh.box(0, q + UP * 0.5 * g, np.array([0.12, 0, 0]) * g, UP * 0.7 * g, np.array([0, 0, 0.12]) * g, uv_scale=g)
             mesh.box(1, q + UP * 1.35 * g, np.array([0.3, 0, 0]) * g, UP * 0.2 * g, np.array([0, 0, 0.3]) * g, uv_scale=g)
+            if k % 4 == (side > 0):
+                light = q + UP * 1.35 * g - s.right(d) * side * 0.45 * g
+                ctx.layout.setdefault("bakedLights", []).append(
+                    {"pos": light.tolist(), "color": [1., 0.5, 0.25], "intensity": 2.0, "range": 11.0})
     d = a + 70.0 * g
     tops = []
     for side in (-1.0, 1.0):
@@ -342,6 +358,29 @@ def candy_forest(ctx) -> None:
         p.place("np_tree", "Forest Christmas Trees", q[0], q[2], p.r(0, 360), 1.3, 0.5)
 
 
+def cave_lights(ctx) -> None:
+    """Low survey lamps on the cave shoulder throw cold pools onto the fluted ice between warm mouths."""
+    t, road = ctx.world.track, ctx.world.main
+    a, b = span(road, "tunnel")
+    mesh = MeshData("CaveSurveyLamps", [t.mat("Iron"), t.mat("CaveLamp"), t.mat("GoldLamp")])
+    s = road.spline
+    for k, d in enumerate(np.arange(a + 10., b - 8., 40.)):
+        side = -1 if k % 2 else 1
+        c, r, f = s.point(d), s.right(d) * side, s.tangent(d)
+        foot = c + r * (road.half_at(d) + 1.1)
+        # Use the cave floor, not the terrain cap above the tunnel.
+        foot[1] -= 0.15
+        warm = k == 0 or d + 40. >= b - 8.
+        head = foot + UP * 4.2
+        mesh.box(0, foot + UP * 2., r * 0.26, UP * 2.2, f * 0.26)
+        mesh.box(0, head + UP * 0.48, r * 0.8, UP * 0.18, f * 0.8)
+        mesh.box(2 if warm else 1, head, r * 0.5, UP * 0.4, f * 0.5)
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": (head - r * 0.7).tolist(), "color": [1., 0.66, 0.3] if warm else [0.18, 0.58, 1.],
+             "intensity": 2.8 if warm else 3.2, "range": 13.0})
+    ctx.details.append(mesh)
+
+
 def forest(ctx) -> None:
     """Snowy pines beside the roads beyond the barriers, thick along the forest road, as models near the road and single
     cards further off, each standing on the ground at its trunk, and lit pines in bands round the land."""
@@ -352,7 +391,7 @@ def forest(ctx) -> None:
         s = road.spline
         for d in np.arange(0.0, s.length, 6.0 * g):
             zone = road.zone(d).item()
-            if zone in ("village", "factory", "belt", "sea", "channel", "gap", "ramp", "tunnel", "runway") or rng.random() < (
+            if zone in ("village", "factory", "belt", "beltway", "dispatch", "sea", "channel", "gap", "ramp", "tunnel", "runway") or rng.random() < (
                     0.15 if zone == "forest" else 0.6):
                 continue
             side = -1.0 if rng.random() < 0.5 else 1.0
@@ -367,7 +406,7 @@ def forest(ctx) -> None:
         return (shore(xz) < -12.0) & ~in_hall(xz, 50.0) & patches & (z > -470.0)
 
     pts = np.stack([rng.uniform(x0 + 20, x0 + w - 20, 16000), rng.uniform(z0 + 20, z0 + h - 20, 16000)], 1)
-    pts = pts[wooded(pts) & (world.clearance(pts) > 4.0 * g) & ~ctx.terrain.capped(pts)]
+    pts = pts[wooded(pts) & (world.bound_clearance(pts) > 4.0 * g) & ~ctx.terrain.capped(pts)]
     near = world.clearance(pts) < 60.0
     for x, z in pts[near][:220]:
         p.place("al_pine", "Pines", x, z, p.r(0, 360), p.r(0.8, 1.3), 2.0)
@@ -375,4 +414,4 @@ def forest(ctx) -> None:
     tints = np.clip(np.array([0.94, 0.97, 1.0]) * rng.uniform(0.85, 1.05, (len(far), 1)), 0, 1)
     ctx.foliage.trees("Pines", "PineTree", far, (9.0, 15.0), PINE_ASPECT, tints=tints)
     ctx.foliage.tree_bands("LitPines", ((548.0, 440.0, 20.0), (520.0, 420.0, 16.0)), LIT_PINES_ASPECT,
-                           ok=lambda xz: (shore(xz) < -20.0) & (world.clearance(xz) > 18.0))
+                           ok=lambda xz: (shore(xz) < -20.0) & (world.bound_clearance(xz) > 18.0))

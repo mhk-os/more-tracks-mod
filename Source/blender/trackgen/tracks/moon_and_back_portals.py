@@ -96,7 +96,7 @@ def _window(t, name: str, frame: _Frame) -> MeshData:
 
 def _ring(t, name: str, f: _Frame) -> MeshData:
     """Neon on the inner rim, lamps on the metal shell. Skip faces below ground."""
-    mesh = MeshData(name, [t.mat("PortalFrame"), t.mat("PortalNeon" if f.n[0] > 0 else "PortalAmber"), t.mat("PortalLamp")])
+    mesh = MeshData(name, [t.mat("PortalFrame"), t.mat("Neon_Cyan" if f.n[0] > 0 else "PortalAmber")])
     segs, tube = 48, 10
     ground = f.road_y - 1.5
     grid = {}
@@ -127,7 +127,7 @@ def _ring(t, name: str, f: _Frame) -> MeshData:
             centre = f.at(*(radial * (RING_RADIUS + RING_TUBE * 0.75)), depth * RING_TUBE * 0.7)
             along = f.side * -radial[1] + np.array([0.0, radial[0], 0.0])
             out = f.side * radial[0] + np.array([0.0, radial[1], 0.0])
-            mesh.box(2, centre, along * 1.6, out * 0.6, f.n * 1.2, uv_scale=2.0)
+            mesh.box(1, centre, along * 1.6, out * 0.6, f.n * 1.2, uv_scale=2.0)
     return mesh
 
 

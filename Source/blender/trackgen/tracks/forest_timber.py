@@ -5,7 +5,7 @@ from math import atan2, cos, degrees, pi, sin, tau
 import numpy as np
 
 from ..meshdata import MeshData
-from .forest_shapes import X, Y, Z, badge, beam, frame, lantern, log, marker, reserve, site, turned
+from .forest_shapes import X, Y, Z, badge, beam, frame, lamplight, lantern, log, marker, reserve, site, turned
 from .forest_stream import waterways
 
 
@@ -59,7 +59,9 @@ def cabin(ctx, x: float, z: float, angle: float, size: float) -> None:
         log(m, pillar - 8 * v, pillar + 8.2 * v, 0.6 * size)
         beam(m, pillar + 5.2 * v, pillar + 8.2 * v - sign * 3 * u, 0.29 * size)
         beam(m, pillar + 3 * v, pillar + 3 * v - sign * 7.4 * u, 0.22 * size)
-        lantern(m, pillar - 0.96 * u * sign + v * 6.6, 0.69 * size)
+        glass = pillar - 0.96 * u * sign + v * 6.6
+        lantern(m, glass, 0.69 * size)
+        lamplight(ctx, glass + w - sign * u * 0.6, 4.5, 12 * size)
     m.beam(m.slot('FR_Shakes'), deck + w * 10 + v * 10, deck + w * 16 + v * 8, 25 * size, 0, 0.7 * size, 5)
     m.box(m.slot('FR_Heartwood'), deck + 10.4 * w + 4 * v, 2 * u, 4 * v, 0.42 * w, uv_scale=5)
     for k in range(10):
@@ -115,6 +117,7 @@ def sawmill(ctx) -> None:
             anchor = p - 10 * sign * Z + 14 * Y
             beam(m, anchor, anchor - 2.4 * Y, 0.13, 'Iron')
             lantern(m, anchor - 3.2 * Y, 0.96)
+            lamplight(ctx, anchor - 4.75 * Y, 5.5, 12)
     # Timber carriages enter from opposite sides on the sawing stroke. Their retracted
     # ends rest on the loading tables between the bents, clear of the wheel and pillars.
     carriage = MeshData('FeedRoll', [])
@@ -228,7 +231,6 @@ def trail(ctx) -> None:
         marker(ctx, m, point, -1, 3, 10)
     for sign in (-1, 1):
         marker(ctx, m, (-488, 133), sign, 4, 10)
-        marker(ctx, m, (260, 300), sign, 1 if sign == 1 else 2, 11)
         for z in (89, 73, 57, 35, 18, 2):
             c, right, _ = frame(ctx.world.main, (-488, z))
             p = c + right * sign * 15.6

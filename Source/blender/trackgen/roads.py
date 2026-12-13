@@ -412,7 +412,7 @@ class Roads:
         order = self.track.fade_surfaces
         for k in range(1, len(surfaces)):
             before, after = surfaces[k - 1], surfaces[k]
-            if before == after or road.shortcut or "gap" in (zones[k - 1], zones[k]):
+            if before == after or "gap" in (zones[k - 1], zones[k]):
                 continue
             if zones[k - 1] in self.decks or zones[k] in self.decks:
                 continue

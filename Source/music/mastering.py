@@ -73,7 +73,11 @@ def normalise(x: np.ndarray, target: float, ceiling_db: float, mode: str) -> np.
 
 def encode(x: np.ndarray) -> bytes:
     buffer = io.BytesIO()
-    sf.write(buffer, x, RATE, format="OGG", subtype="VORBIS")
+    # Large single writes crash libsndfile's Vorbis extrapolation on long music.
+    channels = 1 if x.ndim == 1 else x.shape[1]
+    with sf.SoundFile(buffer, mode="w", samplerate=RATE, channels=channels, format="OGG", subtype="VORBIS") as output:
+        for start in range(0, len(x), 65536):
+            output.write(x[start:start + 65536])
     return buffer.getvalue()
 
 

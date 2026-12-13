@@ -37,7 +37,6 @@
         { "option": "core.day", "default": true },
         { "option": "core.night", "scene": true },
         { "option": "core.clear", "default": true },
-        { "option": "core.rain", "scene": true },
         { "option": "core.sandstorm", "scene": true }
       ]
     },

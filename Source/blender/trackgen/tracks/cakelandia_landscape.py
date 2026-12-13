@@ -181,7 +181,8 @@ def directions(ctx) -> None:
     for metres, turn in BENDS:
         for delta in (-10, 4):
             d = metres * 2 + delta
-            p = s.point(d) - turn * s.right(d) * (road.barrier_at(d) + 2.8)
+            reach = max(road.barrier_at(d), road.bound_at(d))
+            p = s.point(d) - turn * s.right(d) * (reach + 2.8)
             f = unit(-s.tangent(d) + 0.66 * turn * s.right(d))
             right = np.cross(f, Y)
             stick(m, p - Y * 66, p + 6 * Y, 0.66, CREAM, 6)
@@ -199,7 +200,7 @@ def candy_country(ctx) -> None:
     road = ctx.world.main
     s = road.spline
     rng = ctx.rng
-    for a, b in ((120, 400), (438, 607), (866, 1128), (1345, 1429), (2004, 2340), (2430, 2512),
+    for a, b in ((120, 400), (438, 607), (866, 1128), (2004, 2340), (2430, 2512),
                  (2678, 2788), (3010, 3182), (3230, 3410), (3440, 3740), (3770, 3830)):
         m = MeshData(f"Bonbons{a}", [])
         for k, d in enumerate(np.arange(a, b, 13)):
@@ -223,7 +224,7 @@ def candy_country(ctx) -> None:
     candidates = rng.uniform((-680, -553), (765, 619), (4400, 2))
     clear = ctx.world.clearance(candidates)
     wet = ctx.world.water_distance(candidates)
-    ok = (clear > 21) & (wet > 18)
+    ok = (clear > 21) & (wet > 18) & (ctx.world.bound_clearance(candidates) > 14)
     for x, z, radius in ctx.props.occupied:
         ok &= np.hypot(candidates[:, 0] - x, candidates[:, 1] - z) > radius + 12
     trees = candidates[ok & (clear > 52)]

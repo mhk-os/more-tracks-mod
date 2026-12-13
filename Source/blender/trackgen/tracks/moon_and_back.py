@@ -5,6 +5,7 @@ The two environments have separate skies. A road between each pair keeps older c
 """
 import numpy as np
 
+from ..spline import Spline
 from ..track import JumpSpec, RoadSpec, Track, WaterSpec, rock_uv, smooth
 from . import moon_and_back_city, moon_and_back_moon, moon_and_back_portals
 
@@ -13,7 +14,7 @@ CITY_GATE, MOON_GATE = -38.0, 138.0
 CROSSINGS = (322.0, -228.0)
 CITY_Y = 1.0            # height of the city's roads, the paving lying a little lower
 SKYWAY_Y = 15.0         # deck height of the skyway
-# All survey points below are offsets from ORIGIN in design metres, not world coordinates.
+# Lunar survey points below use design-metre offsets from ORIGIN.
 CRATER = (-18.0, 110.0, 181.0)
 CRATER_FLOOR = -4.0
 JUMP_AT = (412.0, -70.0)
@@ -31,7 +32,7 @@ def lunar(x: float, z: float) -> tuple:
 LAYOUT = (
     # Skyline Boulevard, heading north between the glass towers.
     (-484, -404, CITY_Y, 7.5), (-490, -330, CITY_Y, 7.5), (-486, -250, CITY_Y, 7.5), (-476, -170, CITY_Y, 7.5),
-    (-474, -90, CITY_Y, 7.5), (-482, -10, CITY_Y, 7.5), (-494, 60, CITY_Y, 7.5),
+    (-474, -90, CITY_Y, 7.5), (-482, -10, CITY_Y, 11.5), (-494, 60, CITY_Y, 8.5),
     # Climb through the terminal platforms, crest above the western rooftops and descend to the glass tube.
     (-524, 94, 5, 7.3), (-576, 100, 14, 7.3), (-646, 85, 27, 7.3), (-680, 35, 39, 7.3),
     (-677, -27, 52, 7.3), (-710, -98, 64, 7.3), (-769, -114, 72, 7.3), (-831, -62, 76, 7.3),
@@ -41,7 +42,7 @@ LAYOUT = (
     (-334, 280, SKYWAY_Y, 7.0), (-288, 322, SKYWAY_Y, 7.0), (-236, 350, SKYWAY_Y, 7.0), (-190, 384, 11.0, 7.0),
     (-154, 368, 6.0, 7.0), (-122, 336, 1.6, 7.5), (-89, 322, CITY_Y, 7.5),
     (-62, 322, CITY_Y, 7.0), (CITY_GATE, 322, CITY_Y, 7.0), (50, 322, CITY_Y, 7.0),
-    (MOON_GATE, 322, CITY_Y, 7.0), (164, 322, CITY_Y, 7.0), (204, 312, 1.6, 7.0),
+    (MOON_GATE, 322, CITY_Y, 7.0), (164, 322, CITY_Y, 8.6), (204, 312, 1.6, 12.5),
     # Level forks on either shore. The rim rises over the crater floor to the north.
     (240, 304, 2.0, 7.0), (279, 321, 2.0, 7.0), (306, 382, 2.5, 7.0),
     (346, 425, 3.2, 7.0), (403, 439, 3.6, 7.0), (463, 417, 3.2, 7.0),
@@ -64,7 +65,7 @@ LAYOUT = (
     # The rovers share the descent to the landing pad.
     (678, -200, 2.8, 7.0), (665, -136, 2.4, 7.0), (628, -81, 2.0, 7.0), (581, -46, 1.8, 7.5),
     (510, -75, 1.4, 7.5), (460, -86, 1.4, 7.5), (382, -80, 1.4, 7.5), (304, -101, 1.3, 7.0),
-    (257, -178, 1.2, 7.0), (208, -222, 1.1, 7.0), (164, -228, CITY_Y, 7.0),
+    (257, -178, 1.2, 7.0), (208, -222, 1.1, 12.5), (164, -228, CITY_Y, 8.6),
     (MOON_GATE, -228, CITY_Y, 7.0), (50, -228, CITY_Y, 7.0), (CITY_GATE, -228, CITY_Y, 7.0),
     (-62, -228, CITY_Y, 7.0), (-120, -228, CITY_Y, 7.0), (-181, -226, CITY_Y, 7.5),
     (-227, -247, CITY_Y, 7.5), (-242, -293, CITY_Y, 7.5), (-207, -330, CITY_Y, 7.5),
@@ -75,10 +76,14 @@ LAYOUT = (
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
 WIDTHS = tuple(half for *_, half in LAYOUT)
-# Straight chord across the bowl. Keep both ends level until the roads have separated.
-CRATER_ROUTE = [(240, 2, 304), (292, 2, 304), (308, 1.95, 304), (336, 1.05, 304), (372, -2.35, 304),
-                (400, CRATER_FLOOR, 304), (428, -2.35, 304), (464, 1.05, 304), (492, 1.95, 304),
-                (508, 2, 304), (560, 2, 304)]
+# Unmarked wheel tracks dip behind natural ejecta shoulders before the crater floor is revealed.
+# Keep both ends level while their corridors still touch the rim road.
+CRATER_ROUTE = [(240, 2, 304), (267, 2, 300), (288, 1.9, 276), (322, 1.05, 272), (356, -2.35, 288),
+                (382, -3.3, 300), (400, CRATER_FLOOR, 304), (418, -3.3, 300), (444, -2.35, 288),
+                (478, 1.05, 272), (512, 1.9, 276), (533, 2, 300), (560, 2, 304)]
+EJECTA = ((324., 319., 29., 21., 14.), (476., 319., 29., 21., 14.))
+_RELAY_ENDS = [next(k for k, point in enumerate(LAYOUT) if point[:2] == end) for end in ((714, -251), (581, -46))]
+RELAY_LINE = Spline(MAIN[_RELAY_ENDS[0]:_RELAY_ENDS[1] + 1], False)
 # The canal along the south of the park.
 CANAL = [(30, 0, -566), (-20, 0, -576),
          (-120, 0, -566), (-220, 0, -578), (-320, 0, -570), (-420, 0, -584), (-520, 0, -590)]
@@ -116,6 +121,10 @@ def moon_height(xz: np.ndarray) -> np.ndarray:
     cx, cz, cr = CRATER
     d = np.hypot(x - cx, z - cz)
     h += _crater(d, cr, 1.0 - CRATER_FLOOR, 5.0) + 7.0 * np.exp(-(d / 22.0) ** 2)
+    # These are terrain, including their collision, not a wall planted across the shortcut.
+    for ex, ez, ax, az, height in EJECTA:
+        distance = np.hypot((xz[:, 0] - ex) / ax, (xz[:, 1] - ez) / az)
+        h += height * smooth(1.0 - distance) ** 0.7
     for kx, kz, kr, depth, rim in CRATERS:
         h += _crater(np.hypot(x - kx, z - kz), kr, depth, rim)
     jd = np.hypot(x - JUMP_AT[0], z - JUMP_AT[1])
@@ -133,6 +142,9 @@ def moon_height(xz: np.ndarray) -> np.ndarray:
     h += 30 * np.exp(-((x - 335) / 140) ** 2 - ((z - 430) / 110) ** 2)
     h += _crater(np.hypot(x - 515, z - 299), 42, 9, 6)
     h += _crater(np.hypot(x - 310, z + 491), 54, 7, 9)
+    along, distance = RELAY_LINE.nearest(xz)
+    apron = smooth((79.0 - distance) / 24.0)
+    h += (RELAY_LINE.point(along)[:, 1] - 0.2 - h) * apron
     edge = np.minimum.reduce((x + 355, 761 - x, z + 830, 648 - z))
     spurs = 18 * np.sin(x / 32 + z / 53) + 10 * np.cos(z / 18 - x / 25) + 7 * np.sin(x / 10 + z / 9)
     return h + (49 + hills + spurs) * smooth((118 + spurs * 0.6 - edge) / 114)
@@ -143,6 +155,23 @@ def _uneven(terrain, x: float, z: float, r: float) -> float:
     a = np.linspace(0, 2 * np.pi, 8, endpoint=False)
     hs = terrain.surface(np.concatenate([[[x, z]], np.stack([x + np.cos(a) * r, z + np.sin(a) * r], 1)]))
     return float(hs.max() - hs.min())
+
+
+def _batch_neon(details) -> None:
+    """One emissive draw per building, including in the view through a gate."""
+    # The shared base colour carries the HDR peaks. FBX vertex colours stay between zero and one.
+    tint = {"MB_Neon_Cyan": (0.35 / 1.3, 1., 1., 1.), "MB_Neon_Pink": (1.1 / 1.3, .35, .9 / 1.1, 1.),
+            "MB_Lamp": (1. / 1.3, .95, .8 / 1.1, 1.), "MB_PortalAmber": (1., .51, .1 / 1.1, 1.)}
+    for mesh in details:
+        shades = {i: tint[m] for i, m in enumerate(mesh.materials) if m in tint}
+        if not shades:
+            continue
+        shared = mesh.slot("MB_Neon")
+        for face, old in enumerate(mesh.mat):
+            if old in shades:
+                mesh.mat[face] = shared
+                for v in mesh.tris[face]:
+                    mesh.col[v] = shades[old]
 
 
 class MoonAndBack(Track):
@@ -161,18 +190,23 @@ class MoonAndBack(Track):
     roads = (RoadSpec("Main", MAIN, 7.0, 3.0, zone="city", widths=WIDTHS),
              RoadSpec("CraterRoute", CRATER_ROUTE, 6.5, 2.0, zone="crater", route="Route 1 (crater floor)"))
     finish_at = (-488.0, -300.0)
-    zones = (("Main", (-484.0, -404.0), (-494.0, 60.0), "boulevard"),
+    # Bring the walls in on the straights. A blunt end on the inside of a turn caught karts
+    # dodging the second taxi and, in reverse, taking the wide line out of the crater.
+    zones = (("Main", (-484.0, -404.0), (-482, -10), "boulevard"),
+             ("Main", (-482, -10), (-494, 60), "terminal"),
              ("Main", (-494, 60), (-539, 156), "interchange"),
              ("Main", (-539, 156), (-154, 368), "skyway"),
              ("Main", (-154, 368), (-62, 322), "plaza"),
              ("Main", (-62, 322), (MOON_GATE, 322), "portal"),
-             ("Main", (MOON_GATE, 322), (622, 307), "moon"),
+             ("Main", (MOON_GATE, 322), (204, 312), "throat"),
+             ("Main", (204, 312), (622, 307), "moon"),
              ("Main", (622, 307), (830, 304), "array"),
-             ("Main", (830, 304), (830, -170), "moon"),
+             ("Main", (830, 304), (830, -170), "impact"),
              ("Main", (830, -170), (714, -251), "solar"),
              ("Main", (714, -251), (581, -46), "relay"),
              ("Main", (581, -46), (382, -80), "base"),
-             ("Main", (382, -80), (MOON_GATE, -228), "moon"),
+             ("Main", (382, -80), (208, -222), "moon"),
+             ("Main", (208, -222), (MOON_GATE, -228), "throat"),
              ("Main", (MOON_GATE, -228), (-62, -228), "portal"),
              ("Main", (-227, -247), (-97, -392), "arcade"),
              ("Main", (-112, -475), (-388, -530), "park"),
@@ -180,26 +214,33 @@ class MoonAndBack(Track):
     jumps = (JumpSpec("Main", lunar(*JUMP_AT), gap=15.0, lip=1.5, ramp=16.0, drop=2.0, width=40.0),)
     waters = (WaterSpec("Canal", CANAL, 9.0, 4.0, -2.4, -0.4),
               WaterSpec("Pit", PIT, PIT_HALF, 11.0, -5.5, -3.6, material=""))
-    surfaces = {"city": "Boulevard", "boulevard": "Boulevard", "skyway": "SkyRoad", "plaza": "Boulevard",
-                "portal": "Boulevard", "moon": "MoonRoad", "base": "PadRoad", "crater": "MoonRoad", "ramp": "MoonRoad",
+    line_widths = {"boulevard": 11, "terminal": 8.5, "interchange": 11, "throat": 8.5, "portal": 9, "moon": 11}
+    surfaces = {"terminal": "Boulevard", "throat": "MoonRoad",
+                "city": "Boulevard", "boulevard": "Boulevard", "skyway": "SkyRoad", "plaza": "Boulevard",
+                "portal": "Boulevard", "moon": "MoonRoad", "impact": "MoonRoad", "base": "PadRoad", "crater": "MoonRoad", "ramp": "MoonRoad",
                 "interchange": "SkyRoad", "array": "PadRoad",
                 "solar": "PadRoad", "relay": "MoonRoad", "arcade": "ArcadeFloor", "park": "ParkPath", "bridge": "ParkPath"}
     surface_tiles = {"ArcadeFloor": 7.0, "ParkPath": 6.0, "PadRoad": 8.0}
     surface_across = {"Boulevard": 14.0, "SkyRoad": 14.0, "MoonRoad": 16.0}
     surface_physics = {"MoonRoad": "Dirt"}
     runoff_physics = "Road"
-    runoff_zone_physics = {"moon": "DeepSand", "crater": "DeepSand", "park": "Grass"}
+    runoff_zone_physics = {"moon": "Dirt", "crater": "Dirt", "relay": "Dirt", "impact": "DeepSand", "park": "Grass"}
     dust_colours = {"Dirt": (0.62, 0.62, 0.64, 1.0), "DeepSand": (0.7, 0.7, 0.72, 1.0), "Grass": (0.4, 0.44, 0.3, 0.8)}
     fade_surfaces = ("MoonRoad", "Boulevard", "ParkPath", "ArcadeFloor")
     soft_edges = ("MoonRoad",)
-    barrier_styles = {"city": "rail", "boulevard": "rail", "skyway": "wall", "portal": "wall", "moon": "rockwall",
+    barrier_styles = {"terminal": "wall", "throat": "wall",
+                      "city": "rail", "boulevard": "rail", "skyway": "wall", "portal": "wall", "moon": "rockwall",
                       "crater": "rockwall", "arcade": "wall", "park": "hedge", "bridge": "rail", "ramp": "wall",
-                      "interchange": "wall", "array": "rail", "solar": "wall", "relay": "rockwall"}
-    runoff_zones = {"bridge": 0.9, "skyway": 1.2, "portal": 2.0, "arcade": 1.6, "boulevard": 2.6, "moon": 3.0,
-                    "interchange": 1.2, "array": 2.0, "ramp": 3.0, "base": 3.0}
-    open_zones = {"plaza": 52.0, "base": 46.0}
+                      "interchange": "wall", "array": "rail", "solar": "wall", "relay": "rockwall", "impact": "rockwall"}
+    runoff_zones = {"terminal": 1.2, "throat": 2.0,
+                    "bridge": 0.9, "skyway": 1.2, "portal": 2.0, "arcade": 1.6, "boulevard": 2.6, "moon": 3.0,
+                    "interchange": 1.2, "array": 2.0, "ramp": 3.0, "base": 3.0, "impact": 3.0}
+    # Surface choices stay on the ground. Rooftop decks and the complete impact-jump runouts retain their rails.
+    open_zones = {"city": 44.0, "boulevard": 50.0, "plaza": 60.0, "park": 62.0,
+                  "moon": 80.0, "crater": 68.0, "relay": 62.0, "base": 62.0}
+    flush_zones = ("crater",)
     stilt_zones = ("interchange", "skyway")
-    curb_zones = ("city", "boulevard", "arcade", "park")
+    curb_zones = ("arcade",)
     shoulder_zones = ()
     tinted_surfaces = ("MoonRoad", "ParkPath")
     bridge_piers = "stone"
@@ -207,15 +248,15 @@ class MoonAndBack(Track):
     ground_materials = ("Plaza", "Park", "Regolith", "MoonRock", "Pad")
     ground_tiles = {"Regolith": 16.0, "MoonRock": 12.0}
     ground_fades = ("Park", "Regolith")
-    ground_physics = {"Regolith": "DeepSand", "MoonRock": "DeepSand", "Park": "Grass"}
+    ground_physics = {"Regolith": "Dirt", "MoonRock": "DeepSand", "Park": "Grass"}
     runoff_material = "Sidewalk"
     runoff_surfaces = {"moon": "Regolith", "crater": "Regolith", "base": "Pad", "park": "Park", "solar": "Pad",
-                       "relay": "Regolith", "array": "Regolith"}
+                       "relay": "Regolith", "array": "Regolith", "impact": "Regolith"}
     mountains = {"peak": (50, 95), "hills": (8, 18), "snow": 10000, "foot": "Park", "rock": "Rock", "snow_mat": "Rock"}
     unity = {
         "sky": "mb_sky", "sun": [50, 140, 0], "sunColor": [1.0, 0.96, 0.9], "sunIntensity": 1.35,
-        "fill": [30, -40, 0], "fillColor": [0.7, 0.8, 1.0], "fillIntensity": 0.3,
-        "ambientSky": [0.62, 0.7, 0.9], "ambientEquator": [0.62, 0.64, 0.74], "ambientGround": [0.4, 0.4, 0.44],
+        "fill": [30, -40, 0], "fillColor": [0.7, 0.8, 1.0], "fillIntensity": 0.22,
+        "ambientSky": [0.54, 0.63, 0.81], "ambientEquator": [0.48, 0.51, 0.62], "ambientGround": [0.29, 0.3, 0.35],
         "fog": [0.78, 0.84, 0.96], "fogDensity": 0.0007, "killHeight": -12.0,
     }
 
@@ -264,15 +305,22 @@ class MoonAndBack(Track):
         moon_and_back_portals.build(ctx)
         moon_and_back_moon.build(ctx)
         moon_and_back_city.build(ctx)
+        _batch_neon(ctx.details)
         ctx.layout["lighting"] = {
-            "minimum": 0.14, "sunShadowStrength": 0.6,
-            "unbaked": "Portal*|GlassTube*|HoloSigns*|Towers*|SpaceSky*",
+            "minimum": 0.1, "sunShadowStrength": 0.82, "indirectIntensity": 0.85,
+            "unbaked": "PortalFilm*|PortalWindow*|GlassTube*|HoloSigns*|Towers*|Skyline*|SpaceSky*",
             "emitters": [
                 {"label": "Neon", "objectPattern": "Arcade*", "materialPattern": "MB_Neon*", "glowColor": [1.0, 0.45, 0.9],
-                 "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.55, 0.95], "lightIntensity": 2.0, "lightRange": 12.0,
+                 "glowBake": 3.2, "lights": "None", "lightColor": [1.0, 0.55, 0.95], "lightIntensity": 2.0, "lightRange": 12.0,
                  "offset": 0.4, "mergeDistance": 8.0},
-                {"label": "Lamp", "objectPattern": "StreetLamps*", "materialPattern": "MB_Lamp*", "glowColor": [1.0, 0.95, 0.85],
+                {"label": "Lamp", "objectPattern": "StreetLamps*", "materialPattern": "MB_Neon", "glowColor": [1.0, 0.95, 0.85],
                  "glowBake": 3, "lights": "None", "offset": 0.3, "mergeDistance": 1.0},
+                {"label": "Lunar work lights", "objectPattern": "Runway*|TrackingStation*|SunTrackers*",
+                 "materialPattern": "MB_Neon", "glowColor": [0.25, 0.8, 1.], "glowBake": 2.3, "lights": "None"},
+                {"label": "Rover bay lanterns", "objectPattern": "RoverBeacons*", "materialPattern": "MB_RoverLamp*",
+                 "glowColor": [1., 0.54, 0.16], "glowBake": 2.5, "lights": "None"},
+                {"label": "Gate rim and lamps", "objectPattern": "PortalRing*", "materialPattern": "MB_Neon",
+                 "glowColor": [1., 0.72, 0.3], "glowBake": 2.0, "lights": "None"},
             ],
         }
 

@@ -37,6 +37,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CK_Embers
+    second: {fileID: 2100000, guid: bd039971e32214961954968f8bf0eef4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CK_Flour_Fade
     second: {fileID: 2100000, guid: 81fc8e07402bb4f1d9703a561d977efc, type: 2}
   - first:

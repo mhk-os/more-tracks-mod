@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_ArcadeRoof
-    second: {fileID: 2100000, guid: dff8d778ff2dc4fbf9640ff01ed47475, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Banner
     second: {fileID: 2100000, guid: 9be34a336a6654d40af0f83c9a5432aa, type: 2}
   - first:
@@ -32,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: MB_CraterScuff
+    second: {fileID: 2100000, guid: 5eba9f040018c4ca9bab6d27cca58c81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: MB_Glass
     second: {fileID: 2100000, guid: cf26b892662ff4f5987d3f13eb509515, type: 2}
   - first:
@@ -39,11 +39,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: MB_HoloNeon
     second: {fileID: 2100000, guid: 96444f65e45364277b54c9bf350f7f2a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_Lamp
-    second: {fileID: 2100000, guid: a3bbbd42b676c461583051c08f31800a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -57,23 +52,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_Neon_Cyan
-    second: {fileID: 2100000, guid: 3cb11c25d47a8467b83bfd859a62176f, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_Neon_Pink
-    second: {fileID: 2100000, guid: 075a5952911e94d34b47dfd950279c11, type: 2}
+      name: MB_Neon
+    second: {fileID: 2100000, guid: 8b0dafef04aba4feb9c40c8e95c91d59, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: MB_PadStripe
     second: {fileID: 2100000, guid: 49f722027f1594355bdb2b722efb60cb, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_PortalAmber
-    second: {fileID: 2100000, guid: 58fbd9afb79d445d896cc3a77887984e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -87,18 +72,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MB_PortalLamp
-    second: {fileID: 2100000, guid: 61b290094207246c1a2117ef648dfd3e, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: MB_PortalNeon
-    second: {fileID: 2100000, guid: d2ec972187bbd440db932c37394d7e66, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: MB_Roof
     second: {fileID: 2100000, guid: 76ea653042528413ca3eddf8de5b38fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MB_RoverLamp
+    second: {fileID: 2100000, guid: 0731ffbf8592548a8b72f64888cb980a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

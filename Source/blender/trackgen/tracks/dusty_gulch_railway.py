@@ -68,6 +68,10 @@ class _Frame:
                       for dx, dy in ((-w, -h), (-w, h), (w, h), (w, -h))]
             self.mesh.flat_quad(SIGN, points, ((a, lo), (a, hi), (b, hi), (b, lo)))
 
+    def light(self, x: float, y: float, z: float, intensity: float, reach: float) -> None:
+        self.ctx.layout["bakedLights"].append({
+            "pos": self.point(x, y, z).tolist(), "color": [1, .51, .16], "intensity": intensity, "range": reach})
+
     def gate(self, row: int, height: float) -> None:
         w = self.width + 0.6
         for side in (-1, 1):
@@ -91,6 +95,8 @@ def _depot(ctx) -> None:
         f.block(PAINT, (-11.4, 2.45, z), (0.14, 2.35, 0.14), CREAM)
         f.block(PAINT, (-13.14, 2.55, z), (0.12, 1.38, 1.2), CREAM)
         f.block(LAMP, (-12.99, 2.55, z), (0.05, 1.19, 1.01), GOLD)
+        if z in (-5, 5):
+            f.light(-11.8, 2.55, z, 5, 11)
         f.block(WOOD, (-12.92, 2.55, z), (0.06, 1.22, 0.07))
         f.block(WOOD, (-12.92, 2.75, z), (0.06, 0.06, 1.1))
     f.block(PLANKS, (-16, -0.2, 0), (5.5, 0.9, 11.6))
@@ -134,6 +140,8 @@ def _depot(ctx) -> None:
                 xw = x + side * width * 0.59
                 f.block(WOOD, (xw, y, 13.43), (1.36, 1.4, 0.15))
                 f.block(LAMP, (xw, y, 13.24), (1.12, 1.15, 0.08), GOLD)
+                if y < 4:
+                    f.light(xw, y, 12.35, 4, 10)
                 f.block(WOOD, (xw, y, 13.1), (0.08, 1.21, 0.07))
                 f.block(WOOD, (xw, y, 13.1), (1.17, 0.08, 0.07))
         if hotel:
@@ -190,6 +198,7 @@ def _trestle(ctx) -> None:
             f.mesh.box(WOOD, (a + b) / 2, f.axes[0] * 0.18, (b - a) / 2,
                        (f.axes[1] - f.axes[2] * np.sign(dz)) * 0.14, uv_scale=2 * f.g)
             f.block(LAMP, (x, 4.1, dz), (0.25, 0.38, 0.35), GOLD)
+            f.light(x - side * .75, 4.1, dz, 4.5, 11)
 
 
 def _coaling_stage(ctx) -> None:
@@ -203,6 +212,7 @@ def _coaling_stage(ctx) -> None:
             f.block(WOOD, (x - side * 2.2, 7.24, z), (3.22, 0.26, 0.24), tilt=-side * 45)
             f.block(IRON, (x, 5.25, z), (0.47, 0.45, 0.47))
             f.block(LAMP, (x - side * 2.8, 8.44, z), (0.32, 0.46, 0.38), GOLD)
+            f.light(x - side * 2.8, 7.5, z, 7, 14)
         f.block(PLANKS, (side * 3.65, 12.8, 0), (0.38, 3.65, 3.9), tilt=-side * 29)
         f.block(PAINT, (side * 3.12, 17.45, 0), (3.48, 0.28, 4.25), RED, -side * 21)
         f.block(PAINT, (0, 13.41, side * 3.48), (4.8, 3.28, 0.21), TEAL)
@@ -229,7 +239,8 @@ def _mine(ctx) -> None:
     road = ctx.world.main
     a, b = next((a, b) for a, b, zone in road.zones if zone == "mine")
     f = _Frame(ctx, "PitLamps", road.spline.point(a + 3)[[0, 2]])
-    for d in np.linspace(a + 3, b - 3, 6):
+    f.mesh.materials[LAMP] = ctx.world.track.mat("PitLantern")
+    for i, d in enumerate(np.linspace(a + 3, b - 3, 6)):
         f.c = road.spline.point(d)
         f.axes = np.stack((road.spline.right(d), UP, road.spline.tangent(d))) * f.g
         f.width = float(road.barrier_at(d)) / f.g
@@ -238,6 +249,28 @@ def _mine(ctx) -> None:
             f.block(IRON, (x, 3.55, 0), (0.49, 0.12, 0.26))
             f.block(LAMP, (x, 3.12, 0), (0.25, 0.36, 0.19), GOLD)
             f.block(IRON, (x, 2.72, 0), (0.31, 0.06, 0.24))
+            # Stagger the strongest pools down the gallery rather than flooding it end to end.
+            f.light(x - side * .85, 3.12, 0, 4.5 if side == (-1) ** i else 1.6, 8)
+
+
+def _tunnel_lamps(ctx) -> None:
+    """Short lamp stands on the outside of the railings. Keep the centre dark enough to see the engine."""
+    tunnel = next(cover for cover in ctx.world.track.covers if cover.style == "tunnel")
+    road = ctx.world.road(tunnel.road)
+    s = road.spline
+    a, b = s.nearest(np.array([tunnel.start, tunnel.end]))[0]
+    f = _Frame(ctx, "TunnelLamps", tunnel.start, tunnel.road)
+    f.mesh.materials[LAMP] = ctx.world.track.mat("PitLantern")
+    for i, d in enumerate(np.linspace(a + 16, b - 16, 8)):
+        f.c = s.point(d)
+        f.axes = np.stack((s.right(d), UP, s.tangent(d))) * f.g
+        side = 1 if i % 2 else -1
+        x = side * (f.width + .25)
+        f.block(WOOD, (x, .72, 0), (.19, 1.1, .19))
+        f.block(IRON, (x, 1.86, 0), (.66, .12, .33))
+        f.block(LAMP, (x - side * .36, 2.32, 0), (.24, .38, .24), CREAM)
+        f.block(IRON, (x - side * .36, 2.73, 0), (.36, .09, .36))
+        f.light(x - side * 1.2, 2.32, 0, 5, 13)
 
 
 def _stockyard(ctx) -> None:
@@ -320,6 +353,13 @@ def _tramway(ctx) -> None:
 def build(ctx) -> None:
     """Reserve trackside structures before the town and desert props are placed."""
     ctx.layout["movers"] = []
+    ctx.layout["bakedLights"] = []
+    ctx.layout["lighting"] = {
+        "minimum": .13, "sunShadowStrength": .78, "indirectIntensity": .85,
+        "emitters": [{"label": "Pit lanterns", "objectPattern": "PitLamps*|TunnelLamps*",
+                      "materialPattern": "DG_PitLantern*", "glowColor": [1, .54, .17],
+                      "glowBake": 2.5, "lights": "None"}],
+    }
     _depot(ctx)
     _signals(ctx)
     _trestle(ctx)
@@ -327,3 +367,4 @@ def build(ctx) -> None:
     _stockyard(ctx)
     _tramway(ctx)
     _mine(ctx)
+    _tunnel_lamps(ctx)

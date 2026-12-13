@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: CC_Ford
-    second: {fileID: 2100000, guid: 6c5b018554d9e48a9b15920430c4ad32, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: CC_Gravel
     second: {fileID: 2100000, guid: 82e269a9495654f3088be31310b51f6f, type: 2}
   - first:

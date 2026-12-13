@@ -51,6 +51,7 @@ class Context:
     layout: dict = field(default_factory=dict)    # extra layout entries for the scene assembly
     shade: dict = field(default_factory=dict)     # prefab -> ground darkening under it
     walls: list = field(default_factory=list)     # extra wall collision (obstacles on the roads)
+    collision: dict = field(default_factory=dict)  # surface name -> extra driveable mesh or reset floor
 
 
 def to_blender(md: MeshData, scale: float) -> bpy.types.Object:
@@ -290,7 +291,7 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
     if "skyRegion" in layout:
         region = layout["skyRegion"]
         region["centre"], region["size"] = pts(region["centre"]), pts(region["size"])
-    for item in layout.get("sounds", []) + layout.get("fx", []):
+    for item in layout.get("sounds", []) + layout.get("fx", []) + layout.get("bakedLights", []):
         item["pos"] = pts(item["pos"])
     layout["scale"] = s
     layout["objectScale"] = s * size
@@ -318,6 +319,8 @@ def main() -> None:
     print(f"TV props {len(props.items)}")
 
     roads = Roads(world)
+    for surface, mesh in ctx.collision.items():
+        roads.col_named(surface).merge(mesh)
     for wall in ctx.walls:
         roads.wall_col.merge(wall)
     groups_of: dict[int, tuple] = {}
@@ -340,7 +343,9 @@ def main() -> None:
     models = ROOT / f"Packages/org.mhkose.mod.moretracks/Tracks/moretracks_{track.name}/Models"
     models.mkdir(parents=True, exist_ok=True)
     cols = terrain.collision(terrain_kinds(world, terrain))
-    terrain_col = cols.pop("Terrain", MeshData("COL_Terrain", ["COL"]))
+    # All playable cells may have their own surface. In that case the road colliders already
+    # contain the whole terrain and there is no separate run-off mesh to import.
+    terrain_col = cols.pop("Terrain", None)
     for name, mesh in cols.items():
         roads.col_named(name).merge(mesh)
     groups = {
@@ -350,10 +355,12 @@ def main() -> None:
         f"{p}_foliage": list(ctx.foliage.meshes.values()),
         f"{p}_sky": [scenery.sky_dome(track)],
         f"{p}_collision": [*roads.cols.values()],
-        f"{p}_collision_terrain": [terrain_col],
+        **({f"{p}_collision_terrain": [terrain_col]} if terrain_col else {}),
         **({f"{p}_mountains": [mountains]} if mountains else {}),
         **ctx.models,
     }
+    if not terrain_col:
+        (models / f"{p}_collision_terrain.fbx").unlink(missing_ok=True)
     stats = {}
     for name, meshes in groups.items():
         col = collection(name, meshes, track.scale)

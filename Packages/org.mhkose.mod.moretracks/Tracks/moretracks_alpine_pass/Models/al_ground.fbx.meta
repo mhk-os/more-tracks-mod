@@ -37,6 +37,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AL_Piste
+    second: {fileID: 2100000, guid: 676d801eea39447cf89a4f949fb279d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_Piste_Blend
+    second: {fileID: 2100000, guid: 50bfabdde27614f559037c917a061fd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: AL_Planks
     second: {fileID: 2100000, guid: a176b9c9e3daa49679ab146cc787d5f7, type: 2}
   - first:

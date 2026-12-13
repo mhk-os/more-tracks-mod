@@ -1,17 +1,17 @@
 # myoo-ignore: comments-in-file-header
-"""The flooded observatory and the broken clock on the far side of the lagoon."""
+"""The salt pan, fossil gallery and the broken escapement on the far side."""
 from math import atan2, cos, pi, sin, tau
 
 import numpy as np
 
-from .the_junction_stone import GOLD, ICE, MINT, O, ROSE, UP, UV, WHITE, X, Z, arc, mesh, polygon, turn
+from .the_junction_stone import GOLD, ICE, MINT, O, ROSE, UP, UV, VIOLET, WHITE, X, Z, arc, foot, mesh, polygon, pool, turn
 from .the_junction_worlds import add_sound, frame, mover
 
 
 def sun_wings(ctx, marks) -> None:
     """Solar beetles bank out from the colonnade, low over alternate sides of the road."""
     beetle = mesh("SunBeetle", "Brass", "Enamel", "Lamp")
-    turn(beetle, 1, O, Z, ((-5, .8), (-3.5, 3.2), (-1, 3.7), (3, 3.5), (5, .8)), 9, (.2, .65, .71))
+    turn(beetle, 1, O, Z, ((-5, .8), (-3.5, 3.2), (-1, 3.7), (3, 3.5), (5, .8)), 9, (.44, .48, .55))
     for z in (-2, 1, 3):
         turn(beetle, 0, Z * z, Z, ((-.5, 3.8), (.5, 3.8)), 9)
     for side in (-1, 1):
@@ -20,7 +20,7 @@ def sun_wings(ctx, marks) -> None:
             axis = X * side * cos(.43) + UP * sin(.43)
             turn(beetle, 0, Z * (i * 2 - 1), axis, ((2, 1), (6, 1.4), (10 - i, .25)), 5)
     ctx.models["jx_movers"].append(beetle)
-    for i, index in enumerate((7, 14)):
+    for i, index in enumerate((7, 24)):
         c, r, f = frame(ctx.world.main, marks[index])
         y = atan2(f[0], f[2]) / 2
         keys = []
@@ -43,8 +43,8 @@ def _manta(ctx, d: float, index: int) -> None:
             rim = [Z * 10, X * side * 4 + Z * 7, X * side * 16 + UP * 4 - Z * 3,
                    X * side * 7 - Z * 4, -Z * 7]
             for i, (a, b) in enumerate(zip(rim, rim[1:])):
-                polygon(ray, 0, (a, UP * 3, b), UP, col=(.09, .52, .78) if i % 2 else (.2, .88, .97))
-                polygon(ray, 0, (a, -UP * 1.8, b), -UP, col=(.9, 1, .95))
+                polygon(ray, 0, (a, UP * 3, b), UP, col=(.41, .47, .58) if i % 2 else (.66, .71, .76))
+                polygon(ray, 0, (a, -UP * 1.8, b), -UP, col=(.78, .76, .87))
             turn(ray, 0, X * 2.4 * side, Z, ((6, 1.4), (12, .45)), 6, ICE)
             eye = X * 2.1 * side + UP + Z * 5.7
             turn(ray, 1, eye, UP, ((0, 1.05), (1.2, .86)), 6, GOLD)
@@ -52,7 +52,7 @@ def _manta(ctx, d: float, index: int) -> None:
             for i in range(3):
                 turn(ray, 1, side * X * (5 + i * 2) + UP * (.6 * i) + Z, UP,
                      ((-.42, .27), (.6, .35)), 5, WHITE)
-        turn(ray, 0, O, Z, ((-21, .1), (-5, 1)), 5, (.16, .43, .73))
+        turn(ray, 0, O, Z, ((-21, .1), (-5, 1)), 5, (.29, .33, .45))
         ctx.models["jx_movers"].append(ray)
     keys = []
     for i in range(44):
@@ -65,12 +65,15 @@ def _manta(ctx, d: float, index: int) -> None:
     mover(ctx, f"Tidewing{index}", "Manta", keys, 11, sound="jx_tide.ogg", soundRange=[7, 68], soundVolume=.6)
 
 
-def _lagoon(ctx) -> None:
-    # The entire reef is a separate floating basin. Its lip drops away behind
-    # the volcanic bank. No terrain occupies the empty space behind the gates.
+def _salt_pan(ctx) -> None:
+    """Level salt bridges both lines. Cut the rim back before the downhill."""
     t = ctx.terrain
     x, z = t.centres.T
-    outside = ((x + 264) / 692) ** 2 + ((z - 1000) / 294) ** 2 > 1
+    noise = np.sin(x / 17 + z / 32) + .5 * np.cos(x / 9 - z / 13)
+    outside = ((x - 55) / 212) ** 2 + ((z - 1084) / 179) ** 2 > 1 + .09 * noise
+    outside |= (z < 957 + noise * 6) | (x > 248 + 14 * noise)
+    # Never leave deadly terrain on the level crown.
+    outside |= ctx.world.bound_clearance(t.centres) > -3
     t.hole |= outside.reshape(t.hole.shape)
     skirt = mesh("ReefFault", "Lagoon")
     for i, j in zip(*np.where(~t.hole)):
@@ -88,13 +91,13 @@ def _lagoon(ctx) -> None:
 
 
 def reef(ctx, marks) -> None:
-    _lagoon(ctx)
+    _salt_pan(ctx)
     rd, rng, t = ctx.world.main, ctx.rng, ctx.terrain
     cave = mesh("PearlVault", "Lagoon", "Enamel", "Lamp")
     # The cross section follows the grade. A continuous inner surface under
     # the basalt ribs keeps the rain out of the sheltered pass.
     last = None
-    for i, d in enumerate(np.linspace(marks[8], marks[13], 38)):
+    for i, d in enumerate(np.linspace(marks[16], marks[21], 38)):
         c, r, f = frame(rd, d)
         row = []
         for j, a in enumerate(np.linspace(-.6, pi + .6, 15)):
@@ -104,16 +107,19 @@ def reef(ctx, marks) -> None:
             if last is not None and j:
                 polygon(cave, 0, [last[j - 1], last[j], q, row[j - 1]], c - q, 15)
         if i % 5 == 0 or i == 37:
-            arc(cave, 1, c + UP * 5, r, UP, 20, 6, 5, -.57, pi + .57, 14, (.32, .82, .78))
+            arc(cave, 1, c + UP * 5, r, UP, 20, 6, 5, -.57, pi + .57, 14, (.45, .49, .6))
             for side in (-1, 1):
-                turn(cave, 2, c + side * r * 18, UP, ((4, .9), (7, 2), (10, .45)), 7, ICE)
+                gem = c + side * r * 18
+                color = ICE if i % 10 else VIOLET
+                turn(cave, 2, gem, UP, ((4, .9), (7, 2), (10, .45)), 7, color)
+                pool(ctx, gem - side * r * 3 + UP * 6, color, 5, 16)
         last = row
     ctx.details.append(cave)
-    add_sound(ctx, "tide", rd.spline.point(marks[10]), .7, 108)
+    add_sound(ctx, "tide", rd.spline.point(marks[18]), .7, 108)
     # Bubble rings mark the right lane. Short push zones follow the curve.
     flow = mesh("CurrentLane", "Foam", "Lamp")
     last = None
-    for j, d in enumerate(np.linspace(marks[11] - 25, marks[12] + 30, 25)):
+    for j, d in enumerate(np.linspace(marks[19] - 25, marks[20] + 30, 25)):
         c, r, f = frame(rd, d)
         center = c + r * 6.3
         if j % 4 == 2:
@@ -129,45 +135,27 @@ def reef(ctx, marks) -> None:
                 arc(flow, 1, bead, r, UP, rng.uniform(.32, 1), .16, .15, steps=7, col=ICE)
         last = edges
     ctx.details.append(flow)
-    # Span the basin along its long axis. Offsetting a ribbon this wide from
-    # the track would fold it back over itself on the inside of a bend.
-    canopy = mesh("Current", "Current")
-    last = None
-    for i, x in enumerate(np.linspace(-899, 370, 45)):
-        row = []
-        for j, z in enumerate(np.linspace(727, 1273, 21)):
-            y = 106 + 7 * sin(i * .37 + j * .41) - .00078 * (z - 1000) ** 2
-            q = np.array([x, y, z])
-            row.append(q)
-            if last is not None and j:
-                polygon(canopy, 0, [last[j - 1], last[j], q, row[j - 1]], -UP, 100)
-        last = row
-    ctx.details.append(canopy)
+    # Wind-scoured remnants of coral on the salt pan. The low fan bases are
+    # solid. The sparse cut-outs behind them are suspended, translucent ghosts.
     fans = mesh("CoralGardens", "Enamel", "Lamp")
     cards = mesh("ReefLife", "Coral", "Jelly")
-    for i, d in enumerate(np.arange(marks[0] + 46, marks[-1] - 44, 13)):
-        c, r, f = frame(rd, d)
-        if marks[8] <= d <= marks[13]:
-            continue
-        for side in (-1, 1):
-            q = c + side * r * rng.uniform(21, 33)
-            q[1] = t.surface(q[[0, 2]])[0] - .8
-            if i % 3:
-                w = rng.uniform(4.5, 9)
-                cards.card(0, q, w, w * 1.86, atan2(f[0], f[2]) + side * rng.uniform(.25, 1))
-            else:
-                color = (ROSE, GOLD, MINT, (.94, .36, .12))[i % 4]
-                for j in range(5):
-                    h = rng.uniform(7, 19)
-                    u = (j - 2) * .2
-                    v = UP * cos(u) + f * sin(u)
-                    turn(fans, 0, q, v, ((-3, 1), (h - 3, 2.6), (h, 2.3)), 7, color)
-                    turn(fans, 1, q, v, ((h, 1.6), (h + .1, 1.3)), 7, (.31, .12, .29))
-            if i % 5 == 0:
-                cards.card(1, q + UP * rng.uniform(14, 33) - r * side * 6, 7, 14, atan2(f[0], f[2]))
+    for i, (x, z) in enumerate(((201, 1050), (93, 1095), (41, 1128), (-110, 1081), (12, 978))):
+        q = np.array([x, t.surface(np.array([x, z]))[0], z])
+        foot(ctx, q, 4)
+        turn(fans, 0, q, UP, ((-4, 5), (3, 4), (7, 2)), 7, (.58, .54, .61))
+        for j in range(5):
+            h = rng.uniform(12, 23)
+            u = (j - 2) * .27
+            v = UP * cos(u) + Z * sin(u)
+            turn(fans, 0, q, v, ((2, 1), (h - 3, 2.4), (h, 2)), 6, (.68, .69, .76))
+            turn(fans, 1, q, v, ((h, 1.6), (h + .1, 1.3)), 6, ICE)
+        cards.card(0, q + UP * 5, 12, 23, pi / 2)
+        cards.card(1, q + UP * rng.uniform(27, 38), 8, 16, pi / 2)
+        if i % 2:
+            pool(ctx, q + UP * 14 + X * 4, ICE, 4, 20)
     ctx.foliage.meshes["ReefLife"] = cards
     ctx.details.append(fans)
-    for j, k in enumerate((3, 6, 14, 17)):
+    for j, k in enumerate((4, 13, 23, 31)):
         _manta(ctx, marks[k], j)
 
 
@@ -190,9 +178,11 @@ def clock(ctx, marks) -> None:
     rd = ctx.world.main
     _gear(ctx)
     base = mesh("ClockTower", "Brass", "Basalt", "Clock", "Lamp")
-    for k in (3, 5, 14, 17, 18):
+    for k, side in ((3, -1), (6, 1), (12, 1), (22, -1), (25, 1)):
         q, r, f = frame(rd, marks[k])
-        p = q + r * (52 if k in (5, 14) else -52)
+        p = q + r * side * 96
+        if ctx.world.clearance(p[[0, 2]])[0] < 66:
+            continue
         turn(base, 0, p, UP, ((-84, 5), (-33, 25), (-14, 20), (35, 18), (40, 23), (46, 22), (54, 4)), 8, tile=14)
         turn(base, 1, p, UP, ((4, 21), (37, 21)), 8)
         for i in range(4):
@@ -203,12 +193,14 @@ def clock(ctx, marks) -> None:
         turn(base, 3, p, UP, ((52, 4), (56, 6), (63, .3)), 8, GOLD)
     ctx.details.append(base)
     case = mesh("Escapement", "Brass", "Enamel", "Lamp")
-    for k, (p, angle) in enumerate(((3, 1), (6, -1), (9, -1), (10, -1), (13, 1), (16, -1), (19, 1))):
+    for k, (p, angle) in enumerate(((3, 1), (6, -1), (17, -1), (18, -1), (21, 1), (25, -1), (27, 1))):
         c, r, f = frame(rd, marks[p])
         axis = r * angle
-        q = c + axis * 35 + UP * (24 if k % 2 else 11)
+        q = c + axis * 68 + UP * (31 if k % 2 else 24)
+        if ctx.world.clearance(q[[0, 2]])[0] < 46 or ctx.world.clearance((q + axis * 12)[[0, 2]])[0] < 58:
+            continue
         turn(case, 0, q, axis, ((-4, 2), (18, 2)), 8)
-        turn(case, 1, q + axis * 12, UP, ((-73, 2), (-41, 10), (6, 6)), 6, (.21, .57, .64))
+        turn(case, 1, q + axis * 12, UP, ((-73, 2), (-41, 10), (6, 6)), 6, (.45, .48, .58))
         half_yaw = atan2(axis[0], axis[2]) / 2
         keys = []
         for j in range(24):
@@ -227,8 +219,10 @@ def clock(ctx, marks) -> None:
         q = np.array([-1480., 48., float(z)])
         axis = q + X * side * 10.5
         for sign in (-1, 1):
-
+            foot(ctx, q + X * sign * 21, 3.7)
             turn(case, 0, q + X * sign * 21, UP, ((-32, 4), (0, 4), (4, 3), (29, 3)), 8)
+            turn(case, 2, q + X * sign * 21, UP, ((8, 3.8), (10, 3.8)), 8, GOLD)
+            pool(ctx, q + X * sign * 16 + UP * 9, GOLD, 5, 16)
         case.box(1, q + UP * 28, X * 26, UP * 2, Z * 6, uv_scale=8)
         turn(case, 0, axis, UP, ((24, 4), (30, 5), (50, 3), (54, 5)), 8)
         turn(case, 2, axis, UP, ((22, 4), (24, 4)), 8, ROSE)

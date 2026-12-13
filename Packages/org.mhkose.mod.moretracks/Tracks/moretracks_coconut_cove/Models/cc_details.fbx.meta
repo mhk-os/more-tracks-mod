@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CC_GlassLamp
+    second: {fileID: 2100000, guid: 2ae9a83553d23417e9cb754a8e81526b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CC_Heartwood
     second: {fileID: 2100000, guid: ef169634a66f149e4903033559c93206, type: 2}
   - first:
@@ -34,6 +39,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: CC_JunglePath_Fade
     second: {fileID: 2100000, guid: a5e04e7a05fcc4be39a8b0f5d0df7abb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CC_Lantern
+    second: {fileID: 2100000, guid: a697ae6bc6cb547efb8787636a716f73, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

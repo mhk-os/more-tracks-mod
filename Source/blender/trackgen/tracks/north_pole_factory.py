@@ -54,6 +54,7 @@ def build(ctx, hall: tuple, belt_z: float) -> None:
     _side_conveyor(ctx, machines, movers, hall, fy)
     _stompers(ctx, machines, movers, hall, fy, belt_z)
     _gears(ctx, movers, hall, fy)
+    _sorting_racks(ctx, fy)
     _workshop(ctx, machines, hall, fy)
     ctx.details.append(machines)
     x0, z0, x1, z1 = hall
@@ -63,11 +64,37 @@ def build(ctx, hall: tuple, belt_z: float) -> None:
     ctx.layout.setdefault("sounds", []).extend(
         {"clip": "np_factory.ogg", "pos": [x, fy + 6.0 * g, (z0 + z1) / 2], "volume": 0.75, "full": 24.0, "fade": 80.0}
         for x in (x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75))
-    lighting = ctx.layout.setdefault("lighting", {"minimum": 0.3, "sunShadowStrength": 0.6})
+    lighting = ctx.layout.setdefault("lighting", {"minimum": 0.18, "sunShadowStrength": 0.82, "indirectIntensity": 0.85})
     lighting.setdefault("emitters", []).append(
         {"label": "Hall lamp", "objectPattern": "HallLamps*", "materialPattern": "NP_HallLamp*", "glowColor": [1.0, 0.78, 0.5],
          "glowBake": 4, "lights": "Point", "lightColor": [1.0, 0.82, 0.6], "lightIntensity": 4.0, "lightRange": 20,
          "offset": 0.5, "mergeDistance": 1})
+
+
+def _sorting_racks(ctx, fy: float) -> None:
+    """Loaded parcel racks screen the belt from the west doors without crossing either driving corridor."""
+    t = ctx.world.track
+    x, z = np.array([1., 0., 0.]), np.array([0., 0., 1.])
+    mesh = MeshData("ParcelSorting", [t.mat(m) for m in ("Wood", "Wrap", "Brass", "HallLamp", "Iron")])
+    walls = MeshData("COL_ParcelSorting", ["COL"])
+    for cx, length, height in ((86., 14., 10.), (113., 10., 8.)):
+        c = np.array([cx, fy + height / 2 - 0.25, -216.])
+        mesh.box(1, c, x * length, UP * height / 2, z * 5, uv_scale=6)
+        walls.box(0, c, x * length, UP * height / 2, z * 5)
+        for along in (-length, 0., length):
+            mesh.box(0, c + x * along, x * 0.4, UP * (height / 2 + 0.7), z * 5.4, uv_scale=3)
+        for lift in (-height / 2 + 0.5, 0., height / 2):
+            mesh.box(0, c + UP * lift, x * (length + 0.5), UP * 0.35, z * 5.4, uv_scale=3)
+        mesh.box(2, c, x * (length + 0.1), UP * (height / 2 + 0.1), z * 0.65, uv_scale=3)
+        # A low work light and the parcels around the corner become visible only once alongside the racks.
+        light = np.array([cx, fy + height + 0.4, -210.4])
+        mesh.box(4, light + UP * 0.45, x * 1.5, UP * 0.25, z * 0.8)
+        mesh.box(3, light, x * 1.1, UP * 0.18, z * 0.55)
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": (light - UP * 0.5).tolist(), "color": [1., 0.67, 0.3], "intensity": 2.6, "range": 11.})
+        ctx.props.occupied.append((cx, -216., float(np.hypot(length, 5.5)) + 1))
+    ctx.details.append(mesh)
+    ctx.walls.append(walls)
 
 
 def _crossings(world, x: float) -> list:
@@ -100,9 +127,12 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
     top = fy + WALL_H * g
     base = fy - 1.5
     tile = BRICK_TILE * g
+    walls = MeshData("COL_ToyFactoryWalls", ["COL"])
     for z, out in ((z0, -1.0), (z1, 1.0)):
         mesh.box(0, np.array([(x0 + x1) / 2, (base + top) / 2, z]), np.array([(x1 - x0) / 2 + t, 0, 0]), UP * (top - base) / 2,
                  np.array([0, 0, t]), uv_scale=tile)
+        walls.box(0, np.array([(x0 + x1) / 2, (base + top) / 2, z]), np.array([(x1 - x0) / 2 + t, 0, 0]), UP * (top - base) / 2,
+                  np.array([0, 0, t]))
         _bands(mesh, np.array([x0 - t, 0, z]), np.array([x1 + t, 0, z]), np.array([0, 0, out]), t, base, top, fy, g)
         for x in np.arange(x0 + 6.0 * g, x1, 16.0 * g):
             mesh.box(0, np.array([x, (base + top) / 2, z + out * (t + 0.35 * g)]), np.array([1.0 * g, 0, 0]), UP * (top - base) / 2,
@@ -123,6 +153,8 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
         for a, b in solid:
             mesh.box(0, np.array([x, (base + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - base) / 2,
                      np.array([0, 0, (b - a) / 2]), uv_scale=tile)
+            walls.box(0, np.array([x, (base + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - base) / 2,
+                      np.array([0, 0, (b - a) / 2]))
             _bands(mesh, np.array([x, 0, a]), np.array([x, 0, b]), np.array([out, 0, 0]), t, base, top, fy, g)
         main_door = max(doors, key=lambda door: abs((door[0] + door[1]) / 2 - belt_z))
         for a, b in doors:
@@ -135,6 +167,8 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
             lintel = fy + DOOR_H * g
             mesh.box(0, np.array([x, (lintel + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - lintel) / 2,
                      np.array([0, 0, (b - a) / 2]), uv_scale=tile)
+            walls.box(0, np.array([x, (lintel + top) / 2, (a + b) / 2]), np.array([t, 0, 0]), UP * (top - lintel) / 2,
+                      np.array([0, 0, (b - a) / 2]))
             for z in (a, b):
                 mesh.box(4, np.array([x, fy + DOOR_H * g / 2 - 0.5, z]), np.array([t + 0.5 * g, 0, 0]), UP * (DOOR_H * g / 2 + 0.5),
                          np.array([0, 0, 0.8 * g]), uv_scale=2.0 * g)
@@ -151,6 +185,7 @@ def _walls(ctx, mesh: MeshData, hall: tuple, fy: float, belt_z: float) -> None:
                 mesh.tri(0, *ids)
             else:
                 mesh.tri(0, ids[2], ids[1], ids[0])
+    ctx.walls.append(walls)
 
 
 def _window(mesh: MeshData, centre: np.ndarray, t: float, g: float, out: float) -> None:

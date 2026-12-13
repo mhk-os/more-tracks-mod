@@ -5,7 +5,7 @@ from math import atan2, cos, pi, sin, tau
 import numpy as np
 
 from ..meshdata import MeshData
-from .forest_shapes import X, Y, Z, beam, frame, lantern, log, reserve, site, sound, stone, turned
+from .forest_shapes import X, Y, Z, beam, frame, lamplight, lantern, log, reserve, site, sound, stone, turned
 
 
 def crown(m: MeshData, foot, height: float, radius: float, phase: float, old=False) -> None:
@@ -91,7 +91,10 @@ def hollow(ctx, point: tuple, radius: float, height: float) -> None:
         for distance in (-19, 0, 19):
             arm = c + f * distance + side * 19 + Y * 7.8
             beam(m, arm - side * 2.2, arm + side * 2, 0.26)
-            lantern(m, arm - side * 2.1 - Y, 0.88)
+            glass = arm - side * 2.1 - Y
+            lantern(m, glass, 0.88)
+            if sign == (1 if distance == 0 else -1):
+                lamplight(ctx, glass - side * 1.25, 7.5, 15)
         for angle in (-0.84, -0.37, 0.2, 0.65):
             direction = side * cos(angle) + f * sin(angle)
             start = c + direction * radius * 0.85 + Y * 14
@@ -222,6 +225,49 @@ def fronds(m: MeshData, base, size: float) -> None:
             m.flat_quad(green, face if sign > 0 else face[::-1], ((0, 0),) * 4, colour)
 
 
+def _meadow(ctx) -> None:
+    """Pass the old-growth trunk on the road, or cross the moss behind it."""
+    m = MeshData('MeadowTrees', [])
+    wall = MeshData('MeadowTrunk', ['COL'])
+    s = ctx.world.main.spline
+    p = s.point(1550) - s.right(1550) * 25
+    foot = site(ctx, p[0], p[2])
+    reserve(ctx, foot, 13)
+    # Use the same octagonal lower trunk for the barrier and the visible bark.
+    turned(m, 'Bark', foot, Y, ((-4, 5), (10, 5), (48, 3.6), (83, 0.8)), 8, tile=10)
+    rim = [foot + 5 * (X * cos(k * tau / 8) - Z * sin(k * tau / 8)) for k in range(8)]
+    for k, q in enumerate(rim):
+        prev = rim[k - 1]
+        wall.flat_quad(0, (prev - 4 * Y, q - 4 * Y, q + 10 * Y, prev + 10 * Y), ((0, 0),) * 4)
+    crown(m, foot, 94, 24, 1.7, old=True)
+    ctx.walls.append(wall)
+    for d, side in ((1465, -1), (1490, 1), (1550, 1), (1580, -1), (1625, 1)):
+        p = s.point(d) + s.right(d) * side * 57
+        root = site(ctx, p[0], p[2])
+        reserve(ctx, root, 13)
+        turned(m, 'Bark', root, Y, ((-8, 7), (7, 5), (69, 1.2)), 8, flute=0.15, tile=10)
+        crown(m, root, 79, 26, d)
+        patch = root - s.right(d) * side * 7
+        mushrooms(m, site(ctx, patch[0], patch[2]), 3.4)
+    ctx.details.append(m)
+
+
+def _brook_cover(ctx) -> None:
+    """A redwood and its mossy outcrop hide the water until the track bends behind them."""
+    m = MeshData('SpringRedwood', [])
+    foot = site(ctx, 151, 299)
+    reserve(ctx, foot, 19)
+    turned(m, 'Bark', foot, Y, ((-6, 8.5), (6, 8.5), (29, 6), (93, 1.7)), 11, tile=9)
+    crown(m, foot, 107, 24, 0.6, old=True)
+    for x, z, radius in ((161, 300, 4.8), (169, 310, 5.8), (154, 315, 7.8)):
+        p = site(ctx, x, z)
+        stone(m, p, radius, radius * 1.63)
+        reserve(ctx, p, radius + 2)
+    mushrooms(m, site(ctx, 165, 303), 2.1)
+    sound(ctx, foot, 'brook', 0.42, 37)
+    ctx.details.append(m)
+
+
 def woodland(ctx) -> None:
     """Model the first ranks. Beyond them use single cards, never a cross of two treetops.
     Keep the widest silhouette clear of every lane, including the open reach of the ford.
@@ -310,4 +356,6 @@ def grove(ctx) -> None:
     hollow(ctx, (419, 35), 37, 196)
     slalom(ctx)
     oak(ctx)
+    _meadow(ctx)
+    _brook_cover(ctx)
     woodland(ctx)

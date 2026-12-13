@@ -168,13 +168,13 @@ MonoBehaviour:
   fogEnd: 888.88885
   fogColor:
     mode: 2
-    value: {r: 0.7741936, g: 0.68292683, b: 0.54545456, a: 1}
+    value: {r: 0.7659575, g: 0.7671233, b: 0.67924535, a: 1}
   fogDistance:
     mode: 2
     value: 0.18
   background:
     mode: 2
-    value: {r: 0.7741936, g: 0.68292683, b: 0.54545456, a: 1}
+    value: {r: 0.7659575, g: 0.7671233, b: 0.67924535, a: 1}
   bakedIndirect:
     mode: 0
     value: 0

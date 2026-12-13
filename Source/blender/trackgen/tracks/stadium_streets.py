@@ -111,6 +111,8 @@ class Houses:
             return False
         if (world.clearance(grid) < clear).any() or open_ground(self.ctx, grid).any():
             return False
+        if (world.bound_clearance(grid) < clear).any():
+            return False
         return not any(blocked(self.ctx, self.blocks, float(q[0]), float(q[1]), 1.0) for q in grid[::2])
 
     def add(self, c: np.ndarray, f: np.ndarray, half_f: float, half_r: float, style: str, tint, storeys: int, roof: str) -> None:
@@ -382,7 +384,10 @@ def quay(ctx) -> None:
                 tree = rs.point(d0) + rs.right(d0) * side * (spec.half + wide + 4.0)
                 p.place("tree_round", "Quay Trees", float(tree[0]), float(tree[2]), p.r(0, 360), p.r(0.8, 1.0), 0.5)
     ctx.details.append(mesh)
-    # The quay road's own iron railing along its barriers, the barriers being invisible walls there.
+    # Pass on either side of the souvenir stands before lining up for the bridge.
+    for x, z, yaw in ((-550, -351, 175), (-572, -402, -8)):
+        p.place("sd_kiosk", "Quay Kiosks", x, z, yaw, 1.25, force=True)
+    # Only the bridge approaches have the iron railing.
     rail = MeshData("QuayRailing", [m("Iron")])
     for a, b in spans(road, "quay"):
         ds = np.arange(a, b, 3.0)
@@ -566,16 +571,26 @@ def lamps(ctx) -> None:
     s = road.spline
     m = world.track.mat
     mesh = MeshData("StreetLamps", [m("Steel"), m("StreetLamp"), m("Flag")])
+    poles = MeshData("COL_StreetLamps", ["COL"])
     side = 1.0
     for d in np.arange(10.0, s.length, 32.0):
         zone = road.zone(d).item()
-        if zone not in ("plaza", "boulevard", "fanstreet", "bridge", "parkramp", "underpass"):
+        if zone not in ("plaza", "island", "esplanade", "boulevard", "fanstreet", "bridge", "parkramp", "underpass"):
             continue
         side = -side
         if zone == "boulevard":
             side = 1.0
         c, r, f = s.point(d), s.right(d), s.tangent(d)
-        q = c + r * side * (float(road.barrier_at(d)) + (4.5 if zone == "fanstreet" else 1.4))
+        if zone in ("island", "plaza", "esplanade"):
+            reach = 39 if zone == "esplanade" else 34
+            side = 1.0
+            q = c + r * reach
+            q[1] = sd.GROUND
+            if not ctx.props.free(q[0], q[2], 0.5):
+                continue
+            poles.box(0, q + UP * 5, f * 0.18, UP * 5, r * 0.18)
+        else:
+            q = c + r * side * (float(road.barrier_at(d)) + (4.5 if zone == "fanstreet" else 1.4))
         q[1] = c[1] if zone in ("bridge", "parkramp") else sd.GROUND
         mesh.box(0, q + UP * 5.0, f * 0.18, UP * 5.0, r * 0.18, uv_scale=2.0)
         arm = q + UP * 10.0 - r * side * 1.6
@@ -586,3 +601,4 @@ def lamps(ctx) -> None:
             both(mesh, 2, (q + UP * 5.5 + f * 0.2, q + UP * 8.5 + f * 0.2, q + UP * 8.4 - r * side * 1.8, q + UP * 5.6 - r * side * 1.8),
                  ((u, 0.5), (u, 1.0), (u + 0.5, 1.0), (u + 0.5, 0.5)))
     ctx.details.append(mesh)
+    ctx.walls.append(poles)

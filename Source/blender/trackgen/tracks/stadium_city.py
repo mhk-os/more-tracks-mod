@@ -237,6 +237,11 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
     # A low fence round the pitch.
     fw, fh = hw + 6.0, hh + 9.0
     fence = [(cx - fw, cz - fh), (cx - fw, cz + fh), (cx + fw, cz + fh), (cx + fw, cz - fh)]
+    if k == 0:
+        # The walk behind the trophy reaches the north fence of the practice pitch.
+        wall = MeshData("COL_PracticeFence", ["COL"])
+        wall.box(0, (cx, sd.GROUND + 0.6, cz + fh), (fw, 0, 0), UP * 0.9, (0, 0, 0.08))
+        ctx.walls.append(wall)
     for a, b in zip(fence, fence[1:] + fence[:1]):
         length = float(np.hypot(b[0] - a[0], b[1] - a[1]))
         both(mesh, 2, ((a[0], sd.GROUND, a[1]), (a[0], sd.GROUND + 1.4, a[1]), (b[0], sd.GROUND + 1.4, b[1]), (b[0], sd.GROUND, b[1])),
@@ -251,6 +256,10 @@ def _pitch(ctx, mesh: MeshData, cx: float, cz: float, k: int) -> None:
         head = q + UP * 18.2 - np.array([sx, 0, 0]) * 0.6
         quad(mesh, 4, (head + np.array([0, -0.9, -2.0]), head + np.array([0, 0.9, -2.0]), head + np.array([0, 0.9, 2.0]),
                        head + np.array([0, -0.9, 2.0])), ((0, 0), (0, 1), (2, 1), (2, 0)), face)
+        if sx == (1 if k == 2 else -1):
+            ctx.layout.setdefault("bakedLights", []).append({
+                "pos": (head + face).tolist(), "color": [0.68, 0.83, 1.0], "intensity": 5, "range": 23,
+            })
     for j in range(8):
         _cone(mesh, np.array([cx + (j % 2 * 2 - 1) * 3.0, sd.GROUND, cz - hh + 22.0 + j * 5.0]))
     for j in range(6):
@@ -365,17 +374,28 @@ def plaza(ctx) -> None:
     its flower bed, the cup final billboard on the car park's south face and trees along the road."""
     m = ctx.world.track.mat
     mesh = MeshData("TrophyPlaza", [m("QuayWall"), m("Hedge"), m("Meadow"), m("Concrete"), m("Signs")])
+    walls = MeshData("COL_TrophyIsland", ["COL"])
     x, z, rad = sd.TROPHY_ISLAND
     c = np.array([x, sd.GROUND, z])
     ring = [c + np.array([np.cos(a), 0.0, np.sin(a)]) * rad for a in np.linspace(0, 2 * np.pi, 25)]
     inner = [c + (q - c) * 0.82 for q in ring]
     for a, b, ia, ib in zip(ring[:-1], ring[1:], inner[:-1], inner[1:]):
         mesh.beam(3, a, b, 0.6, -0.2, 0.6, 2.0, ends=False)
-        mesh.beam(1, ia, ib, 1.4, 0.0, 1.1, 1.5, ends=False)
+        mesh.beam(1, ia, ib, 1.4, 0.0, 1.8, 1.5, ends=False)
+        walls.beam(0, ia, ib, 1.4, -0.4, 2.2, 1.5, ends=False)
         st.tri(mesh, 2, (c + UP * 0.15, ib + UP * 0.15, ia + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
         st.tri(mesh, 2, (ia + UP * 0.15, ib + UP * 0.15, b + UP * 0.15), ((0, 0), (1, 0), (0, 1)), UP)
     mesh.box(0, c + UP * 3.5, np.array([5.0, 0, 0]), UP * 3.5, np.array([0, 0, 5.0]), uv_scale=3.0)
     mesh.box(0, c + UP * 7.3, np.array([5.6, 0, 0]), UP * 0.3, np.array([0, 0, 5.6]), uv_scale=3.0)
+    ctx.walls.append(walls)
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            q = c + np.array([dx * 7.5, 0.6, dz * 7.5])
+            mesh.box(3, q, (0.85, 0, 0), UP * 0.4, (0, 0, 0.85))
+            mesh.box(mesh.slot(m("StreetLamp")), q + UP * 0.48, (0.65, 0, 0), UP * 0.1, (0, 0, 0.65))
+            ctx.layout.setdefault("bakedLights", []).append({
+                "pos": (q + UP).tolist(), "color": [1.0, 0.64, 0.23], "intensity": 4, "range": 10,
+            })
     ctx.props.place("sd_trophy", "Trophy Plaza", x, z, 180.0, 3.0, 0.0, force=True, y=sd.GROUND + 7.6)
     ctx.props.occupied.append((x, z, rad + 4.0))
     z0 = sd.CAR_PARK[1]
@@ -383,7 +403,8 @@ def plaza(ctx) -> None:
     ctx.details.append(mesh)
     road = ctx.world.main
     for a, b in st.spans(road, "plaza"):
-        ctx.props.along_road(road, "tree_round", "Plaza Trees", 26.0, 3.0, (0.8, 1.0), 1.0, start=a + 10.0, end=b - 10.0, face=False)
+        ctx.props.along_road(road, "tree_round", "Plaza Trees", 26.0, 5.0, (0.8, 1.0), 1.0, sides=(1.0,),
+                             start=a + 10.0, end=b - 10.0, face=False)
 
 
 def _sign_board(mesh: MeshData, centre: np.ndarray, right: np.ndarray, half_w: float, half_h: float, facing: np.ndarray) -> None:

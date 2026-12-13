@@ -142,6 +142,24 @@ if (zones != null)
     }
 
 // A clip loops at its longest curve. Group movers by period so a quick kick never waits for a full lap of the ball.
+var events = new System.Collections.Generic.Dictionary<string, MHK.Race.TrackEvent>();
+var switches = new System.Collections.Generic.Dictionary<MHK.Race.TrackEvent, System.Collections.Generic.List<MHK.Race.TrackEvent.Change>>();
+var timelines = layout["events"] != null ? child(track, "Events") : null;
+if (layout["events"] != null)
+    foreach (var spec in layout["events"])
+    {
+        var id = (string)spec["name"];
+        var timeline = child(timelines, id).AddComponent<MHK.Race.TrackEvent>();
+        timeline.lap = (int)spec["lap"];
+        timeline.fraction = (float)spec["fraction"];
+        if (spec["cue"] != null)
+        {
+            timeline.cue = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + (string)spec["cue"]);
+            if (timeline.cue == null) return "no event sound " + (string)spec["cue"];
+        }
+        events.Add(id, timeline);
+        switches.Add(timeline, new System.Collections.Generic.List<MHK.Race.TrackEvent.Change>());
+    }
 var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
 var moverRoot = child(track, "Movers");
 var cosmeticRoot = child(visual, "MoversCosmetic");
@@ -157,9 +175,23 @@ if (movers != null && movers.Count > 0)
         var physical = m["hazard"] != null && m["hazard"].Type != Newtonsoft.Json.Linq.JTokenType.Null;
         var parent = physical ? moverRoot : cosmeticRoot;
         var period = (float)m["period"];
+        var timeline = m["event"] != null ? events[(string)m["event"]] : null;
+        var once = (bool?)m["once"] == true;
         var key = parent.name + "_" + Mathf.RoundToInt(period * 1000f);
+        if (timeline != null) key += "_" + timeline.name + (once ? "_Once" : "");
         GameObject root;
-        if (!groups.TryGetValue(key, out root)) groups.Add(key, root = child(parent, key));
+        if (!groups.TryGetValue(key, out root))
+        {
+            groups.Add(key, root = child(parent, key));
+            if (timeline != null)
+            {
+                switches[timeline].Add(new MHK.Race.TrackEvent.Change { target = root, active = true });
+            }
+            var player = root.AddComponent<MHK.Race.PropAnimator>();
+            player.startEvent = timeline;
+            player.playOnce = once;
+            player.randomizeStart = false;
+        }
         var name = "Mover" + index++ + "_" + (string)m["name"];
         var go = new GameObject(name);
         go.transform.SetParent(root.transform, false);
@@ -234,6 +266,7 @@ if (movers != null && movers.Count > 0)
                 {
                     var cue = go.AddComponent<MHK.Race.TrackEventSound>();
                     cue.clip = clipAudio;
+                    cue.startEvent = timeline;
                     cue.period = period;
                     cue.windowStart = (float)m["soundAt"];
                     cue.windowEnd = Mathf.Min(period, cue.windowStart + 0.3f);
@@ -245,7 +278,7 @@ if (movers != null && movers.Count > 0)
             }
         }
         // The keys as (time, position, rotation), the rotation facing along the motion where a key gives none. The clip
-        // ends with the first key again at the period, so the loop has no jump.
+        // ends with the first key for a loop or holds the last pose for a one-shot.
         var keys = m["keys"] as Newtonsoft.Json.Linq.JArray;
         var times = new System.Collections.Generic.List<float>();
         var positions = new System.Collections.Generic.List<Vector3>();
@@ -256,7 +289,11 @@ if (movers != null && movers.Count > 0)
             positions.Add(new Vector3((float)k[1], (float)k[2], (float)k[3]));
             rotations.Add(((Newtonsoft.Json.Linq.JArray)k).Count >= 8 ? (Quaternion?)new Quaternion((float)k[4], (float)k[5], (float)k[6], (float)k[7]) : null);
         }
-        if (times[times.Count - 1] < period - 1e-3f) { times.Add(period); positions.Add(positions[0]); rotations.Add(rotations[0]); }
+        if (times[times.Count - 1] < period - 1e-3f)
+        {
+            int end = once ? times.Count - 1 : 0;
+            times.Add(period); positions.Add(positions[end]); rotations.Add(rotations[end]);
+        }
         var curves = new AnimationCurve[7];
         for (var c = 0; c < 7; c++) curves[c] = new AnimationCurve();
         var last = Quaternion.identity;
@@ -277,6 +314,29 @@ if (movers != null && movers.Count > 0)
             for (var c = 0; c < 7; c++) curves[c].AddKey(new Keyframe(times[i], values[c]));
             if (i == 0) { go.transform.localPosition = positions[i]; go.transform.localRotation = rot; }
         }
+        // Keep the walkable pose independent of the animation. The stationary copy carries the exact
+        // collision mesh until the key where the ledge starts to fall. Older players keep this copy.
+        if (m["platformUntil"] != null)
+        {
+            var platform = UnityEngine.Object.Instantiate(body, timelines.transform);
+            platform.name = name + "_Ground";
+            platform.transform.SetPositionAndRotation(body.transform.position, body.transform.rotation);
+            var ground = new GameObject(name + "_Collision");
+            ground.transform.SetParent(timelines.transform, false);
+            ground.transform.SetPositionAndRotation(platform.transform.position, platform.transform.rotation);
+            ground.transform.localScale = platform.transform.localScale;
+            ground.layer = 9;
+            // Dynamic ground must not enter the validator's permanent static collision copy.
+            ground.AddComponent<Rigidbody>().isKinematic = true;
+            var floor = ground.AddComponent<MeshCollider>();
+            floor.sharedMesh = platform.GetComponent<MeshFilter>().sharedMesh;
+            floor.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackGround.physicMaterial");
+            var surface = ground.AddComponent<MHK.Race.TrackSurface>();
+            surface.kind = MHK.Race.SurfaceKind.Road;
+            surface.ApplyDefaults();
+            switches[timeline].Add(new MHK.Race.TrackEvent.Change { target = platform, active = false });
+            switches[timeline].Add(new MHK.Race.TrackEvent.Change { target = ground, active = false, delay = (float)m["platformUntil"] });
+        }
         // Straight lines between the keys, so a stomper falls and a ball rolls at the speed the keys give.
         for (var c = 0; c < 7; c++)
             for (var i = 0; i < curves[c].length; i++)
@@ -293,7 +353,8 @@ if (movers != null && movers.Count > 0)
     {
         var clip = kv.Value;
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
-        settings.loopTime = true;
+        var animator = kv.Key.GetComponent<MHK.Race.PropAnimator>();
+        settings.loopTime = !animator.playOnce;
         AnimationUtility.SetAnimationClipSettings(clip, settings);
         var parent = kv.Key.transform.parent;
         clip.name = kv.Key.name;
@@ -304,13 +365,36 @@ if (movers != null && movers.Count > 0)
             libraries.Add(parent, clip);
         }
         else AssetDatabase.AddObjectToAsset(clip, libraries[parent]);
-        kv.Key.AddComponent<Animator>();
-        var animator = kv.Key.AddComponent<MHK.Race.PropAnimator>();
         animator.clip = clip;
-        animator.randomizeStart = false;
         if (parent == moverRoot.transform) animator.bodies = kv.Key.GetComponentsInChildren<Rigidbody>();
     }
     log.AppendLine("movers " + movers.Count + ", " + bodyCount + " with bodies, " + clips.Count + " periods");
+}
+
+foreach (var entry in switches)
+{
+    entry.Key.changes = entry.Value.ToArray();
+    foreach (var change in entry.Value) change.target.SetActive(!change.active);
+}
+
+// Intentional pools of light under particular fixtures, including ones on a merged scenery mesh.
+if (layout["bakedLights"] != null)
+{
+    var lamps = child(environment, "Practical lights");
+    foreach (var spec in layout["bakedLights"])
+    {
+        var light = child(lamps, "Lamp " + lamps.transform.childCount).AddComponent<Light>();
+        light.transform.position = V(spec["pos"]);
+        light.lightmapBakeType = LightmapBakeType.Baked;
+        light.type = LightType.Point;
+        var rgb = V(spec["color"]);
+        light.color = new Color(rgb.x, rgb.y, rgb.z);
+        light.range = (float)spec["range"];
+        light.intensity = (float)spec["intensity"];
+        light.shadows = LightShadows.Soft;
+        light.shadowRadius = 0.4f;
+    }
+    log.AppendLine("authored baked points " + lamps.transform.childCount);
 }
 
 // Loops played at fixed spots (a stadium's crowd, a factory's machines).

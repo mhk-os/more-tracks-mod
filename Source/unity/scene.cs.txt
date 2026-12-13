@@ -78,6 +78,7 @@ if (drawDistance != null)
 
 foreach (var file in new[] { p + "_collision", p + "_collision_terrain" })
 {
+    if (layout["triangles"][file] == null) continue;
     var col = model(file, collision, file.EndsWith("terrain") ? "Terrain" : "Roads");
     foreach (var mf in col.GetComponentsInChildren<MeshFilter>())
     {
@@ -486,8 +487,7 @@ dso.FindProperty("displayName").stringValue = (string)layout["title"];
 dso.FindProperty("sourceGame").stringValue = "moretracks";
 dso.FindProperty("scene.asset").objectReferenceValue = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
 dso.FindProperty("scene.path").stringValue = ScenePath;
-// The tracks are a bit under 2 km a lap, so 3 laps make a race of the usual length.
-dso.FindProperty("defaultLaps").intValue = 3;
+dso.FindProperty("defaultLaps").intValue = (int?)layout["laps"] ?? 3;
 dso.FindProperty("musicVolume").floatValue = 0.7f;
 dso.FindProperty("music").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(Pack + "/Music/moretracks_" + Track + "_music.ogg");
 dso.ApplyModifiedPropertiesWithoutUndo();

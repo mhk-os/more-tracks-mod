@@ -21,6 +21,7 @@ def build(ctx) -> None:
     base(ctx)
     rovers(ctx)
     crater_scenery(ctx)
+    crater_scuffs(ctx)
     scatter(ctx)
     boulders(ctx)
 
@@ -105,6 +106,10 @@ def runway(ctx) -> None:
                 q[1] = top
                 mesh.box(1, q - up, right * 0.65, up, along * 0.65, uv_scale=2)
                 mesh.box(2, q + up * 0.5, right * 0.75, up * 0.5, along * 0.75)
+                if distance in (28, 108):
+                    source = q + up * 0.5 - sign * right
+                    ctx.layout.setdefault("bakedLights", []).append(
+                        {"pos": source.tolist(), "color": [0.25, 0.75, 1.], "intensity": 2.4, "range": 12.0})
                 ctx.props.occupied.append((q[0], q[2], 2.0))
     ctx.details.append(mesh)
 
@@ -149,6 +154,11 @@ def observatory(ctx) -> None:
             mesh.box(4 if h == k else 0, mid, span, norm * 0.55, f * 5, uv_scale=8)
             if i in (0, 1, 2, 6, 10, 11, 12):
                 mesh.box(3 if i == 6 else 2, mid, span, norm * 0.86, f * 0.55, uv_scale=4)
+        if i in (1, 6, 11):
+            source = c + up * 15.0
+            ctx.layout.setdefault("bakedLights", []).append(
+                {"pos": source.tolist(), "color": [1., 0.55, 0.2] if i == 6 else [0.25, 0.78, 1.],
+                 "intensity": 3.2, "range": 15.0})
 
     # The tall antenna occupies the island inside the eastern switchback. The spinner runs along its outside lane.
     c = np.array([977., 0., 408.])
@@ -165,8 +175,31 @@ def observatory(ctx) -> None:
     ctx.details.append(mesh)
 
 
+def _rover_beacons(ctx, name: str, points: np.ndarray) -> None:
+    """Fixed bay lanterns mark the two places where a supply rover stops to pivot."""
+    t, road = ctx.world.track, ctx.world.main
+    up = np.array([0., 1., 0.])
+    mesh = MeshData(f"RoverBeacons{name}", [t.mat("Steel"), t.mat("PadStripe"), t.mat("RoverLamp")])
+    for end in (points[0], points[-1]):
+        d = road.spline.nearest(end[[0, 2]][None])[0][0]
+        c, r, f = road.spline.point(d), road.spline.right(d), road.spline.tangent(d)
+        side = 1 if (end - c) @ r >= 0 else -1
+        foot = c + r * side * (road.barrier_at(d) + 3.0)
+        foot[1] = float(ctx.terrain.surface(foot[[0, 2]][None])[0]) - 0.2
+        head = foot + up * 4.8
+        mesh.box(0, foot + up * 2.3, r * 0.34, up * 2.5, f * 0.34)
+        mesh.box(1, foot + up * 2.4, r * 0.42, up * 0.85, f * 0.42, uv_scale=2)
+        mesh.box(0, head + up * 0.7, r * 0.85, up * 0.2, f * 0.85)
+        mesh.box(2, head, r * 0.58, up * 0.5, f * 0.58)
+        ctx.layout.setdefault("bakedLights", []).append(
+            {"pos": (head - r * side * 0.8).tolist(), "color": [1., 0.55, 0.18], "intensity": 2.8, "range": 11.0})
+        ctx.props.occupied.append((float(foot[0]), float(foot[2]), 1.5))
+    ctx.details.append(mesh)
+
+
 def _shuttle(ctx, name: str, points: np.ndarray, period: float) -> None:
     """The mesh faces +X. Stop to pivot through 2 quarter turns at each end of the supply run."""
+    _rover_beacons(ctx, name, points)
     keys = []
     drive = period / 2 - 1.0
     for start, leg in ((0.0, points), (period / 2, points[::-1])):
@@ -203,6 +236,10 @@ def relay(ctx) -> None:
             at = pivot - span * 0.58 + along * (j - 1) * 5
             mesh.box(3, at, span, up * 0.55, along * 2.4, uv_scale=7)
             mesh.box(2, at - span, side * 0.3, up * 0.65, along * 2.4, uv_scale=4)
+            if i in (1, 4, 8) and j == 1:
+                source = at - span - up * 0.85
+                ctx.layout.setdefault("bakedLights", []).append(
+                    {"pos": source.tolist(), "color": [0.25, 0.75, 1.], "intensity": 2.8, "range": 14.0})
         mesh.box(1, pivot - up * 3, side * 1.1, up * 1.3, along * 1.6, uv_scale=4)
     a, b = _road_span(road, "relay")
     # Each rover shuttles on its own half, leaving the inside of the bend open to pass.
@@ -241,6 +278,31 @@ def crater_scenery(ctx) -> None:
                 continue
             prop = ("mb_rover", "mb_astronaut", "mb_dish", "mb_solar", "mb_module")[int(p.rng.integers(5))]
             p.place(prop, "Rim Road", q[0], q[2], p.face_road(q[0], q[2]) + p.r(-30, 30), p.r(0.9, 1.15), 1.0)
+
+
+def crater_scuffs(ctx) -> None:
+    """Faint paired wheel scuffs appear on the far side of the ejecta, not as arrows at the road fork."""
+    t = ctx.world.track
+    mesh = MeshData("CraterScuffs", [t.mat("CraterScuff")])
+    route = ctx.world.road("CraterRoute").spline
+    for fraction in (0.19, 0.81):
+        d = route.length * fraction
+        for side in (-1, 1):
+            row = []
+            for along in (-5., 5.):
+                c, r = route.point(d + along), route.right(d + along)
+                for offset in (-0.3, 0.3):
+                    q = c + r * (side * 2.7 + offset)
+                    q[1] = ctx.terrain.surface(q[[0, 2]][None])[0] + 0.04
+                    row.append(q)
+            a, b, c, e = row
+            corners = [a, c, e, b]
+            uv = [(q[0] / 16., q[2] / 16.) for q in corners]
+            if np.cross(corners[1] - corners[0], corners[2] - corners[0])[1] < 0:
+                corners, uv = corners[::-1], uv[::-1]
+            mesh.flat_quad(0, corners, uv, (0.72, 0.72, 0.74))
+    ctx.details.append(mesh)
+    ctx.layout.setdefault("noShadow", []).append("CraterScuffs")
 
 
 def scatter(ctx) -> None:

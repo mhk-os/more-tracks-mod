@@ -31,7 +31,8 @@ LAYOUT = (
     (-49, -420, 84, 8),
 )
 MAIN = [(x, y, z) for x, z, y, _ in LAYOUT]
-CUT = [(560, 30, z) for z in (-10, 50, 130, 210, 270)]
+CUT = [(560, 30, -10), (546, 30, 22), (541, 30, 44), (548, 30, 72), (556, 30, 105),
+       (556, 30, 190), (559, 30, 237), (560, 30, 270)]
 RIVER = [(236, 0, 558), (226, 0, 432), (223, 0, 350), (167, 0, 262), (50, 0, 253),
          (-43, 0, 191), (-146, 0, 196), (-268, 0, 139), (-410, 0, 60), (-520, 0, 58), (-640, 0, 58)]
 
@@ -54,7 +55,9 @@ class Cakelandia(Track):
         (56, 2, "birthday"), (2, 5, "frost"), (5, 8, "steps"), (8, 10, "biscuit"),
         (10, 19, "taffy"), (19, 20, "market"), (20, 25, "biscuit"), (25, 29, "oven"),
         (29, 32, "taffy"), (32, 35, "biscuit"), (35, 40, "wafer"), (40, 43, "chute"),
-        (43, 49, "tiers"), (49, 56, "glaze")))
+        (43, 49, "tiers"), (49, 56, "glaze"))) + (
+            ("Main", (454, 333), (304, 400), "picnic"),
+            ("Pantry", (560, -10), (548, 72), "backstreet"))
     # JumpSpec scales dimensions by size before the whole model is halved. The landing has no reverse lip.
     jumps = (JumpSpec("Main", (-520, 58), gap=9.375, lip=1.6, ramp=9, lip_far=0, drop=15),)
     waters = (WaterSpec("Fudge", RIVER, 23, 12, 4, 12, material="Fudge"),)
@@ -62,22 +65,24 @@ class Cakelandia(Track):
     bridge_piers = ""
     surfaces = {"country": "Biscuit", "birthday": "Frost", "frost": "Icing", "steps": "Sponge",
                 "biscuit": "Biscuit", "taffy": "Taffy", "market": "Taffy", "flour": "Flour", "oven": "Biscuit",
+                "picnic": "Biscuit", "backstreet": "Taffy",
                 "bridge": "Wafer", "ramp": "Wafer", "bridge_walk": "Cream", "bridge_deck": "Crumb",
                 "wafer": "Wafer", "chute": "Taffy", "tiers": "Biscuit", "glaze": "Icing"}
     surface_tiles = {"Biscuit": 5, "Sponge": 6, "Taffy": 9, "Wafer": 10}
     surface_across = {"Flour": 6, "Frost": 14, "Icing": 14}
     surface_physics = {"Icing": "Snow", "Sponge": "Dirt", "Flour": "Wood"}
     runoff_physics = "DeepSand"
-    runoff_zone_physics = {"market": "Road", "oven": "Road", "taffy": "Road", "flour": "Wood"}
+    runoff_zone_physics = {"market": "Road", "picnic": "Road", "oven": "Road", "taffy": "Road",
+                           "backstreet": "Road", "flour": "Wood"}
     runoff_material = "Cream"
     ground_physics = {"Cream": "Road"}
-    open_zones = {"market": 40}
+    open_zones = {"market": 40, "picnic": 44}
     curb_zones = ()
     shoulder_zones = ()
     fade_surfaces = ("Flour", "Taffy", "Biscuit", "Wafer")
     soft_edges = ("Biscuit", "Taffy")
     barrier_styles = {"country": "wall", "frost": "hedge", "steps": "woodrail", "biscuit": "woodrail",
-                      "taffy": "hedge", "flour": "rail", "oven": "rail", "bridge": "wall", "wafer": "wall",
+                      "taffy": "hedge", "backstreet": "hedge", "flour": "rail", "oven": "rail", "bridge": "wall", "wafer": "wall",
                       "chute": "woodrail", "tiers": "hedge", "glaze": "wall"}
     gantry_post = "Stripe"
     dust_colours = {"Snow": (1, 0.64, 0.8, 0.69), "Dirt": (1, 0.72, 0.31, 0.88),
@@ -88,9 +93,9 @@ class Cakelandia(Track):
     mountains = {"peak": (126, 214), "hills": (36, 68), "snow": 101,
                  "foot": "Crumb", "rock": "Ganache", "snow_mat": "Cream"}
     unity = {
-        "sky": "ck_sky", "sun": [44, 142, 0], "sunColor": [1, 0.87, 0.75], "sunIntensity": 1.26,
-        "fill": [28, -45, 0], "fillColor": [0.82, 0.84, 1], "fillIntensity": 0.37,
-        "ambientSky": [0.71, 0.8, 0.93], "ambientEquator": [0.84, 0.72, 0.79], "ambientGround": [0.71, 0.6, 0.69],
+        "sky": "ck_sky", "sun": [39, 142, 0], "sunColor": [1, 0.89, 0.78], "sunIntensity": 1.4,
+        "fill": [28, -45, 0], "fillColor": [0.82, 0.84, 1], "fillIntensity": 0.24,
+        "ambientSky": [0.61, 0.72, 0.91], "ambientEquator": [0.68, 0.54, 0.65], "ambientGround": [0.52, 0.4, 0.5],
         "fog": [0.99, 0.74, 0.75], "fogDensity": 0.00115, "killHeight": -8,
     }
 
@@ -100,16 +105,17 @@ class Cakelandia(Track):
         for px, pz, radius, height in ((66, -97, 105, 50), (-341, 490, 73, 68), (452, -394, 89, 73),
                                       (-578, -381, 103, 53), (425, 123, 66, 38), (31, 87, 66, 53)):
             h += height * np.exp(-((x - px) ** 2 + (z - pz) ** 2) / radius ** 2)
-        # Open, flat trading floor. No jump from an off-track mound back onto the sweets.
-        market = np.hypot(x - 490, z - 326)
-        return 29.8 + (h - 29.8) * smooth((market - 77) / 32)
+        # The cream continues down the gentle step from the stalls to the river bend.
+        plaza = np.minimum(np.hypot(x - 490, z - 326), np.hypot(x - 364, z - 348))
+        shelf = 25.6 + 4.2 * smooth((x - 378) / 79) - smooth((z - 353) / 55)
+        return shelf + (h - shelf) * smooth((plaza - 105) / 30)
 
     def ground(self, world, centres, heights, normals):
         x, z = centres.T
         crumb = (np.sin(x / 61) + np.cos(z / 72) > 0) | (normals[:, 1] < 0.88)
         out = crumb.astype(int)
         out[(heights < 17) | (normals[:, 1] < 0.68)] = 2
-        out[np.hypot(x - 490, z - 326) < 90] = 0
+        out[(np.hypot(x - 490, z - 326) < 90) | (np.hypot(x - 364, z - 348) < 107)] = 0
         return out
 
     def decorate(self, ctx) -> None:

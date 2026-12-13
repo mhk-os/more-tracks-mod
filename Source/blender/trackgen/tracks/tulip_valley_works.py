@@ -42,8 +42,9 @@ def _brace(mesh: MeshData, colour: int, a, b, normal, radius: float) -> None:
     _paint(mesh, colour, (a + b) * 0.5, width, axis, normal * radius)
 
 
-def _portal(mesh: MeshData, road, d: float, tile: int, bottom: float) -> None:
+def _portal(ctx, mesh: MeshData, d: float) -> None:
     """A painted lock frame with sloping stays and lit navigation lanterns."""
+    road, bottom = ctx.world.main, 9.5
     s = road.spline
     c, r, t = s.point(d), s.right(d), s.tangent(d)
     width = float(road.barrier_at(d)) + 1.3
@@ -53,6 +54,9 @@ def _portal(mesh: MeshData, road, d: float, tile: int, bottom: float) -> None:
         for h in (1, 7.8, 13.5):
             _paint(mesh, CREAM, q + UP * h, r * .98, UP * .3, t * 1.05)
         _paint(mesh, GOLD, q + UP * 14.8, r * .64, UP * .9, t * .64, lamp=True)
+        # Carry the pool just clear of the lintel onto the deck.
+        light = q + UP * 14.8 + t * side * 2.4 - r * side
+        ctx.layout['bakedLights'].append({'pos': light.tolist(), 'color': [1, .66, .22], 'intensity': 11, 'range': 16})
         _paint(mesh, INK, q + UP * 15.8, r * .87, UP * .18, t * .87)
         _brace(mesh, RED, q + UP * 7.8, q + UP * 12 - r * side * 4.5, t, .45)
         for depth in (-1, 1):
@@ -62,7 +66,7 @@ def _portal(mesh: MeshData, road, d: float, tile: int, bottom: float) -> None:
     _paint(mesh, NAVY, c + UP * 12.35, r * (width + 1.55), UP * .68, t * .62)
     _paint(mesh, CREAM, c + UP * 13.18, r * (width + 1.6), UP * .17, t * .85)
     for depth in (-1, 1):
-        _sign(mesh, tile, c + UP * 11.6 + t * depth * .95, r, t, min(width - 1.4, 10.5) if tile == TITLE else 3.2)
+        _sign(mesh, TITLE, c + UP * 11.6 + t * depth * .95, r, t, min(width - 1.4, 10.5))
 
 
 def _wheel(name: str, paddle: int, spoke: int) -> MeshData:
@@ -89,8 +93,8 @@ def _mill_run(ctx) -> None:
     s = road.spline
     mesh = MeshData('LockGates', [])
     start, end, _ = next(zone for zone in road.zones if zone[2] == 'mill')
-    _portal(mesh, road, start + 63, TITLE, 9.5)
-    _portal(mesh, road, end - 65, TITLE, 9.5)
+    _portal(ctx, mesh, start + 63)
+    _portal(ctx, mesh, end - 65)
     wheels = [_wheel('PaddleWheel', TEAL, CREAM), _wheel('SunWheel', NAVY, GOLD)]
     ctx.models['tv_movers'] = wheels
     for k, (point, side) in enumerate((((14, -377), -1), ((84, -384), 1), ((160, -350), -1))):
@@ -131,6 +135,8 @@ def _drawbridge(ctx) -> None:
             _paint(mesh, CREAM, q + UP * 4.7, r * .8, UP * 9.5, t * .8)
             _paint(mesh, RED, q + UP * 3, r * .87, UP * 2.3, t * .87)
             _paint(mesh, GOLD, q + UP * 14.5, r * .74, UP * .64, t * .74, lamp=True)
+            light = q + UP * 14.5 - r * side * 2.7 + t * 1.6
+            ctx.layout['bakedLights'].append({'pos': light.tolist(), 'color': [1, .66, .22], 'intensity': 10, 'range': 16})
             _paint(mesh, NAVY, q + UP * 12.6 + t * 1.3, r * .95, UP * .84, t * 12.6)
             _paint(mesh, RED, q + UP * 11.5 - t * 9, r * 1.1, UP * 1.5, t * 1.8)
             _brace(mesh, INK, tip, q + UP * 12.6 + t * 13, r, .18)
@@ -174,15 +180,6 @@ def _markets(ctx) -> None:
             _sign(flowers, TULIP, q + UP * 5.5, r, t, 1.8)
     ctx.details.append(flowers)
 
-    lower = ctx.world.road('Dairy')
-    gates = MeshData('DairyLane', [])
-    for d in (100, lower.spline.length - 100):
-        _portal(gates, lower, d, CHEESE, 2.5)
-        for side in (-1, 1):
-            q = lower.spline.point(d) + lower.spline.right(d) * side * (float(lower.barrier_at(d)) + 1.3)
-            props.occupied.append((q[0], q[2], 5.8))
-    ctx.details.append(gates)
-
     dairy = MeshData('CheeseExchange', [])
     a, b, _ = next(zone for zone in road.zones if zone[2] == 'market')
     centre = s.point((a + b) / 2)
@@ -197,10 +194,10 @@ def _markets(ctx) -> None:
             _sign(dairy, TRACTOR, q + UP * 6.7, r, t, 2.85)
             props.occupied.append((q[0], q[2], 3.0))
         _flags(dairy, centre + X * side * 42, Z, -X, 26.8, 12.5)
-        # Painted crossing bars flank the two straight legs of the delivery round.
+        # Mark the loading bays on the two wings. Keep a continuous stripe of clear cobbles down the middle.
         for edge in (-1, 1):
-            for i in range(-5, 6):
-                q = centre + X * (side * 27 + edge * 5) + Z * (i * 2.8) + UP * .04
+            for i in range(2, 9):
+                q = centre + X * side * (17 + edge * 14) + Z * side * (i * 2.8) + UP * .04
                 _paint(dairy, CREAM, q, X * .46, UP * .015, Z * .96)
         for x in (-19, 0, 19):
             q = centre + Z * side * 30 + X * x
@@ -220,29 +217,55 @@ def _markets(ctx) -> None:
 
 
 def _deliveries(ctx, centre: np.ndarray) -> None:
-    """Two tractors circle on the level cobbles. The lower dirt road misses both crossings."""
-    path = [(27, -10), (27, 10), (23, 18), (14, 20), (-14, 20), (-23, 18), (-27, 10), (-27, -10),
-            (-23, -18), (-14, -20), (14, -20), (23, -18)]
-    loop = Spline([centre + X * x + Z * z for x, z in path], True)
-    for k in range(2):
+    """One tractor serves each bank of stalls. They turn across opposite lanes instead of boxing in the field."""
+    path = [(27, 13), (25, 9), (20, 8), (9, 9), (6, 15), (10, 21), (21, 21), (26, 18)]
+    period = 7.0
+    for k, side in enumerate((-1, 1)):
+        loop = Spline([centre + (X * x + Z * z) * side for x, z in path], True)
         keys = []
-        for f in np.linspace(0, 1, 81):
-            # Cross in convoy, leaving a long opening for a pack of karts between deliveries.
-            d = loop.length * (f + .105 * k)
+        for f in np.linspace(0, 1, 49):
+            d = loop.length * (f + .38 * k)
             pos = loop.point(d)
             tangent = loop.tangent(d)
             yaw = np.arctan2(tangent[0], tangent[2]) / 2
-            keys.append([f * 14, *pos, 0, np.sin(yaw), 0, np.cos(yaw)])
+            keys.append([f * period, *pos, 0, np.sin(yaw), 0, np.cos(yaw)])
         # The tractor model faces +X. Its box follows the animation root, along local +Z.
         ctx.layout['movers'].append({'name': f'Delivery{k}', 'prefab': 'tractor', 'scale': 1.65, 'yaw': -90,
-                                     'period': 14, 'keys': keys, 'hazard': 'Touch', 'aiAvoids': True,
+                                     'period': period, 'keys': keys, 'hazard': 'Touch', 'aiAvoids': True,
                                      'collider': [3.3, 3.7, 4.65], 'sound': 'tv_tractor.ogg',
                                      'soundVolume': .65, 'soundRange': [6, 45]})
+
+
+def _barn_lights(ctx) -> None:
+    """Brass lanterns under the ridge, with a timber tie bearing each hook."""
+    barn = next(cover for cover in ctx.world.track.covers if cover.style == 'barn')
+    road = ctx.world.road(barn.road)
+    s = road.spline
+    a, b = s.nearest(np.array([barn.start, barn.end]))[0]
+    mesh = MeshData('Hayloft', [])
+    for d in (a + 9, b - 9):
+        r, t = s.right(d), s.tangent(d)
+        q = s.point(d) + UP * barn.height * ctx.world.track.size
+        _paint(mesh, OCHRE, q, r * (float(road.barrier_at(d)) + .7), UP * .34, t * .32)
+        _paint(mesh, INK, q - UP * .6, r * .12, UP * .36, t * .12)
+        _paint(mesh, GOLD, q - UP * 1.5, r * .51, UP * .68, t * .51, lamp=True)
+        for y in (.82, 2.18):
+            _paint(mesh, INK, q - UP * y, r * .65, UP * .11, t * .65)
+        ctx.layout['bakedLights'].append({'pos': (q - UP * 2.65).tolist(), 'color': [1, .53, .18],
+                                          'range': 10, 'intensity': 5})
+    ctx.details.append(mesh)
 
 
 def build(ctx) -> None:
     """Place the operating mill and both markets before the surrounding props."""
     ctx.layout['movers'] = []
+    ctx.layout['bakedLights'] = []
+    ctx.layout['lighting'] = {
+        'minimum': .13, 'sunShadowStrength': .76, 'indirectIntensity': .89,
+        'emitters': [{'label': 'Lock lanterns', 'objectPattern': 'LockGates*|DrawbridgeHoists*',
+                      'materialPattern': 'TV_LockLamp*', 'glowColor': [1, .67, .23], 'glowBake': 3,
+                      'lights': 'None'}]}
+    _barn_lights(ctx)
     _mill_run(ctx)
     _drawbridge(ctx)
     _markets(ctx)

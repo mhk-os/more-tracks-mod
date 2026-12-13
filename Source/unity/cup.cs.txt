@@ -1,4 +1,4 @@
-// The mod's cups, each a CupDefinition in Cups/ raced over 3 laps a track, added to the pack.
+// Each cup keeps its tracks' own lap counts.
 string Pack = "Packages/org.mhkose.mod.moretracks";
 System.IO.Directory.CreateDirectory(Pack + "/Cups");
 var cups = new[]
@@ -31,7 +31,7 @@ foreach (var c in cups)
         cup.tracks.Add(def);
         cup.variants.Add("");
     }
-    cup.lapsOverride = 3;
+    cup.lapsOverride = 0;
     cup.order = c.order;
     EditorUtility.SetDirty(cup);
     if (!pack.content.Contains(cup)) pack.content.Add(cup);

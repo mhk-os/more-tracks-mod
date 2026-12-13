@@ -7,7 +7,7 @@ from math import atan2, cos, degrees, sin, tau
 import numpy as np
 
 from ..meshdata import MeshData
-from .scorpion_dungeon_carving import X, Y, Z, block, frame, panel, part, sun, taper
+from .scorpion_dungeon_carving import X, Y, Z, block, frame, panel, part, pool, sun, taper
 
 
 def _rot(yaw: float, swing: float = 0) -> tuple:
@@ -50,6 +50,15 @@ def _motion(ctx, index: int, names: tuple, period: float, keys: list, kind: str,
         ctx.layout.setdefault('movers', []).append(item)
 
 
+def _work_lamp(ctx, m, anchor, f) -> None:
+    """A hooded lamp on the approach side, outside the stroke of the trap."""
+    hood = anchor - f * 8
+    block(m, 'Bronze', anchor - f * 4, np.cross(Y, f) * 0.65, Y * 0.65, f * 4)
+    taper(m, 'Gold', hood - Y, hood + Y, 2.5, 0.78)
+    taper(m, 'AmberLamp', hood - Y * 2.8, hood - Y, 1.2, 1.95)
+    pool(ctx, hood - Y * 3.3, intensity=10, reach=17)
+
+
 def _press(ctx, m, d: float, side: int, index: int) -> None:
     road = ctx.world.main
     c, r, f = frame(road, d)
@@ -59,6 +68,7 @@ def _press(ctx, m, d: float, side: int, index: int) -> None:
         block(m, 'Bronze', p + Y * 8, r * 2.6, Y * 12, f * 3.8)
     block(m, 'Floor', c + Y * 20, r * 23, Y * 2.8, f * 3.5)
     block(m, 'Gold', c + Y * 19, r * 23.5, Y * 0.67, f * 3.95)
+    _work_lamp(ctx, m, o + Y * 19, f)
     # The moving shaft extends through the open bore into the sleeve on top of the beam.
     taper(m, 'Relief', o + Y * 16.65, o + Y * 32, 3.7, 3.4)
     taper(m, 'Gold', o + Y * 16.41, o + Y * 17.4, 4, 4)
@@ -84,6 +94,7 @@ def _pendulum(ctx, m, road, d: float, index: int) -> None:
         block(m, 'Gold', p + Y * 18, r * 3.1, Y * 1, f * 4.1)
         taper(m, 'Gold', pivot + f * 3 * side, pivot + f * 4 * side, 2.75, 2.4)
     block(m, 'Red', c + Y * 20.48, r * (w + 3), Y * 2, f * 3.2)
+    _work_lamp(ctx, m, pivot, f)
     keys = []
     for i in range(64):
         angle = (1 if index % 2 else -1) * swing * cos(tau * i / 64)
@@ -127,11 +138,8 @@ def build(ctx) -> None:
         _pendulum(ctx, m, road, d, i)
         _warning(ctx, m, (2459, 2725, 2953)[i], 'SwingSign', -1 if i == 1 else 1)
     _pendulum(ctx, part(ctx, 'SluiceTrap'), ctx.world.road('Sluice'), 170, 3)
-    # First sight of the fork is the blue right-hand arrow around the pool. The amber stair
-    # goes straight ahead. Both are visible over the parapet well before the lanes separate.
     m = part(ctx, 'Waymarks')
     for side in (-1, 1):
-        _warning(ctx, m, 1770, 'SluiceSign' if side == -1 else 'PoolSign', side)
         _warning(ctx, m, 498, 'JumpSign', side)
     for d, side in ((769, -1), (1032, -1), (1260, 1), (1602, 1), (2345, -1), (2611, 1),
                     (2801, 1), (3105, -1), (3864, 1), (3964, -1)):

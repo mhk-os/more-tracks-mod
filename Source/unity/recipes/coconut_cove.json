@@ -3,6 +3,8 @@
   "materials": {
     "Heartwood": ["cc_bark", "tint rgb2.4,1.8,1.2"],
     "FloatPaint": ["mt_rock", "tint rgb3,3,3 emit0.22"],
+    "Lantern": ["mt_rock", "rgb3.6,2.1,0.65 emit1"],
+    "GlassLamp": ["mt_rock", "rgb0.6,3,3.8 emit1"],
     "Prop_cc_palm": ["cc_palm", "two"],
     "Prop_cc_hut": ["cc_hut", "two"],
     "Prop_cc_tikibar": ["cc_tikibar", "two"]
