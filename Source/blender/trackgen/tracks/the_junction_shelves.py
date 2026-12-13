@@ -5,6 +5,7 @@ import numpy as np
 from ..meshdata import MeshData
 from ..roads import RUNOFF_DROP, samples
 from ..track import smooth
+from .the_junction_bounds import curtain
 from .the_junction_stone import UP, mesh
 
 
@@ -72,7 +73,64 @@ def _reach(ctx, road, d, along, side, edge, marks, faults):
     return np.minimum(span, np.maximum(limit - edge, 0))
 
 
-def _strip(ctx, road, d, side, marks, faults) -> None:
+_CELL = 6
+
+
+def _footprint(tiles, d, along, out, width, zones, road, side, faults) -> None:
+    """Union both verges, both roads and the slabs that are still solid on lap one."""
+    active = np.isin(zones, road.stilts) & np.isin(zones, tuple(road.open))
+    before = np.r_[False, active]
+    after = np.r_[active, False]
+    rings = np.flatnonzero(before | after)
+    if side > 0 and not road.shortcut:
+        # The eight moving pieces span +/-72 m with 5 m of shear and project up to 32 m.
+        for fault in faults:
+            slab = np.abs(d - fault) < 82
+            width[slab] = np.maximum(width[slab], road.barrier_at(fault) + 33)
+
+    # Sample the cross sections and their midpoints. One cell of clearance on
+    # the union keeps the stair-stepped contour off even the jagged cliff tips.
+    rim = along + out * width[:, None]
+    spans = np.flatnonzero(active)
+    cross = np.linspace(0, 1, int(np.ceil(width[rings].max() / (_CELL / 2))) + 1)
+    for start, end, opening in (
+        (along[rings], rim[rings], before[rings] != after[rings]),
+        ((along[spans] + along[spans + 1]) / 2, (rim[spans] + rim[spans + 1]) / 2, np.zeros(len(spans), bool)),
+    ):
+        points = start[:, None, :] + (end - start)[:, None, :] * cross[None, :, None]
+        cells = np.floor(points[:, :, [0, 2]] / _CELL).astype(int)
+        for row, y, skip in zip(cells.tolist(), start[:, 1], opening):
+            for i, j in row:
+                # The last ring meets an existing rail, ramp or portal sill.
+                # Reserve it but never close the road across its end.
+                if skip:
+                    tiles[i, j] = None
+                else:
+                    tiles.setdefault((i, j), y)
+
+
+def _edges(bounds: MeshData, tiles, size: float) -> None:
+    """Only exterior cell edges get curtains. Nothing crosses the clinker fork or merge."""
+    apron = {}
+    for (i, j), y in tiles.items():
+        for x in range(i - 1, i + 2):
+            for z in range(j - 1, j + 2):
+                if y is None:
+                    apron[x, z] = None
+                else:
+                    apron.setdefault((x, z), y)
+    for (i, j), y in apron.items():
+        if y is None:
+            continue
+        for di, dj in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            if (i + di, j + dj) in apron:
+                continue
+            x = (i + max(di, 0)) * _CELL
+            z = (j + max(dj, 0)) * _CELL
+            curtain(bounds, (x, y, z), (x + abs(dj) * _CELL, y, z + abs(di) * _CELL), size)
+
+
+def _strip(ctx, road, d, side, marks, faults, tiles) -> None:
     s, g = road.spline, ctx.world.track.size
     edge = road.barrier_at(d) + .6 * g
     along = s.point(d)
@@ -84,6 +142,7 @@ def _strip(ctx, road, d, side, marks, faults) -> None:
     toe = outer - out * np.minimum(9, reach * .34 + 1)[:, None]
     toe -= np.outer(10 + 3 * np.sin(d / 14) + ctx.rng.random(len(d)) * 3, UP)
     zones = road.zone((d[:-1] + d[1:]) / 2)
+    _footprint(tiles, d, along, out, edge + reach, zones, road, side, faults)
     surface = cliff = None
     for i, zone in enumerate(zones):
         if zone not in road.stilts or zone not in road.open or max(reach[i], reach[i + 1]) < .1:
@@ -114,7 +173,11 @@ def build(ctx, marks, faults) -> None:
     """Extend the deck at the same sample distances as Roads, outside its UV chart."""
     _catch(ctx)
     ctx.collision["Dirt"] = MeshData("ShelfDirt", ["COL"])
+    tiles = {}
     for road in (ctx.world.main, ctx.world.road("Sluice")):
         d = samples(road)
         for side in (-1, 1):
-            _strip(ctx, road, d, side, marks, faults)
+            _strip(ctx, road, d, side, marks, faults, tiles)
+    bounds = MeshData("ShelfBounds", ["COL"])
+    _edges(bounds, tiles, ctx.world.track.size)
+    ctx.collision["Bounds"] = bounds

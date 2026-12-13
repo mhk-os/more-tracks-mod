@@ -162,6 +162,7 @@ if (layout["events"] != null)
     }
 var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
 var eventDistance = layout["unity"]["drawDistance"];
+var moverDistance = layout["unity"]["moverDistance"];
 var moverRoot = child(track, "Movers");
 var cosmeticRoot = child(visual, "MoversCosmetic");
 if (movers != null && movers.Count > 0)
@@ -221,13 +222,14 @@ if (movers != null && movers.Count > 0)
         if (m["yaw"] != null) body.transform.localRotation = Quaternion.Euler(0f, (float)m["yaw"], 0f) * body.transform.localRotation;
         // Apply the scenery radius before scale keys hide the model. The static platform copy inherits
         // the same LOD. Only the renderers are culled, never the hazard, event clock or collision floor.
-        if (timeline != null && eventDistance != null && m["model"] != null)
+        var radius = timeline != null ? eventDistance : moverDistance;
+        if (radius != null && m["model"] != null)
         {
             var lod = body.AddComponent<LODGroup>();
             lod.SetLODs(new[] { new LOD(0.1f, body.GetComponentsInChildren<Renderer>()) });
             lod.RecalculateBounds();
             var scale = body.transform.lossyScale;
-            lod.size += 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f * (float)eventDistance
+            lod.size += 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f * (float)radius
                 / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
         }
         if (physical)
@@ -384,6 +386,85 @@ if (movers != null && movers.Count > 0)
         if (parent == moverRoot.transform) animator.bodies = kv.Key.GetComponentsInChildren<Rigidbody>();
     }
     log.AppendLine("movers " + movers.Count + ", " + bodyCount + " with bodies, " + clips.Count + " periods");
+}
+
+// Only the falling actors are authored here. TrackImpact chooses another point in each
+// road interval every cycle, with no position markers or paths back up through the track.
+var impacts = layout["impacts"];
+if (impacts != null)
+{
+    var timeline = events[(string)impacts["event"]];
+    var path = track.transform.Find("RacingLine").GetComponent<MHK.Race.TrackPath>();
+    var root = child(moverRoot, "Impacts");
+    var factor = (float)layout["scale"];
+    var audio = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/" + (string)impacts["sound"]);
+    var model = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "/" + (string)impacts["model"] + ".fbx");
+    if (model == null || audio == null) return "missing impact model or sound";
+    System.Func<Transform, string, Transform> part = (parent, name) =>
+    {
+        var source = model.transform.Find(name);
+        if (source == null) throw new System.InvalidOperationException("no model part for impact: " + name);
+        var instance = UnityEngine.Object.Instantiate(source, parent);
+        instance.name = name;
+        instance.localPosition = Vector3.zero;
+        instance.localRotation = Quaternion.identity;
+        return instance;
+    };
+    var rocks = (Newtonsoft.Json.Linq.JArray)impacts["projectiles"];
+    var pieces = (Newtonsoft.Json.Linq.JArray)impacts["fragments"];
+    int sequence = 0;
+    foreach (var span in impacts["spans"])
+    {
+        float first = path.Project(V(span["from"]) * factor), last = path.Project(V(span["to"]) * factor);
+        if (last <= first) return "invalid impact span " + first + " to " + last;
+        int count = (int)span["count"];
+        float step = (last - first) / count;
+        for (int i = 0; i < count; i++, sequence++)
+        {
+            var rock = rocks[sequence % 3 == 1 && rocks.Count > 1 ? 1 : 0];
+            var go = child(root, "Impact " + sequence);
+            var impact = go.AddComponent<MHK.Race.TrackImpact>();
+            impact.startEvent = timeline;
+            impact.path = path;
+            impact.fromDistance = first + step * (i + .08f);
+            impact.toDistance = first + step * (i + .92f);
+            impact.projectileRadius = factor * (float)rock["radius"];
+            impact.blastRadius = (float)rock["blast"];
+            impact.impactSound = audio;
+            var actor = child(go, "Strike");
+            impact.hit = actor.AddComponent<SphereCollider>();
+            impact.hit.isTrigger = true;
+            impact.hit.radius = impact.projectileRadius;
+            var rigid = actor.AddComponent<Rigidbody>();
+            rigid.isKinematic = true;
+            rigid.useGravity = false;
+            var hazard = actor.AddComponent<MHK.Race.TrackHazard>();
+            hazard.kind = MHK.Race.HazardKind.Touch;
+            hazard.effectId = MHK.Karts.KartReactions.Blast;
+            hazard.aiAvoids = true;
+            impact.projectile = child(actor, "Flight").transform;
+            part(impact.projectile, (string)rock["object"]);
+            if (rock["tail"] != null) part(impact.projectile, (string)rock["tail"]);
+            impact.fire = child(actor, "Front").transform;
+            part(impact.fire, (string)impacts["fire"]).localScale /= factor * (float)impacts["fireRadius"];
+            impact.fragments = new Transform[pieces.Count];
+            for (var k = 0; k < pieces.Count; k++)
+            {
+                impact.fragments[k] = child(actor, "Debris " + k).transform;
+                part(impact.fragments[k], (string)pieces[k]);
+            }
+            if (eventDistance != null)
+            {
+                var lod = actor.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(.1f, actor.GetComponentsInChildren<Renderer>()) });
+                lod.localReferencePoint = Vector3.zero;
+                lod.size = 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * .1f * ((float)eventDistance + 10f);
+            }
+            actor.SetActive(false);
+        }
+        log.AppendLine("impacts " + count + " from " + first + " to " + last);
+    }
+    switches[timeline].Add(new MHK.Race.TrackEvent.Change { target = root, active = true });
 }
 
 foreach (var entry in switches)

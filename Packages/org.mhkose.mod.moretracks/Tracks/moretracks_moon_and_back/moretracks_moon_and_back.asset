@@ -21,7 +21,7 @@ MonoBehaviour:
     asset: {fileID: 102900000, guid: 911d50acf30794a618351684102037ec, type: 3}
     path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_moon_and_back/moretracks_moon_and_back.unity
   layout: 0
-  defaultLaps: 3
+  defaultLaps: 2
   music: {fileID: 8300000, guid: 3bbc97d8d44bf4f08a945a9d832fae61, type: 3}
   musicVolume: 0.7
   previewImage: {fileID: 2800000, guid: 4cf68825c3868460d9dee593295727ef, type: 3}

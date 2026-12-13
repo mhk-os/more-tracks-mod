@@ -57,11 +57,13 @@
     "fade_out": 0.0
   },
   "moon_and_back": {
-    "title": "To Moon and Back",
-    "score": "scores/moon_and_back.mid",
-    "bpm": 172,
-    "style": "Drum and bass, syncopated city synth riff, glassy lunar melody over sustained chords",
-    "fade_out": 0.0
+    "title": "To Moon and Back - Orbital Overdrive",
+    "renderer": "moon_eurobeat.py",
+    "origin": "Original score and offline synthesis, including the drum kit. No samples or recordings.",
+    "seed": 13122026,
+    "bpm": 168,
+    "style": "Instrumental futuristic Eurobeat in F sharp minor. Supersaw brass, galloping octave bass, a lunar FM bell break and a harmonized return.",
+    "loop": true
   },
   "cakelandia": {
     "title": "Cakelandia",

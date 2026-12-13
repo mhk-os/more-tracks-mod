@@ -95,11 +95,7 @@ def _falling_stones(ctx, rng):
 
 
 def _shatter(ctx, rng) -> None:
-    """A broken warning circle, a double flame front and two flights of incandescent fragments."""
-    warning = mesh("ImpactMark", "Lamp")
-    for j in range(4):
-        arc(warning, 0, O, X, Z, 4.5, .61, .14, tau * j / 4, tau * (j + .79) / 4, 5, EMBER)
-    arc(warning, 0, O, X, Z, 3.1, .32, .14, steps=14, col=WHITE_HOT)
+    """An expanding flame front and 2 flights of incandescent fragments."""
     fire = mesh("FireRing", "Lamp")
     arc(fire, 0, O, X, Z, 6, 1.2, .28, steps=24, col=WHITE_HOT)
     for j in range(24):
@@ -108,7 +104,7 @@ def _shatter(ctx, rng) -> None:
         peak = v * 8 + w * .5 + UP * rng.uniform(1.7, 5.5)
         for radius, direction in ((6.9, -1), (8.4, 1)):
             polygon(fire, 0, (v * radius, w * radius, peak), v * direction, col=EMBER if direction > 0 else WHITE_HOT)
-    ctx.models["jx_movers"].extend((warning, fire))
+    ctx.models["jx_movers"].append(fire)
     for k in range(2):
         debris = mesh(f"Shards{k}", "Basalt", "Lamp")
         for j in range(6):
@@ -118,51 +114,6 @@ def _shatter(ctx, rng) -> None:
             isle(debris, rng, q, rng.uniform(.7, 1.65), rng.uniform(1.8, 3.5), cap=1, tint=EMBER, sides=4)
             turn(debris, 1, q + UP * 1.8, out, ((-.8, .26), (.8, .07)), 4, WHITE_HOT)
         ctx.models["jx_movers"].append(debris)
-
-
-def _strike(ctx, d, i, fragment):
-    road = ctx.world.main
-    c, r, f = frame(road, d)
-    sign = 1 if i % 2 else -1
-    p = c + r * sign * (10.4 if fragment else 8.6)
-    period = 6.4
-    hit = 2.0 + ((i * 13) % 29) * .112
-    kind = "Spall" if fragment else "Meteor"
-    size = 3.5 if fragment else 5.65
-    # Return through empty space. Never sweep the live trigger up through another part of the track.
-    offsets = np.arange(70, 165, 12)
-    candidates = c + np.outer(np.r_[offsets, -offsets] * sign, r)
-    clearance = ctx.world.clearance(candidates[:, [0, 2]])
-    away = candidates[np.argmax(clearance)]
-    if clearance.max() < 52:
-        raise ValueError(f"No safe return for {kind} {i}")
-    source = p + UP * 260 + f * 55
-    poses = [(0, source), (hit - 1.3, p + UP * 115 + f * 16), (hit - .4, p + UP * 38 + f * 4),
-             (hit, p + UP * (size / 2)), (hit + .075, p - UP * 8), (hit + .2, p - UP * 110),
-             (hit + .5, away - UP * 110), (hit + .51, away + UP * 260), (period, source)]
-    animate(ctx, kind, [key(t, q, UP, roll) for (t, q), roll in zip(poses, (0, 0, 2, 4, 5, 6, 6, 6, tau))],
-            period, hazard="Touch", aiAvoids=True, collider=[size] * 3, sound="jx_impact.ogg", soundAt=hit,
-            soundVolume=.93 if not fragment else .68, soundRange=[9, 76])
-    if not fragment:
-        animate(ctx, "TatteredWake", [[*key(t, q), scale] for (t, q), scale in
-                                      zip(poses, (0, 1, 1, 1, 0, 0, 0, 0, 0))], period)
-    angle = -np.arctan2(road.spline.point(d + 1)[1] - road.spline.point(d - 1)[1], 2)
-    origin = p + UP * .3
-    scale = .72 if fragment else 1
-    for part, phases in (("ImpactMark", ((-1.72, 0), (-1.64, 1), (-.18, 1), (0, .66), (.05, 0))),
-                         ("FireRing", ((-.01, 0), (0, .26), (.14, .72), (.36, 1), (.59, 1.24), (.7, 1.3)))):
-        keys = [[*key(0, origin, r, angle), 0]]
-        for delay, radius in phases:
-            sink = max(0, delay - .46) * 32
-            keys.append([*key(hit + delay, origin - UP * sink, r, angle), radius * scale])
-        keys.append([*key(hit + .76, origin - UP * 11, r, angle), 0])
-        animate(ctx, part, keys, period)
-    for k in range(2):
-        keys = [[*key(0, p), 0]]
-        for dt, y, radius in ((0, 1, .1), (.19, 6, .48), (.36, 7, .71), (.57, 4, .94), (.8, -9, 1), (.91, -16, 0)):
-            q = p + UP * (y + k * sin(dt * 4) * 4)
-            keys.append([*key(hit + dt, q, UP, (1 - 2 * k) * dt * 1.78), scale * radius])
-        animate(ctx, f"Shards{k}", keys, period)
 
 
 def _rupture(ctx, rng, d):
@@ -197,11 +148,16 @@ def build(ctx, at, links, faults, viaduct):
         _shelf(ctx, rng, i, d, arrival)
     _falling_stones(ctx, rng)
     _shatter(ctx, rng)
-    # Keep the grid, both jump ramps and the landing clear. Stagger the pairs along each lane.
-    strikes = [at[0][k] for k in (2, 3, 4, 7, 8, 9, 12, 14, 16, 17, 18, 20, 21, 23)]
-    for link in links:
-        strikes.extend(np.linspace(link[0] + 108, link[-1] - 108, 6))
-    strikes.extend(viaduct[k] for k in (3, 4, 5, 6, 8, 9, 10, 11))
-    strikes.extend(at[-1][k] for k in (3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22))
-    for i, d in enumerate(strikes):
-        _strike(ctx, d, i, i % 3 == 1)
+    # Pick a fresh point inside each span at runtime. The void stops before the jump,
+    # both sides of each transfer and the approach to the finish.
+    corridors = [(at[0][2], at[0][23], 14), *((a[0] + 108, a[-1] - 108, 6) for a in links),
+                 (viaduct[3], viaduct[11], 8), (at[-1][3], at[-1][22], 16)]
+    point = ctx.world.main.spline.point
+    ctx.layout["impacts"] = {
+        "event": EVENT, "model": "jx_movers", "sound": "jx_impact.ogg",
+        "fire": "FireRing", "fireRadius": 8.4, "fragments": ["Shards0", "Shards1"],
+        "projectiles": [{"object": "Meteor", "tail": "TatteredWake", "radius": 3.1, "blast": 6.4},
+                        {"object": "Spall", "radius": 1.85, "blast": 4.8}],
+        "spans": [{"from": point(a).tolist(), "to": point(b).tolist(), "count": count}
+                  for a, b, count in corridors],
+    }

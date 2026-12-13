@@ -7,6 +7,7 @@ import numpy as np
 from ..meshdata import MeshData
 from ..terrain import Terrain
 from ..track import smooth
+from .the_junction_bounds import curtain
 
 # Sky, surface, alternate line and range of the enclosing ridge in design metres.
 _BASINS = (("Sun", "Ochre", "Eclipse", 68), ("Smog", "Sulphur", "Spine", 45),
@@ -49,6 +50,11 @@ class _Basin:
         level = np.zeros(shape)
         weights = np.zeros(shape)
         cap = np.full(shape, np.inf)
+        # A 90 m disc can cover at most 180 m of a straight road. A longer span
+        # means two arms of a bend share this bank. Never compare across routes.
+        radius_of_search = 90
+        first = np.full(shape, np.inf)
+        last = np.zeros(shape)
         for road, start, end in self.lines:
             ds = np.linspace(start, end, int((end - start) / 4) + 2)
             line = road.spline.point(ds)
@@ -64,6 +70,10 @@ class _Basin:
                 dx, dy, dz = q - p
                 u = np.clip(((x - p[0]) * dx + (z - p[2]) * dz) / (dx * dx + dz * dz), 0, 1)
                 d2 = (x - p[0] - u * dx) ** 2 + (z - p[2] - u * dz) ** 2
+                if not road.shortcut:
+                    near = d2 < radius_of_search ** 2
+                    np.minimum(first[patch], ds[k], out=first[patch], where=near)
+                    np.copyto(last[patch], ds[k], where=near)
                 closer = d2 < dist[patch]
                 dist[patch][closer] = d2[closer]
                 height[patch][closer] = p[1] + u[closer] * dy
@@ -80,6 +90,12 @@ class _Basin:
         # Lift the hills behind each gate even where the road ends at the edge of the grid.
         h = np.where(np.isfinite(cap), cap, level / weights) - .16
         h += smooth((self.distance - 75) / 54) * self.ridge * (.88 + wave * .22)
+        # Keep the whole width of both routes and the pads 26 m off centre.
+        # Only lift vertices whose incident cells all become reset ground.
+        fold = smooth((last - first - 2 * radius_of_search - 20) / 80)
+        ridge = fold * smooth((self.distance - 42) / 22)
+        self.infield = ridge > 0
+        h += 10 * ridge
         return h.ravel()
 
 
@@ -101,6 +117,21 @@ def _mouths(ground: Terrain, road, ds, kinds: np.ndarray) -> None:
         kinds[(depth > -12) & (depth < 155) & (across > 18) & (across < 82)] = "Bounds"
 
 
+def _edges(bounds: MeshData, ground: Terrain, playable: np.ndarray) -> None:
+    """Follow the exact grid edges between playable and reset triangles, not the portal holes."""
+    solid = ~ground.hole
+    x0, z0 = ground.min
+    cell = ground.cell
+    for axis, (di, dj) in enumerate(((1, 0), (0, 1))):
+        shared = solid[:-1, :] & solid[1:, :] if axis == 0 else solid[:, :-1] & solid[:, 1:]
+        for i, j in zip(*np.nonzero(shared & np.diff(playable, axis=axis))):
+            i, j = i + di, j + dj
+            x, z = x0 + i * cell, z0 + j * cell
+            a = (x, ground.h[i, j], z)
+            b = (x + dj * cell, ground.h[i + dj, j + di], z + di * cell)
+            curtain(bounds, a, b, ground.track.size)
+
+
 def build(ctx, marks) -> dict[str, Terrain]:
     """Use the same triangulation for the visible land, wheel contacts and scenery roots."""
     ctx.terrain.hole[:] = True
@@ -116,8 +147,11 @@ def build(ctx, marks) -> dict[str, Terrain]:
         ground.hole[:] = nearest > 138
         physics = {"Sun": "Sand", "Smog": "Shoulder", "Reef": "Sand", "Gear": "Road"}[name]
         # Physics ends before the rising rim. Do not pave the empty strip behind either portal.
-        kinds = np.where(nearest < 70, physics, "Bounds")
+        cut = basin.infield
+        playable = (nearest < 70) & ~(cut[:-1, :-1] | cut[1:, :-1] | cut[:-1, 1:] | cut[1:, 1:])
+        kinds = np.where(playable, physics, "Bounds")
         _mouths(ground, ctx.world.main, ds, kinds)
+        _edges(ctx.collision["Bounds"], ground, playable)
         for tile in ground.tiles(_tint):
             if len(tile):
                 tile.name = name + tile.name

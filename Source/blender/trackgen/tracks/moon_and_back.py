@@ -352,6 +352,7 @@ class MoonAndBack(Track):
         return ridge
 
     def decorate(self, ctx) -> None:
+        ctx.layout["laps"] = 2
         # No prop stands on a slope, where its feet would float on one side.
         ctx.props.blocked = lambda x, z, r: _uneven(ctx.terrain, x, z, r) > 1.2 * self.size
         # Positions along the full line, accounting for both transfers and leaving both landings clear.

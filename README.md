@@ -8,7 +8,7 @@ The Special Cup (`Cups/moretracks_cup_special.asset`, `moretracks.cup_special`) 
 
 The Worlds Apart Cup (`Cups/moretracks_cup_worlds_apart.asset`, `moretracks.cup_worlds_apart`) opens in Cakelandia. After Scorpion Dungeon and Forest, race through the portals of The Junction.
 
-Race 3 laps on each course except The Junction. The Worlds Apart finale runs for 2 laps. Look for rows of 4 item boxes about 450 m apart. Each side route has a special box. The main road has one near the middle of the lap. Every course has a night race. Snow replaces rain at North Pole and Alpine Pass. At Dusty Gulch you can choose clear weather or a sandstorm instead of rain. The Worlds Apart Cup runs forward, as do North Pole and Alpine Pass.
+To Moon and Back and The Junction each run for 2 laps. The other courses run for 3. Look for rows of 4 item boxes about 450 m apart. Each side route has a special box. The main road has one near the middle of the lap. Every course has a night race. Snow replaces rain at North Pole and Alpine Pass. At Dusty Gulch you can choose clear weather or a sandstorm instead of rain. The Worlds Apart Cup runs forward, as do North Pole and Alpine Pass.
 
 Look for a way off the road. You can steer through an orchard or take the dry ground around a bend. Banks and buildings hide the quicker lines from the road. The minimap shows only the main route. Where a barrier protects a drop, an 11 m reset curtain above it catches karts that fly over. In open country the reset starts beyond the playable ground or in deep water. Each jump has a reset floor under the gap.
 
@@ -90,9 +90,9 @@ An eclipse hangs over a broken station in the void. Drive across the ragged edge
 
 Each world leads back to the void. Across the next causeway lies Vitriol, a 1.65 km refinery under a sky of smog. Cut through the ribs of the sky serpent (`Route 1`, 175 m against 229 m) or climb the steps. At Tide Reef, follow the rays through 2.02 km of seabed and look for the salt mirror (`Route 5`, 204 m against 343 m). No rain reaches the reef. The last world winds 2.36 km through the clockworks. Take the high gear route (`Route 2`, 212 m against 185 m) to avoid the hammers. The last gate brings you to the broken spiral above the station.
 
-The full line measures 12,812 m. The 8 portals skip 160 m apiece, so you drive 11,532 m per lap. Each crossing switches the minimap to the next stretch. There are 26 rows of item boxes.
+The full line measures 12,812 m. The 8 portals skip 160 m apiece, so you drive 11,532 m per lap. Each crossing switches the minimap to the next stretch. There are 26 rows of item boxes. On tight bends the reset follows the inside bank. Cutting across the hollow drops you back on the road.
 
-When half the field starts lap 2, listen for a crack above the grid. Rifts open in the void and 40 pieces of the road fall away. The 4 worlds beyond the portals stay intact. Watch for bright marks on the road at 56 impact sites. You have about 1.6 seconds to steer clear. A meteor or a chunk of rock lands in a ring of fire and throws shards into the air. A direct hit flattens the kart.
+When half the field starts lap 2, listen for a crack above the grid. Rifts open in the void and 40 pieces of the road fall away. The 4 worlds beyond the portals stay intact. Watch the sky on the connecting roads. Meteors come in at an angle and land in a different place each time. The fire spreads up to 6.4 m from the impact. A kart caught in it blows up and respawns.
 
 ## Water
 
@@ -155,6 +155,8 @@ Where the road changes from asphalt to cobbles, a strip of cut-out decals lays o
 
 The `extras` step groups moving parts by period and whether they move a collider. A group normally loops from GO. Add a uniform scale after the quaternion in every animation key to grow a fire ring or shrink flying debris. For a global change, add an entry to `layout["events"]` with a name, lap and fraction of the field. Set a mover's `event` to that name. Its animation and impact sounds start on the event clock. Use `once` to hold the last pose. `platformUntil` gives a piece of ground a solid collider until its release time in seconds. See `the_junction_collapse.py` for an example. In an older game the solid pieces stay in place.
 
+Use `layout["impacts"]` to select stretches of the racing line for falling hazards. `TrackImpact` picks new landing positions each cycle. Online drivers share a seed from the race ID. Time trials repeat the same sequence so ghosts see the same hazards. The expanding ring and its trigger share a radius and use `core.reaction.blast`.
+
 Set `layout["laps"]` for a race shorter or longer than 3 laps. The cups leave `lapsOverride` at 0 so each track sets its own distance.
 
 Stadium uses the MHK 2 driver mesh. `Source/blender/stadium_player.npz` holds the pose and mesh parts. Both teams share `Textures/sd_player.jpg`. To extract them again, run `python3 Source/blender/stadium_player.py ../mhk-os-mhk2-mod` from this project. The script needs Pillow plus the NumPy and SciPy libraries. A normal track build needs neither MHK 2 nor those Python packages.
@@ -181,7 +183,9 @@ Each track of the Special Cup and the Worlds Apart Cup has a texture module of i
 
 ### Music
 
-The 7 MIDI scores in `Source/music/scores` loop after about a minute. Alpine Pass pairs clarinet with accordion. Stadium answers the drumline with brass. North Pole plays a clockwork tune on celesta with sleigh bells, while To Moon and Back switches from city breakbeats to a glassy synth melody.
+The 6 MIDI scores in `Source/music/scores` loop after about a minute. Alpine Pass pairs clarinet with accordion. Stadium answers the drumline with brass. North Pole plays a clockwork tune on celesta with sleigh bells.
+
+To Moon and Back runs to “Orbital Overdrive”, a 168 BPM Eurobeat loop. The brass synth gives way to bells over the galloping bass. From `Source/music`, run `python3 moon_eurobeat.py` and then `python3 songs.py moon_and_back`.
 
 In Cakelandia the vibraphone swings over a walking bass. Marimbas trade phrases above the drums in Scorpion Dungeon. Listen for bird calls between the flute and fiddle in Forest. For The Junction, `python3 junction_ambient.py` renders a 5-minute loop of distant echoes and low rumbles. Run it from `Source/music`, then `python3 songs.py the_junction`. Check the loop with `python3 junction_ambient.py --verify`.
 
@@ -225,16 +229,16 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 | Details | 163,388 | 117,970 | 103,810 | 346,436 |
 | Mountains | 25,552 | 26,882 | 24,654 |  |
 | Sky dome | 1,152 | 1,152 | 1,152 | 2,944 |
-| Moving parts | 1,300 | 1,582 | 1,612 | 7,072 |
+| Moving parts | 1,300 | 1,582 | 1,612 | 6,784 |
 | Props |  | 22,737 (39) |  |  |
 
 The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track's recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
 
-`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 72 m and To Moon and Back uses 112 m. This lets the camera at the far end of each portal skip distant islands and side streets. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
+`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 56 m for scenery and 48 m for moving props (`moverDistance`). Thick fog hides the ends of the islands. To Moon and Back uses 112 m. This lets the camera at the far end of each portal skip distant islands and side streets. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
 
 An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 199.7 MB of asset bundles and 106.0 MB of loose textures and music.
+The StandaloneOSX build has 201.2 MB of asset bundles and 106.1 MB of loose textures and music.
 
 ## License
 

@@ -59,6 +59,7 @@ Material:
     - _TriplanarScale: 10
     - _VertexTint: 0
     - _WetMask: 0
+    - _WetShineScale: 1
     - _ZTest: 4
     - _ZWrite: 0
     m_Colors:
