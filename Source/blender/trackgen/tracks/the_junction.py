@@ -257,7 +257,7 @@ class Junction(Track):
              "fill": [15, -52, 0], "fillColor": [.65, .56, .87], "fillIntensity": .21,
              "ambientSky": [.41, .47, .61], "ambientEquator": [.42, .43, .52],
              "ambientGround": [.32, .29, .41], "fog": [.145, .15, .235], "fogDensity": .0155,
-             "drawDistance": 56, "moverDistance": 48, "killHeight": -40}
+             "drawDistance": 56, "moverDistance": 48, "panoramaFog": [26, 46], "killHeight": -40}
 
     def decorate(self, ctx) -> None:
         sections = [ctx.world.main.spline.nearest(np.array(w)[:, :2])[0] for w in SECTIONS]

@@ -28485,6 +28485,10 @@
   "fogDensity": 0.031,
   "drawDistance": 56,
   "moverDistance": 48,
+  "panoramaFog": [
+   26,
+   46
+  ],
   "killHeight": -20.0
  },
  "triangles": {

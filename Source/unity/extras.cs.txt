@@ -542,6 +542,8 @@ if (worlds != null)
     var shell = sky.GetComponentInChildren<MeshRenderer>();
     sky.defaultSky = shell;
     sky.exteriorPanorama = new Vector4(-1f, 0.5f, 0.25f, 0.5f);
+    var fade = layout["unity"]["panoramaFog"];
+    sky.panoramaFog = fade == null ? Vector2.zero : new Vector2((float)fade[0], (float)fade[1]);
     sky.regions = new MHK.Race.WorldSkyDome.Region[worlds.Count];
     for (var i = 0; i < worlds.Count; i++)
     {

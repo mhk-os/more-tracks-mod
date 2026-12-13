@@ -24,6 +24,33 @@ cam.backgroundColor = RenderSettings.fogColor;
 // Capture a fallback for editor previews and players without linked cameras. The race replaces this material.
 var layout = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Source/blender/" + Track + "_layout.json"));
 var sky = GameObject.Find("Shared/Environment/Sky").GetComponent<MHK.Race.WorldSkyDome>();
+if (sky.FadesToSky)
+    cam.farClipPlane = sky.defaultSky.bounds.size.magnitude;
+System.Action<Camera, Vector3> render = (camera, eye) =>
+{
+    sky.SetView(eye);
+    if (!sky.FadesToSky)
+    {
+        camera.Render();
+        return;
+    }
+    UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).requiresDepthTexture = true;
+    var shell = sky.defaultSky;
+    foreach (var region in sky.regions)
+        if (region.sky.enabled) shell = region.sky;
+    var original = shell.sharedMaterial;
+    var panorama = sky.CreatePanorama(original, Shader.Find("MHK/Horizon"), sky.exteriorPanorama);
+    try
+    {
+        shell.sharedMaterial = panorama;
+        camera.Render();
+    }
+    finally
+    {
+        shell.sharedMaterial = original;
+        UnityEngine.Object.DestroyImmediate(panorama);
+    }
+};
 if (layout["zones"] != null)
     foreach (var zone in layout["zones"])
     {
@@ -36,7 +63,8 @@ if (layout["zones"] != null)
         var capture = new GameObject("GateCamera");
         var view = capture.AddComponent<Camera>();
         view.CopyFrom(cam);
-        view.transform.SetPositionAndRotation(at - turn * Vector3.forward * width * 0.8f - Vector3.up * 2.8f, turn);
+        view.nearClipPlane = width * 0.8f;
+        view.transform.SetPositionAndRotation(at - turn * Vector3.forward * view.nearClipPlane - Vector3.up * 2.8f, turn);
         var target = RenderTexture.GetTemporary(512, 512, 24);
         var before = RenderTexture.active;
         var image = new Texture2D(512, 512, TextureFormat.RGB24, false);
@@ -44,9 +72,8 @@ if (layout["zones"] != null)
         try
         {
             view.targetTexture = target;
-            view.projectionMatrix = Matrix4x4.Frustum(-width / 2, width / 2, 2.8f - width / 2, 2.8f + width / 2, width * 0.8f, 2000f);
-            sky.SetView(at);
-            view.Render();
+            view.projectionMatrix = Matrix4x4.Frustum(-width / 2, width / 2, 2.8f - width / 2, 2.8f + width / 2, view.nearClipPlane, view.farClipPlane);
+            render(view, at);
             RenderTexture.active = target;
             image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
             System.IO.File.WriteAllBytes(output, image.EncodeToJPG(94));
@@ -68,7 +95,8 @@ if (layout["zones"] != null)
 var rt = new RenderTexture(1280, 720, 24);
 rt.antiAliasing = 4;
 cam.targetTexture = rt;
-cam.Render();
+render(cam, cam.transform.position);
+sky.SetView(Vector3.positiveInfinity);
 var previous = RenderTexture.active;
 RenderTexture.active = rt;
 var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
