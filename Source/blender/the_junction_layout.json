@@ -28482,12 +28482,12 @@
    0.15,
    0.235
   ],
-  "fogDensity": 0.031,
-  "drawDistance": 56,
-  "moverDistance": 48,
+  "fogDensity": 0.0095,
+  "drawDistance": 224,
+  "moverDistance": 216,
   "panoramaFog": [
-   26,
-   46
+   85,
+   150
   ],
   "killHeight": -20.0
  },

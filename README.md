@@ -234,11 +234,11 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 
 The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track's recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
 
-`Track.unity["drawDistance"]` sets how far beyond a mesh the scenery stays visible at a 60-degree field of view. The Junction uses 56 m for scenery and 48 m for moving props (`moverDistance`). On The Junction, `panoramaFog` fades the islands into the current sky from 26 to 46 m. Each gate uses the sky on its far side. Set the end of the fade closer than the shortest draw distance so the outlines disappear before the camera drops the meshes. To Moon and Back uses 112 m. This lets the camera at the far end of each portal skip distant islands and side streets. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
+`Track.unity["drawDistance"]` sets how far beyond a mesh the camera draws the scenery at a 60-degree field of view and a LOD bias of 1. The Junction uses 224 m for scenery and 216 m for moving props (`moverDistance`). On Mobile Low the bias of 0.7 brings those distances down to about 157 m and 151 m. Both leave room for `panoramaFog` to fade the islands into the current sky from 85 to 150 m. Each gate uses the sky on its far side. To Moon and Back uses 112 m. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
 
 An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 201.2 MB of asset bundles and 106.0 MB of loose textures and music.
+The StandaloneOSX build has 201.2 MB of asset bundles and 106.1 MB of loose textures and music.
 
 ## License
 
