@@ -9,14 +9,14 @@ from scipy.ndimage import gaussian_filter
 import texlib as tx
 
 BLENDS = ('fr_moss', 'fr_gravel')
-FONT = '/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf'
 
 
 def signs() -> np.ndarray:
     """Six route badges; a switchback arrow is mirrored in the UVs for the other direction."""
     pine, gold, cream, rust = '#123e37', '#ffbc37', '#fff4bd', '#942f19'
     sheet = Image.new('RGB', (1024, 768), pine)
-    for i, caption in enumerate(('FOREST', 'RIDGE', 'FORD', 'LOGS', 'JUMP', '')):
+    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Rockwell.ttc', 84, index=2)
+    for i, caption in enumerate(('', '', '', 'LOGS!', 'JUMP!', '')):
         plate = Image.new('RGB', (512, 256), pine)
         ink = ImageDraw.Draw(plate)
         bg = (pine, pine, '#036499', rust, rust, pine)[i]
@@ -25,17 +25,27 @@ def signs() -> np.ndarray:
             for y in (35, 221):
                 ink.ellipse((x - 6, y - 6, x + 6, y + 6), fill=cream)
         if caption:
-            font = ImageFont.truetype(FONT, 92 if i == 0 else 83)
-            ink.text((256, 150 if i == 0 else 165), caption, font=font, anchor='mm', fill=cream,
+            ink.text((256, 171), caption, font=font, anchor='mm', fill=cream,
                      stroke_width=5, stroke_fill='#382218')
         if i == 0:
-            for x in (190, 256, 322):
-                y = 27 if x == 256 else 45
-                ink.polygon([(x, y), (x + 29, 86), (x - 29, 86)], fill=gold)
+            ink.ellipse((173, 32, 339, 198), gold)
+            ink.polygon([(110, 183), (217, 67), (260, 117), (300, 75), (411, 183)], cream)
+            ink.polygon([(110, 183), (190, 105), (215, 136), (234, 117), (260, 153), (300, 110),
+                         (315, 124), (331, 110), (411, 183)], '#4c9863')
+            for x, height in ((93, 4), (154, 3), (358, 3), (419, 4)):
+                ink.rectangle((x-8, 172, x+8, 213), gold)
+                for level in range(height):
+                    y = 187 - 36*level
+                    ink.polygon([(x, y-44), (x+47, y+11), (x-47, y+11)], '#98cc51', pine, 6)
+            ink.polygon([(256, 164), (324, 218), (177, 218)], gold)
         elif i in (1, 2):
-            ink.polygon([(175, 91), (266, 55), (249, 30), (343, 35), (309, 104), (290, 79), (197, 112)], fill=gold)
-            if i == 2:
-                plate.paste(plate.crop((0, 0, 512, 115)).transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+            ink.polygon([(90, 138), (275, 81), (248, 40), (417, 48), (342, 159), (316, 123), (119, 184)], gold)
+            if i == 1:
+                ink.line([(209, 211), (280, 161), (319, 201), (366, 174), (422, 211)], cream, 14)
+            else:
+                for x in range(91, 410, 80):
+                    ink.arc((x, 165, x+80, 212), 0, 180, cream, 12)
+                plate = plate.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         elif i == 3:
             for x in (184, 256, 328):
                 for r, col in ((34, cream), (27, '#603711'), (20, gold), (10, rust)):

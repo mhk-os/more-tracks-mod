@@ -28,6 +28,7 @@ MonoBehaviour:
   modifiersMinSpeed: 0
   steeringMultiplier: 1
   gripMultiplier: 1
+  fishtail: 0
   forwardImpulse: 0
   velocityRetain: 1
   velocityDamping: 0
@@ -40,8 +41,6 @@ MonoBehaviour:
   freezeKart: 0
   spinTurns: 0
   spinTurnsPerSecond: 0
-  spinSeconds: 1.5
-  steadySpin: 0
   upwardImpulse: 0
   respawnOnEnd: 0
   respawnBackDistance: 15

@@ -13,6 +13,7 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _ALPHATEST_ON
+  - _FLIPBOOK
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -29,7 +30,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FlipbookArray:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 18700000, guid: fb0a2a68e9c9544f5bdf873ec6f9ade5, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _GlowMap:
@@ -47,7 +48,7 @@ Material:
     - _Cutoff: 0.45
     - _DstBlend: 0
     - _Emission: 0.26
-    - _FlipbookOn: 0
+    - _FlipbookOn: 1
     - _Fog: 1
     - _GlowBake: 1
     - _GlowOn: 0
@@ -64,7 +65,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Flipbook: {r: 1, g: 0, b: 0, a: 0}
+    - _Flipbook: {r: 16, g: 12, b: 0, a: 0}
     - _Glitch: {r: 0, g: 0, b: 12, a: 0.2}
     - _GlitchOrigin: {r: 0, g: 0, b: 0, a: 0}
     - _GlowColor: {r: 1, g: 1, b: 1, a: 1}

@@ -4,7 +4,7 @@ concourse and the red running track with its lanes, the plaza's granite, the tra
 brick promenade and the fan street's painted road), the pitch with its mowing stripes and markings in one image, the
 training lawn, the stands' seats and outer wall, the crowds, the city skyline, the facades of flats, brick houses,
 offices and old town houses, shop fronts, roof tiles, quay walls, the advertising boards, the big screen, signs and
-banners, bunting and fan fences, the stadium's name, floodlights and lamps, nets, flags, the football, the tram and the
+banners, bunting and fan fences, the stands' chant, floodlights and lamps, nets, flags, the football, the tram and the
 sky. The Meshy images give the asphalt, tiles, concrete, track, crowds, skyline and sky, and shared ones the brick,
 flagstones, roof and limestone, the rest is drawn here."""
 from pathlib import Path
@@ -41,7 +41,7 @@ def grass(h: int, w: int, seed: int = 0) -> np.ndarray:
 
 
 def font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.load_default(size=size)
+    return ImageFont.truetype("/System/Library/Fonts/Supplemental/Futura.ttc", size, index=4)
 
 
 def text(draw: ImageDraw.ImageDraw, xy, s: str, size: int, fill, outline=None, width: int = 0, anchor: str = "mm") -> None:
@@ -157,10 +157,16 @@ def bowl_wall() -> np.ndarray:
 
 
 def sign() -> Image.Image:
-    """STADIUM in white capitals with a red outline, on transparent."""
+    """A chant and two red and blue supporters' scarves on the outer wall."""
     img = Image.new("RGBA", (2048, 256), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    text(d, (1024, 132), "S T A D I U M", 236, (250, 250, 246, 255), (196, 30, 30, 255), 14)
+    for x, colour in ((115, "#ce2624"), (1933, "#224aba")):
+        d.rounded_rectangle((x-80, 52, x+80, 204), 12, colour, "white", 9)
+        for y in (100, 140):
+            d.rectangle((x-73, y, x+73, y+17), "white")
+        for u in range(x-72, x+73, 24):
+            d.line((u, 199, u, 226), "white", 12)
+    text(d, (1024, 132), "GO FOR GOAL!", 239, "white", "#c41e1e", 14)
     return img
 
 
@@ -257,11 +263,11 @@ def ad_boards() -> np.ndarray:
     img = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(img)
     panels = (("MHK", (214, 34, 34), (255, 255, 255)), ("KART CUP", (24, 70, 180), (255, 220, 40)),
-              ("GO!", (250, 200, 30), (30, 30, 30)), ("OPEN SOURCE", (30, 150, 70), (255, 255, 255)))
+              ("GO!", (250, 200, 30), (30, 30, 30)), ("KICK OFF", (30, 150, 70), (255, 255, 255)))
     pw = w // len(panels)
     for k, (label, bg, fg) in enumerate(panels):
         d.rectangle([k * pw, 0, (k + 1) * pw, h], fill=bg)
-        text(d, (k * pw + pw // 2, h // 2), label, 64 if len(label) < 6 else 40, fg)
+        text(d, (k * pw + pw // 2, h // 2), label, 96 if len(label) < 6 else 55, fg)
         d.rectangle([k * pw, 0, (k + 1) * pw - 1, h - 1], outline=(20, 20, 20), width=3)
     return np.asarray(img, np.float32)
 
@@ -276,10 +282,10 @@ def scoreboard() -> np.ndarray:
     d.rectangle([w - 360, 60, w - 40, 220], fill=tuple(int(c) for c in BLUE))
     text(d, (200, 140), "HOME", 90, (255, 255, 255))
     text(d, (w - 200, 140), "AWAY", 90, (255, 255, 255))
-    text(d, (w // 2, 140), "2 : 1", 150, (255, 230, 80))
-    text(d, (w // 2, 300), "89:59", 90, (120, 255, 140))
+    tx.seven_segment(d, (w // 2, 140), "2:1", 144, "#ffe650", "#422c20")
+    tx.seven_segment(d, (w // 2, 300), "89:59", 80, "#78ff8c", "#193a40")
     text(d, (200, 300), "CUP FINAL", 54, (210, 220, 255))
-    text(d, (w - 200, 300), "STADIUM", 54, (210, 220, 255))
+    text(d, (w - 200, 300), "2ND HALF", 54, (210, 220, 255))
     a = np.asarray(img, np.float32)
     a[::4] *= 0.85
     return a
@@ -338,7 +344,7 @@ def fan_banner() -> np.ndarray:
     for x in range(0, w, 64):
         d.rectangle([x, 0, x + 31, 14], fill=(255, 255, 255))
         d.rectangle([x + 32, h - 15, x + 63, h], fill=(255, 255, 255))
-    text(d, (w // 2, h // 2), "FAN MILE  *  CUP FINAL", 64, (255, 240, 80), (120, 10, 10), 4)
+    text(d, (w // 2, h // 2), "MAKE SOME NOISE!", 98, (255, 240, 80), (120, 10, 10), 4)
     return np.asarray(img, np.float32)
 
 
@@ -526,9 +532,15 @@ def banners() -> np.ndarray:
         d.rectangle([x0, 0, x1, h], fill=bg)
         d.rectangle([x0 + 14, 14, x1 - 14, h - 14], outline=fg, width=8)
         cx = (x0 + x1) // 2
-        d.ellipse([cx - 84, 190, cx + 84, 358], fill=fg)
-        d.ellipse([cx - 64, 210, cx + 64, 338], fill=bg)
-        d.polygon([(cx, 228), (cx + 38, 300), (cx - 38, 300)], fill=fg)
+        if k < 2:
+            d.polygon([(cx-92, 176), (cx+92, 176), (cx+77, 302), (cx, 372), (cx-77, 302)], fg)
+            for y in (213, 258):
+                d.line([(cx-57, y), (cx, y+41), (cx+57, y)], bg, 23)
+        else:
+            d.rounded_rectangle((cx-89, 205, cx+89, 272), 25, outline=fg, width=16)
+            d.chord((cx-64, 60, cx+64, 302), 0, 180, fg)
+            d.rectangle((cx-12, 290, cx+12, 349), fg)
+            d.rectangle((cx-58, 342, cx+58, 363), fg)
         for j, ch in enumerate(word):
             text(d, (cx, 470 + j * 110), ch, 100, fg)
     return np.asarray(img, np.float32)
@@ -570,8 +582,7 @@ def fan_fence() -> Image.Image:
 
 
 def signs() -> np.ndarray:
-    """4 signs one above the other: the cup final billboard at the top, then the club museum's, the clubhouse's and
-    the training ground's names."""
+    """Cup final poster, trophy display, members' entrance and a practice notice, from top to bottom."""
     w, h = 1024, 1024
     img = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(img)
@@ -579,15 +590,15 @@ def signs() -> np.ndarray:
     d.rectangle([0, 0, w // 2, 256], fill=red)
     d.rectangle([w // 2, 0, w, 256], fill=blue)
     d.polygon([(w // 2 - 60, 0), (w // 2 + 60, 0), (w // 2 + 20, 256), (w // 2 - 100, 256)], fill=(30, 30, 34))
-    text(d, (w // 2, 92), "CUP FINAL", 120, (255, 255, 255), (20, 20, 20), 6)
-    text(d, (w // 2, 200), "TONIGHT  *  LIVE", 64, (250, 210, 30), (20, 20, 20), 4)
-    rows = (("CLUB MUSEUM", (236, 230, 214), (40, 40, 44)), ("CLUBHOUSE", (24, 40, 92), (255, 255, 255)),
-            ("TRAINING GROUND", (34, 110, 50), (255, 255, 255)))
+    text(d, (w // 2, 92), "CUP FINAL", 158, (255, 255, 255), (20, 20, 20), 6)
+    text(d, (w // 2, 200), "TONIGHT  *  LIVE", 74, (250, 210, 30), (20, 20, 20), 4)
+    rows = (("CUP WINNERS", (236, 230, 214), (40, 40, 44)), ("MEMBERS ONLY", (24, 40, 92), (255, 255, 255)),
+            ("PRACTICE 4 PM", (34, 110, 50), (255, 255, 255)))
     for k, (word, bg, fg) in enumerate(rows):
         y0 = 256 * (k + 1)
         d.rectangle([0, y0, w, y0 + 256], fill=bg)
         d.rectangle([10, y0 + 10, w - 10, y0 + 246], outline=fg, width=6)
-        text(d, (w // 2, y0 + 128), word, 110, fg)
+        text(d, (w // 2, y0 + 128), word, 139, fg)
     return np.asarray(img, np.float32)
 
 

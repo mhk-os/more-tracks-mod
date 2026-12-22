@@ -59,23 +59,6 @@ var foliage = model(p + "_foliage", visual, "Foliage");
 foreach (var r in foliage.GetComponentsInChildren<MeshRenderer>())
     if (!r.name.StartsWith("Reeds_") && !r.name.StartsWith("TulipRows_")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-// Hide distant clusters behind the haze in long, open worlds. Keep their full bounds in view
-// until the nearest edge clears the draw radius. Never cull the sky or the collision meshes.
-var drawDistance = layout["unity"]["drawDistance"];
-if (drawDistance != null)
-{
-    foreach (var r in visual.GetComponentsInChildren<MeshRenderer>())
-    {
-        var lod = r.gameObject.AddComponent<LODGroup>();
-        lod.SetLODs(new[] { new LOD(0.1f, new Renderer[] { r }) });
-        lod.localReferencePoint = r.transform.InverseTransformPoint(r.bounds.center);
-        var scale = r.transform.lossyScale;
-        // A 60-degree camera occupies 2*tan(30 degrees) units of height per metre.
-        lod.size = (2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f) * ((float)drawDistance + r.bounds.extents.magnitude)
-            / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
-    }
-}
-
 foreach (var file in new[] { p + "_collision", p + "_collision_terrain" })
 {
     if (layout["triangles"][file] == null) continue;
@@ -217,6 +200,8 @@ runtime.startGrid = slots;
 runtime.killHeight = u["killHeight"] != null ? (float)u["killHeight"] : -1f;
 runtime.groundMask = 1 << 9;
 runtime.farClip = 1600f;
+// The fog closes here and the camera skips every mesh beyond it.
+runtime.renderDistance = (float?)u["renderDistance"] ?? 0f;
 runtime.backgroundColor = fogColour;
 
 // Box roots stand 0.63 m above the road, the height the SDK's default box look expects (ItemBoxLook.trackHeight).

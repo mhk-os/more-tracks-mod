@@ -28483,8 +28483,7 @@
    0.235
   ],
   "fogDensity": 0.0095,
-  "drawDistance": 224,
-  "moverDistance": 216,
+  "cullGround": true,
   "panoramaFog": [
    85,
    150
@@ -28493,7 +28492,7 @@
  },
  "triangles": {
   "jx_ground": 94752,
-  "jx_details": 346436,
+  "jx_details": 354596,
   "jx_barriers": 22976,
   "jx_foliage": 242,
   "jx_sky": 2944,
@@ -46785,7 +46784,7 @@
   "minimum": 0.23,
   "sunShadowStrength": 0.91,
   "indirectIntensity": 0.89,
-  "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*",
+  "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*|Waymark*",
   "emitters": [
    {
     "label": "Gate corona",

@@ -3,11 +3,11 @@
 
     python3 songs.py [track ...]
 
-suno/songs.json identifies Suno takes by clip id, local MIDI arrangements by score
-and tempo, and procedural soundscapes by renderer and seed. The script reads each
-lossless source (suno/<track>.flac) and resamples it to 44.1 kHz when necessary.
-Songs are trimmed and faded. Circular sources retain every sample and use
-wrapping limiter gain. Music/moretracks_<track>_music.ogg defaults to -16 LUFS.
+suno/songs.json identifies the Suno takes by clip id. The script reads each
+lossless source (suno/<track>.flac), takes the loop between the 2 times in "cut"
+(seconds, from loop_points.py) and resamples it to 44.1 kHz when necessary. The
+last "crossfade" seconds blend into the music before the cut, so the end runs
+into the start. Music/moretracks_<track>_music.ogg defaults to -16 LUFS.
 A soundscape can specify a quieter target_lufs in the manifest.
 """
 import json
@@ -23,34 +23,35 @@ from mastering import RATE, loudness, master, true_peak
 HERE = Path(__file__).resolve().parent
 MUSIC_DIR = HERE.parents[1] / "Packages" / "org.mhkose.mod.moretracks" / "Music"
 TARGET_LUFS = -16.0
-SILENCE_DB = -60.0
+CROSSFADE = 0.02
 
 
-def trimmed(x: np.ndarray) -> np.ndarray:
-    """x without the silence before its first and after its last sample above SILENCE_DB."""
-    loud = np.flatnonzero(np.abs(x).max(axis=1) > 10 ** (SILENCE_DB / 20))
-    return x[loud[0]:loud[-1] + 1]
-
-
-def faded(x: np.ndarray, seconds: float) -> np.ndarray:
-    """x with a raised-cosine fade over its last seconds."""
-    n = min(len(x), int(round(seconds * RATE)))
-    if n == 0:
-        return x
-    out = x.copy()
-    out[-n:] *= (0.5 + 0.5 * np.cos(np.linspace(0.0, np.pi, n)))[:, None]
+def looped(x: np.ndarray, rate: int, cut: list[float], seconds: float) -> np.ndarray:
+    """The part of x between the 2 times of cut, its last seconds blended with what precedes the first."""
+    start, end = (int(round(t * rate)) for t in cut)
+    n = int(round(seconds * rate))
+    if not n <= start < end <= len(x):
+        raise ValueError(f"cut {cut} with a {seconds} s crossfade does not fit a song of {len(x) / rate:.2f} s")
+    out = x[start:end].copy()
+    angle = np.linspace(0.0, np.pi / 2, n)[:, None]
+    # Matching audio adds up at equal gain, unrelated textures at equal power.
+    a, b = out[-n:], x[start - n:start]
+    alike = max(0.0, float((a * b).sum() / np.sqrt((a ** 2).sum() * (b ** 2).sum() + 1e-12)))
+    rise = alike * np.sin(angle) ** 2 + (1 - alike) * np.sin(angle)
+    fall = alike * np.cos(angle) ** 2 + (1 - alike) * np.cos(angle)
+    out[-n:] = a * fall + b * rise
     return out
 
 
 def song(track: str, spec: dict) -> None:
     x, rate = sf.read(HERE / "suno" / f"{track}.flac", always_2d=True)
-    looping = spec.get("loop", False)
+    x = looped(x, rate, spec["cut"], spec.get("crossfade", CROSSFADE))
     if rate != RATE:
         common = np.gcd(RATE, rate)
-        x = resample_poly(x, RATE // common, rate // common, axis=0, padtype="wrap" if looping else "constant")
-    if not looping:
-        x = faded(trimmed(x), spec["fade_out"])
-    data, decoded = master(x, spec.get("target_lufs", TARGET_LUFS), mode="wrap" if looping else "nearest")
+        # Resampled with a second of the loop on both sides, so the filter sees the join as it plays.
+        around = np.concatenate([x[-rate:], x, x[:rate]])
+        x = resample_poly(around, RATE // common, rate // common, axis=0)[RATE:-RATE]
+    data, decoded = master(x, spec.get("target_lufs", TARGET_LUFS))
     out = MUSIC_DIR / f"moretracks_{track}_music.ogg"
     out.write_bytes(data)
     print(f"{track}: {len(decoded) / RATE:.2f} s, {loudness(decoded):.2f} LUFS, true peak {true_peak(decoded):.2f} dBTP")

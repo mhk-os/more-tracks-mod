@@ -1,0 +1,40 @@
+{
+  "preview": {"from": 1928, "aim": 12, "height": 4.4, "offset": 2.8, "lift": 4.2, "fov": 54},
+  "materials": {
+    "Barrels": ["sk_barrels", ""],
+    "Card": ["sk_card", "tint"],
+    "Chalk": ["sk_chalk", "tint"],
+    "Corrugated": ["sk_corrugated", ""],
+    "Curl": ["sk_paper", "two"],
+    "Dash": ["sk_cut_dash", "cutout emit0.55"],
+    "Desk": ["sk_oak", "rgb1.12,1.08,0.96"],
+    "Doodle": ["sk_cut_doodle", "cutout emit0.17"],
+    "Dust": ["sk_cut_dust", "cutout tint"],
+    "Enamel": ["sk_ivory", "rgb1.24,1.06,0.93"],
+    "Gouache": ["sk_gouache", "tint"],
+    "Graph": ["sk_graph", ""],
+    "Hedge": ["sk_stripes", ""],
+    "Ivory": ["sk_ivory", "tint"],
+    "Lamp": ["sk_gouache", "tint emit1"],
+    "Oak": ["sk_oak", "tint"],
+    "Page": ["sk_page", ""],
+    "Page_Fade": ["sk_page", "cutout tint fade"],
+    "Pages": ["sk_pages", "tint"],
+    "Paper": ["sk_paper", "tint"],
+    "Ribbon": ["sk_ribbon", ""],
+    "Ribbon_Fade": ["sk_ribbon", "cutout tint fade"],
+    "Ruler": ["sk_ruler", ""],
+    "Slate": ["sk_slate", ""],
+    "Slate_Fade": ["sk_slate", "cutout tint fade"],
+    "Smear": ["sk_cut_smear", "cutout tint emit0.12"],
+    "Title": ["sk_title", "emit0.35"],
+    "Wall": ["sk_stripes", ""],
+    "WoodRail": ["sk_barrels", "two"]
+  },
+  "shapes": {},
+  "textures": {
+    "cut": [], "strip": [], "sky": [],
+    "fade": ["sk_page", "sk_slate", "sk_ribbon"],
+    "aniso": ["sk_oak", "sk_graph", "sk_barrels", "sk_title", "sk_ruler", "sk_paper", "sk_pages", "sk_card", "sk_cut_dash", "sk_cut_smear"]
+  }
+}

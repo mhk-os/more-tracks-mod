@@ -16,7 +16,6 @@ import texlib as tx
 
 BLENDS = ("np_snow",)
 RNG = np.random.default_rng(1225)
-SIGN_FONT = Path("/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf")
 
 
 def make(img, bands: Path, out: Path) -> None:
@@ -34,7 +33,7 @@ def make(img, bands: Path, out: Path) -> None:
     tx.save(floor, out / "np_hallfloor.jpg")
     tx.save(boards(), out / "np_ceiling.jpg")
     tx.save(trim(), out / "np_trim.jpg")
-    tx.save(sign("SANTA'S TOY FACTORY"), out / "np_sign.jpg")
+    tx.save(sign(post=False), out / "np_sign.jpg")
     tx.cutout(Image.fromarray(wreath().astype(np.uint8), "RGBA"), out / "np_wreath.png")
     tx.save(tx.vertical_tile(tx.load(img("tex_np_belt"), 512)), out / "np_belt.jpg")
     tx.save(tx.mirror_tile(tx.load(img("tex_np_wrap"), 512)), out / "np_wrap.jpg")
@@ -55,7 +54,7 @@ def make(img, bands: Path, out: Path) -> None:
     tx.skies(img("tex_np_sky"), out, "np_sky", ("snow",))
     tx.save(aurora(img("tex_np_sky_night")), out / "Sky" / "np_sky_night.png")
     tx.save(np.dstack([post_road(packed), tx.blob_alpha(512, 512, 14)]), out / "np_postroad.png")
-    tx.save(sign("NORTH POLE POST"), out / "np_post.jpg")
+    tx.save(sign(post=True), out / "np_post.jpg")
     tx.cutout(channel_arrows(), out / "np_channel.png")
     frost = cave_snow.polar(packed, tx.crossfade_tile(tx.load(img("tex_np_ice"), 512)))
     tx.save(np.dstack([frost, alpha]), out / "np_frostsnow.png")
@@ -146,20 +145,35 @@ def trim(size: int = 64) -> np.ndarray:
     return a * (0.94 + 0.06 * ndimage.gaussian_filter(RNG.random((size, size)), (0.6, 6), mode="wrap"))[..., None]
 
 
-def sign(text: str, w: int = 1024, h: int = 256) -> np.ndarray:
-    """The factory's name board: white letters with a dark outline on red, in a gold frame with stars in the corners."""
-    im = Image.new("RGB", (w, h), (196, 28, 36))
+def sign(*, post: bool) -> np.ndarray:
+    """A letter in copperplate script and the elves' hand-lettered maker's mark."""
+    w, h = 1024, 256
+    paper, gold, green, red = "#fff6da", "#ffcb4d", "#0b7661", "#c41c24"
+    im = Image.new("RGB", (w, h), green if post else red)
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, w - 1, h - 1), outline=(232, 186, 70), width=18)
-    d.rectangle((24, 24, w - 25, h - 25), outline=(150, 18, 26), width=4)
-    font = ImageFont.truetype(str(SIGN_FONT), 110)
-    box = d.textbbox((0, 0), text, font=font)
-    tw = box[2] - box[0]
-    size = 110 * min(1.0, (w - 140) / tw)
-    font = ImageFont.truetype(str(SIGN_FONT), int(size))
-    box = d.textbbox((0, 0), text, font=font)
-    at = ((w - (box[2] - box[0])) / 2 - box[0], (h - (box[3] - box[1])) / 2 - box[1])
-    d.text(at, text, font=font, fill=(255, 252, 240), stroke_width=6, stroke_fill=(70, 12, 16))
+    d.rectangle((24, 24, w - 25, h - 25), outline=gold, width=4)
+    if post:
+        font = ImageFont.truetype("/System/Library/Fonts/Supplemental/SnellRoundhand.ttc", 116, index=2)
+        text = "Dear Santa,"
+    else:
+        font = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 106, index=1)
+        text = "Made by Elves"
+    l, t, r, b = font.getbbox(text)
+    xy = ((w-l-r)//2, (h-t-b)//2)
+    d.text(xy, text, font=font, fill=paper, stroke_width=5, stroke_fill="#571329")
+    for x in (100, w - 100):
+        if post:
+            d.rounded_rectangle((x-55, 92, x+55, 164), 6, paper, gold, 4)
+            d.line([(x-50, 98), (x, 139), (x+50, 98)], green, 6)
+            d.ellipse((x-13, 121, x+13, 147), red)
+        else:
+            for side in (-1, 1):
+                cx = x + 17*side
+                d.ellipse((cx-19, 71, cx+19, 111), outline=gold, width=9)
+            d.rounded_rectangle((x-45, 99, x+45, 183), 6, green, paper, 4)
+            d.rectangle((x-9, 94, x+9, 183), gold)
+            d.rectangle((x-49, 108, x+49, 123), gold)
     for cx, cy in ((44, 44), (w - 44, 44), (44, h - 44), (w - 44, h - 44)):
         star = [(cx + r * np.sin(a), cy - r * np.cos(a)) for a, r in zip(np.linspace(0, 2 * np.pi, 11)[:-1], [14, 6] * 5)]
         d.polygon(star, fill=(250, 214, 90))

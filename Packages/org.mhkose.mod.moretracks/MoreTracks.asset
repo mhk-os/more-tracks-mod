@@ -16,7 +16,9 @@ MonoBehaviour:
   title: More Tracks
   author: MHK:OSE
   version: 
-  description: 12 tracks in 3 cups. The Grand Tour and Special Cups return alongside the Worlds Apart Cup, with Cakelandia, Scorpion Dungeon, Forest and The Junction.
+  gameplayVersion: 1
+  gameplayDependencies: []
+  description: 16 tracks in 4 cups. Start in Tulip Valley with Four Seasons and work your way up to The Junction, the last race of the Special Cup.
   loadOrder: 100
   includes: []
   logo: {fileID: 0}
@@ -124,6 +126,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 692cae720a3a14f95825da2915c2408b, type: 2}
   - {fileID: 11400000, guid: 915c1472a60854e8aa84bb2f35550f53, type: 2}
   - {fileID: 11400000, guid: 01c9e08cf44fb46819d014bd6c375a53, type: 2}
+  - {fileID: 11400000, guid: 6410d221fcbe14692af56216f4f7f488, type: 2}
+  - {fileID: 11400000, guid: 6d390eb3dd2d6436ca12ccfe1c53bcab, type: 2}
+  - {fileID: 11400000, guid: a3ddee88fc9b041b9add7c5f6f6e1963, type: 2}
+  - {fileID: 11400000, guid: 5702223736ae94388b9fa5b68760febd, type: 2}
+  - {fileID: 11400000, guid: bd38a74e5c4da4c57a65258ed88ef5d1, type: 2}
+  - {fileID: 11400000, guid: dba84915b030b49ac814032fb81b87ba, type: 2}
+  - {fileID: 11400000, guid: df395e961be2846faa6ce2ec47694113, type: 2}
+  - {fileID: 11400000, guid: abbdaee1cf8ee45f489ee611a74e3c52, type: 2}
+  - {fileID: 11400000, guid: 74245404022bc424491d650fe232c66b, type: 2}
+  - {fileID: 11400000, guid: 1af3011aa36bd4f37b67e2a5b7a6e158, type: 2}
+  - {fileID: 11400000, guid: 59820bc5db133478b8386c07a3639834, type: 2}
+  - {fileID: 11400000, guid: ebc17a936b8b942708e1ac26b5b4dbaf, type: 2}
+  - {fileID: 11400000, guid: 939b6336be7bc4d3d8120f852b33d3e4, type: 2}
+  - {fileID: 11400000, guid: cf9288549dfb24fe08d92f611977421c, type: 2}
+  - {fileID: 11400000, guid: 5fb6d0c7d761548adb82e47cc8bb3b79, type: 2}
+  - {fileID: 11400000, guid: 50e4f6a3f030a4bb8bb023e523e3eb9a, type: 2}
+  - {fileID: 11400000, guid: e44c267f093a8458abc128d879222815, type: 2}
+  - {fileID: 11400000, guid: 83383804dd1294b96be5a7e85be36f65, type: 2}
+  - {fileID: 11400000, guid: 24e8536284b654398a9c2c7d4e066fd9, type: 2}
+  - {fileID: 11400000, guid: ef13659ea4aa74c009267c5eb92cb33d, type: 2}
+  - {fileID: 11400000, guid: aaf78427eb8334044aded6383700627a, type: 2}
+  - {fileID: 11400000, guid: d444469af6a6241d085b7b41f1c3efb9, type: 2}
+  - {fileID: 11400000, guid: e7ae1cac9cf2546d0985848cda3933d0, type: 2}
+  - {fileID: 11400000, guid: 6628db56e6f364d77838a555938a4879, type: 2}
+  - {fileID: 11400000, guid: d65d536a6975b416190c6326a789cf73, type: 2}
+  - {fileID: 11400000, guid: 93f042d5d33a844acbc370fd9780bf66, type: 2}
+  - {fileID: 11400000, guid: 58575b19ac71e464f93c6c4d7d556e52, type: 2}
+  - {fileID: 11400000, guid: 144bca2bee0d849838144bc5692409af, type: 2}
   sdkApi: 0
   sdkVersion: 
   unityVersion: 

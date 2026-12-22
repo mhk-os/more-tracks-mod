@@ -1,14 +1,17 @@
 # more-tracks-mod
 
-12 tracks for Moorhuhn Kart: Open Source Edition, raced in 3 cups. Open the project in Unity 6000.6.4f1, select `Packages/org.mhkose.mod.moretracks/MoreTracks.asset` and build it with MHK > Modding > Build Selected Packs as Mods. To try a build in the game project's play mode, add this project's `Builds/Mods` folder with MHK > Modding > Dev Mods Folders > Add Folder... in the game project. Leave play mode in the game project before you build, because a mod file replaced while play mode has it open can crash the editor.
+16 tracks for Moorhuhn Kart: Open Source Edition, raced in 4 cups. Open the project in Unity 6000.6.4f1, select `Packages/org.mhkose.mod.moretracks/MoreTracks.asset` and build it with MHK > Modding > Build Selected Packs as Mods. To try a build in the game project's play mode, add this project's `Builds/Mods` folder with MHK > Modding > Dev Mods Folders > Add Folder... in the game project. Leave play mode in the game project before you build, because a mod file replaced while play mode has it open can crash the editor.
 
-The Grand Tour Cup (`Cups/moretracks_cup.asset`, `moretracks.cup_grand_tour`) starts in Tulip Valley. Drive Alpine Pass and Dusty Gulch before the finish at Coconut Cove.
+| Cup | Races | Asset in `Cups` | ID |
+| --- | --- | --- | --- |
+| Four Seasons | Tulip Valley, Coconut Cove, Firefly Fen, Alpine Pass | `moretracks_cup.asset` | `moretracks.cup_grand_tour` |
+| Festive Cup | Stadium, Pinball Palace, Cakelandia, North Pole | `moretracks_cup_festive.asset` | `moretracks.cup_festive` |
+| Timeless Cup | Ancient Greece, Scorpion Dungeon, Dusty Gulch, To Moon and Back | `moretracks_cup_timeless.asset` | `moretracks.cup_timeless` |
+| Special Cup | Forest, Sketchbook Sprint, Thunderhead, The Junction | `moretracks_cup_special.asset` | `moretracks.cup_special` |
 
-The Special Cup (`Cups/moretracks_cup_special.asset`, `moretracks.cup_special`) runs from Ancient Greece to Stadium and North Pole, then To Moon and Back.
+Four Seasons keeps the ID of the Grand Tour Cup it replaces, because saves store the IDs of the cups a player has won.
 
-The Worlds Apart Cup (`Cups/moretracks_cup_worlds_apart.asset`, `moretracks.cup_worlds_apart`) opens in Cakelandia. After Scorpion Dungeon and Forest, race through the portals of The Junction.
-
-To Moon and Back and The Junction each run for 2 laps. The other courses run for 3. Look for rows of 4 item boxes about 450 m apart. Each side route has a special box. The main road has one near the middle of the lap. Every course has a night race. Snow replaces rain at North Pole and Alpine Pass. At Dusty Gulch you can choose clear weather or a sandstorm instead of rain. The Worlds Apart Cup runs forward, as do North Pole and Alpine Pass.
+To Moon and Back and The Junction each run for 2 laps. The other courses run for 3. Look for rows of 4 item boxes about 450 m apart. Each side route has a special box. The main road has one near the middle of the lap. Every course has a night race. Snow replaces rain at North Pole and Alpine Pass. At Dusty Gulch you can choose clear weather or a sandstorm instead of rain. You can also drive Tulip Valley, Coconut Cove, Dusty Gulch, Ancient Greece, Stadium and To Moon and Back in reverse.
 
 Look for a way off the road. You can steer through an orchard or take the dry ground around a bend. Banks and buildings hide the quicker lines from the road. The minimap shows only the main route. Where a barrier protects a drop, an 11 m reset curtain above it catches karts that fly over. In open country the reset starts beyond the playable ground or in deep water. Each jump has a reset floor under the gap.
 
@@ -24,7 +27,7 @@ Choose a line through the orchard and look for the churns behind the windbreak. 
 
 The 2.11 km lap climbs 34 m from the lakeside village. After the first hairpins, swing out onto the snow under 6 moving gondolas. An avalanche gallery leads into the glacier. Follow the packed snow under the ice ribs and jump twice on the way down to the ski slope. The last 203 m run straight downhill. The slope opens to 60 m across, so pick your own line between 48 pines in staggered rows.
 
-A road crosses the foot of the slope at right angles. The striped barricades on the right block another 81 m of road into the snowy forest. Turn left for the sawmill. Listen for the winch as the centre crane lowers a sling of logs into the right lane. The other 2 trolleys swing logs across the road. Near the village, pines and boulders hide the entrance to the frozen lake (`Route 1 (frozen lake)`, 172 m against 186 m on the road). Keep clear of the 3 holes to the south.
+A road crosses the foot of the slope at right angles. The striped barricades on the right block another 81 m of road into the snowy forest. Turn left for the sawmill. Listen for the winch as the centre crane lowers a sling of logs into the right lane. The other 2 trolleys swing logs across the road. Pines and boulders near the village hide the entrance to the frozen lake (`Route 1 (frozen lake)`, 172 m against 186 m on the road). Keep clear of the 3 holes to the south.
 
 ## Dusty Gulch
 
@@ -92,7 +95,31 @@ Each world leads back to the void. Across the next causeway lies Vitriol, a 1.65
 
 The full line measures 12,812 m. The 8 portals skip 160 m apiece, so you drive 11,532 m per lap. Each crossing switches the minimap to the next stretch. There are 26 rows of item boxes. On tight bends the reset follows the inside bank. Cutting across the hollow drops you back on the road.
 
-When half the field starts lap 2, listen for a crack above the grid. Rifts open in the void and 40 pieces of the road fall away. The 4 worlds beyond the portals stay intact. Watch the sky on the connecting roads. Meteors come in at an angle and land in a different place each time. The fire spreads up to 6.4 m from the impact. A kart caught in it blows up and respawns.
+When half the field starts lap 2, listen for a crack above the grid. Rifts open in the void and 40 pieces of the road fall away. The 4 worlds beyond the portals stay intact. Glowing chevron boards hang over the outside of each bend on these roads and show over the crests. Watch the sky too. Meteors come in at an angle and land in a different place each time. The fire spreads up to 6.4 m from the impact. A kart caught in it blows up and respawns.
+
+## Sketchbook Sprint
+
+The 1,968 m lap starts between the pencils. Cut across the notebook behind the crayons, climb the coloured pencils and jump the tear in the ruler. The graph paper on the far side gives you 81 m to land before the descent to the paint tin.
+
+Wet paint costs you about half your grip. Pick a dry line between the paint wells. The 3 erasers roll all the way across the pencil case. Slip behind them as they pass. On the chalkboard, look behind the books for the red bookmark. It takes 156 m to get round the stack instead of 202 m.
+
+## Firefly Fen
+
+Follow the fireflies from the wharf across the cattail flats. The current pulls you sideways in the shallows. Even brushing the side of a bullfrog flattens your kart. Jump the gap in the pier, then duck under the fishing lamps on the way down.
+
+The woven willow roof keeps 258 m of the 2,024 m lap dry. Beyond it, a speed pad sits between the glowing mushrooms on the outside of the bend. The plank run under the roots cuts the 231 m turn round the peat beds to 153 m.
+
+## Pinball Palace
+
+A spring lane launches you onto a table with 2,027 m of track. The bumpers bounce you away without spinning you. Wait for the silver balls to roll past. They sweep the full width of the table. Climb under the score reels and through the striped return to jump the broken rail.
+
+A hit from any of the 4 flippers knocks you back and spins you for 0.2 s. There is room between the tips even when the last pair swings in. Behind the drop targets, Rollover Alley takes 163 m to bypass the 225 m bonus loop.
+
+## Thunderhead
+
+Ride the tailwinds up a 70 m climb. Watch the windsocks for crosswinds on the approach to the first jump. Inside the hangar, cargo swings down into alternate lanes. Dive between the balloon baskets and line up for 2 more jumps on the wings.
+
+The red biplane touches down on the right and the blue one on the left. A wingtip can flatten you. The air mail route takes a wider turn round the weather tower, with tailwinds of up to 8 m/s. Cut across the beacon apron to finish the 2,355 m lap.
 
 ## Water
 
@@ -147,11 +174,12 @@ Where the road changes from asphalt to cobbles, a strip of cut-out decals lays o
 | Snippet | What it does |
 | --- | --- |
 | `assets` | Imports the textures, creates the materials named in the FBX files and the prop prefabs with their colliders. Each material takes a built-in recipe or one from the track's `recipes/<track>.json` (texture, flags such as `tint`, `cutout`, `nofog`, `add`, `alpha0.4` or `scroll0,-1.25`), which also lists the track's collider shapes and texture import settings |
+| `flipbooks` | Imports the animation sheets as texture arrays and assigns them to the matching MHK/Lit materials |
 | `scene` | Builds the track scene from the layout. It places the models and props, the collisions with each surface's dust and sound, the racing line, routes, checkpoints, grid and item boxes, the trains with their animation clip (a `PropAnimator` on the race clock), their running sound and whistles, the campfires, the sky and the lights |
 | `extras` | Sets up moving objects and hazards on the race clock. Adds triggers, linked portals, regional skies, sound loops, particles and the lighting profile entry |
 | `shots` | Renders review shots of a lap and of the layout to `/tmp/tvshots/<track>` |
 | `preview` | Renders the track preview and icon. A recipe's optional `preview` gives path distances `from` and `aim`, camera `height` and lateral `offset`, target `lift` (all in game metres) and vertical `fov` in degrees |
-| `cup` | Creates the 3 cup assets and adds them to the pack |
+| `cup` | Creates the 4 cup assets and adds them to the pack |
 
 The `extras` step groups moving parts by period and whether they move a collider. A group normally loops from GO. Add a uniform scale after the quaternion in every animation key to grow a fire ring or shrink flying debris. For a global change, add an entry to `layout["events"]` with a name, lap and fraction of the field. Set a mover's `event` to that name. Its animation and impact sounds start on the event clock. Use `once` to hold the last pose. `platformUntil` gives a piece of ground a solid collider until its release time in seconds. See `the_junction_collapse.py` for an example. In an older game the solid pieces stay in place.
 
@@ -177,19 +205,28 @@ For repairs that need more than a few faces, the `source` field in `props.json` 
 
 ### Textures
 
+Every track has animated textures. Watch the stands in Stadium or the lights around the score in Pinball Palace. `Source/textures/flipbooks.py` builds the 16-frame sheets from the painted textures. Run `python3 Source/textures/flipbooks.py .` from the mod root to rebuild just the animations. Run the `flipbooks` step after `assets` to bind them in Unity.
+
 Most ground, road, rock, snow, sand and sky textures are Meshy concept images. The newer ones (canyon walls and tops, the dirt, snow, sand and jungle road surfaces without wheel ruts, ice, the cave's ice, bark, planks, the avalanche gallery, the barn, the railway bed and the waterfall) were made with an image model, and `Source/textures/generated` holds them with their prompts in `prompts.json`. `Source/textures/process_textures.py` makes them tile, draws the kerb, checker, wood, rail and rope textures, lays the railway bed into the trail for the railroad surface, cuts the alpha of the decal textures, makes the blob-alpha copies of the fading ground textures and derives from each day sky its night sky and a sky for each weather the track offers. A night sky is twice the size of its day sky, so each star is a single faint texel instead of a white dot, and a snow sky has no painted flakes because the snowfall draws them. The pine and jungle tree bands and the single pine card are rendered from the prop models by `Source/blender/render_bands.py`. A mod build ships each texture's pixels as a loose file. Opaque textures are therefore JPEG files and cut-outs are palette PNG files. Only the decal textures are RGBA PNG files.
 
-Each track of the Special Cup and the Worlds Apart Cup has a texture module of its own (`Source/textures/tracks/<track>.py`), which paints the textures that track needs, for example the friezes and pediments of the temples, the pitch with its mowing stripes and markings, the factory's sign and the space panorama above the lunar plain. `process_textures.py <project> shared` processes the shared textures and `process_textures.py <project> <track>...` the named tracks.
+All tracks except Alpine Pass and Coconut Cove have a texture module of their own (`Source/textures/tracks/<track>.py`). It paints details such as the markings on the ruler in Sketchbook Sprint. The skies of Sketchbook Sprint, Firefly Fen, Pinball Palace and Thunderhead start from the paintings in `Source/textures/generated`. `process_textures.py <project> shared` processes the shared textures and `process_textures.py <project> <track>...` the named tracks.
 
 ### Music
 
-The 6 MIDI scores in `Source/music/scores` loop after about a minute. Alpine Pass pairs clarinet with accordion. Stadium answers the drumline with brass. North Pole plays a clockwork tune on celesta with sleigh bells.
+Each track has a genre of its own that suits the place, as in the original Moorhuhn Kart games with their castle tango and wild west bluegrass.
 
-To Moon and Back runs to “Orbital Overdrive”, a 168 BPM Eurobeat loop. The brass synth gives way to bells over the galloping bass. From `Source/music`, run `python3 moon_eurobeat.py` and then `python3 songs.py moon_and_back`.
+| Track | Genre | Track | Genre |
+| --- | --- | --- | --- |
+| Tulip Valley | Jazz fusion with a saxophone | Ancient Greece | Greek folk with a bouzouki |
+| Coconut Cove | Soca with steel drums | Scorpion Dungeon | Dark surf rock |
+| Firefly Fen | Drum and bass | Dusty Gulch | Bluegrass |
+| Alpine Pass | Alpine polka | To Moon and Back | Synthwave |
+| Stadium | Samba with a brass band | Forest | Celtic folk |
+| Pinball Palace | 1970s funk | Sketchbook Sprint | Pop punk |
+| Cakelandia | Electro swing | Thunderhead | Power metal |
+| North Pole | Christmas orchestra | The Junction | A dark drone without a beat |
 
-In Cakelandia the vibraphone swings over a walking bass. Marimbas trade phrases above the drums in Scorpion Dungeon. Listen for bird calls between the flute and fiddle in Forest. For The Junction, `python3 junction_ambient.py` renders a 5-minute loop of distant echoes and low rumbles. Run it from `Source/music`, then `python3 songs.py the_junction`. Check the loop with `python3 junction_ambient.py --verify`.
-
-From `Source/music`, run `python3 render.py /path/to/GeneralUser-GS.sf2 <track>` to render a MIDI score. The renderer uses GeneralUser GS 2.0.3 and wraps the echoes and release tails into the start of the loop. The other 4 tracks use instrumental Suno v6 takes. `suno/songs.json` lists the score and tempo or the Suno clip ID for each track. `python3 songs.py <track>` masters the FLAC in `suno` to Ogg Vorbis at −16 LUFS (−22 LUFS for The Junction) in the pack's `Music` folder.
+All 16 songs are instrumental Suno v6 takes. `Source/music/suno/songs.json` lists the prompt and clip ID of each one, and the lossless downloads are next to it. The 2 times in `cut` mark the loop within the take. To find them for a new take, run `python3 loop_points.py <track> <downbeat seconds ...>` from `Source/music` with the downbeats from Suno's audio analysis. Then `python3 songs.py <track>` cuts the loop and masters it to Ogg Vorbis at −16 LUFS (−22 LUFS for The Junction) in the pack's `Music` folder.
 
 ### Sounds
 
@@ -226,19 +263,29 @@ The scripts in `Source/audio` synthesise looping mono effects with NumPy and Sci
 | Terrain and roads | 128,602 | 73,124 | 93,202 | 94,752 |
 | Foliage cards | 5,426 | 3,690 | 17,648 | 242 |
 | Barriers and bridge decks | 15,592 | 15,430 | 16,520 | 22,976 |
-| Details | 163,388 | 117,970 | 103,810 | 346,436 |
+| Details | 163,388 | 117,970 | 103,810 | 354,596 |
 | Mountains | 25,552 | 26,882 | 24,654 |  |
 | Sky dome | 1,152 | 1,152 | 1,152 | 2,944 |
 | Moving parts | 1,300 | 1,582 | 1,612 | 6,784 |
 | Props |  | 22,737 (39) |  |  |
 
+| Part | Sketchbook Sprint | Firefly Fen | Pinball Palace | Thunderhead |
+| --- | --- | --- | --- | --- |
+| Terrain and roads | 140,612 | 118,844 | 121,504 | 46,892 |
+| Foliage cards and inserts | 40 | 43,392 | 3,830 | 43,200 |
+| Barriers and bridge decks | 13,984 | 28,902 | 12,334 | 27,658 |
+| Details | 76,232 | 76,354 | 52,438 | 56,180 |
+| Mountains |  | 27,166 |  |  |
+| Sky dome | 1,152 | 1,152 | 1,152 | 1,152 |
+| Moving parts | 1,980 | 3,636 | 1,608 | 2,036 |
+
 The Low preset budget (`DeviceProfile.LowEndPc`) is 110 SetPass calls, 500,000 triangles and 500 particles per frame. The counts above include meshes outside the camera view. The `cullBelow` entries in a track's recipe set the screen height below which Unity hides small props. Alpine Pass hides distant pines below 4% and boulders below 2.2% of screen height. Moving parts count the source meshes once. The 34 hens in Stadium use 102,476 triangles across all their instances.
 
-`Track.unity["drawDistance"]` sets how far beyond a mesh the camera draws the scenery at a 60-degree field of view and a LOD bias of 1. The Junction uses 224 m for scenery and 216 m for moving props (`moverDistance`). On Mobile Low the bias of 0.7 brings those distances down to about 157 m and 151 m. Both leave room for `panoramaFog` to fade the islands into the current sky from 85 to 150 m. Each gate uses the sky on its far side. To Moon and Back uses 112 m. In Tulip Valley the camera skips fields more than 120 m away. Moving event models and their resting platforms use the same distance. The sky and the collision surfaces stay in place.
+`Track.unity["renderDistance"]` sets where the fog closes completely, in metres of the finished track. It starts to close at 70% of that distance. The `extras` step puts scenery chunks and moving models on the Scenery layer, and the race camera skips those beyond the distance on every graphics preset. Tulip Valley uses 450 m, Firefly Fen 260 m, Pinball Palace 320 m, Thunderhead 380 m and To Moon and Back 600 m. The ground, the mountains and other large meshes are always drawn, because the sky would show through the gap they leave. So are meshes without fog, such as the surface of the Moon. The player's render distance setting scales the distance to 75% on Low, 100% on Medium and 150% on High. `cullGround` skips distant ground as well. Use it only where nobody can see across the gap, as in To Moon and Back and The Junction. The Junction has no `renderDistance`. Its `panoramaFog` fades the islands into the current sky from 85 to 150 m, and the camera stops drawing there. Each gate uses the sky on its far side.
 
 An empty strip separates the city from the Moon. Each world has its own depth shell. `MHK/Horizon` samples the panorama by viewing direction, so the sky stays put as you drive. A second camera draws only the part of the destination visible through each opening. It clips at the exit plane until the driving camera can see entirely through the gate. A kart that straddles the opening appears on both sides. On Low, the largest nearby gate shows a live view. Smaller and distant openings use the view baked by `preview`. Older clients have a bridge across the strip.
 
-The StandaloneOSX build has 201.2 MB of asset bundles and 106.1 MB of loose textures and music.
+The StandaloneOSX build has 291.4 MB of asset bundles and 126.3 MB of loose textures and audio.
 
 ## License
 

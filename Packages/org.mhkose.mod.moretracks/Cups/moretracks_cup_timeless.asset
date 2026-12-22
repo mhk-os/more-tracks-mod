@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc0d01db3fa7d4b658cc3d3cc1b486c8, type: 3}
+  m_Name: moretracks_cup_daydream
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.CupDefinition
+  id: moretracks.cup_timeless
+  displayName: Timeless Cup
+  sourceGame: moretracks
+  icon: {fileID: 0}
+  hidden: 0
+  tracks:
+  - {fileID: 11400000, guid: 271f6e818f48f40848a9b191390d546e, type: 2}
+  - {fileID: 11400000, guid: a7fd308953413461784c3faa808d5f43, type: 2}
+  - {fileID: 11400000, guid: 2881a769b3cca4bc5b20943d8861ed9e, type: 2}
+  - {fileID: 11400000, guid: b42ce6cedb2ac4391b04a88c26fc1ed0, type: 2}
+  variants:
+  - 
+  - 
+  - 
+  - 
+  lapsOverride: 0
+  order: 62

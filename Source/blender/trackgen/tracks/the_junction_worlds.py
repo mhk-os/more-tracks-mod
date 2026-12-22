@@ -512,7 +512,7 @@ def build(ctx, marks: list, gates: tuple, sections, links, origins, sun_ground) 
     ctx.layout["itemRows"] = rows
     ctx.layout["lighting"] = {
         "minimum": .23, "sunShadowStrength": .91, "indirectIntensity": .89,
-        "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*",
+        "unbaked": "Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*|Waymark*",
         "emitters": [
             {"label": "Gate corona", "objectPattern": "Astrolabe*", "materialPattern": "JX_Lamp",
              "glowColor": [.65, .49, .96], "glowBake": 2.4, "lights": "None"},

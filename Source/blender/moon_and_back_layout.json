@@ -16617,7 +16617,7 @@
    0.96
   ],
   "fogDensity": 0.0014,
-  "drawDistance": 112,
+  "renderDistance": 600, "cullGround": true,
   "killHeight": -6.0
  },
  "triangles": {

@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 import cave_snow
+import flipbooks
 import texlib as tx
 
 TULIP_COLOURS = {"red": None, "yellow": 0.13, "pink": 0.93, "orange": 0.06, "purple": 0.78}
@@ -195,6 +196,7 @@ def main() -> None:
         out = tracks / f"moretracks_{name}/Textures"
         out.mkdir(parents=True, exist_ok=True)
         make(out)
+        flipbooks.make(tracks, name)
         own = [s for s in BLENDS if s.startswith(f"moretracks_{name}/")]
         stems += own + [f"moretracks_{name}/Textures/{b}" for b in getattr(modules.get(name), "BLENDS", ())]
     blends(tracks, stems)

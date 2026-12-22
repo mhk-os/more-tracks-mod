@@ -1,0 +1,40 @@
+// Run after assets. Leave the base texture intact for static previews and the light baker.
+var root = "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_" + Track;
+var sheets = System.IO.Directory.GetFiles(root + "/Flipbooks", "*.png");
+foreach (var file in sheets)
+{
+    var path = file.Replace('\\', '/');
+    var name = System.IO.Path.GetFileNameWithoutExtension(path);
+    var material = AssetDatabase.LoadAssetAtPath<Material>(root + "/Materials/" + name + ".mat");
+    if (material == null || material.shader.name != "MHK/Lit") throw new System.InvalidOperationException(name);
+    var original = material.GetTexture("_BaseMap");
+    var source = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(original));
+    var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+    var settings = new TextureImporterSettings();
+    importer.ReadTextureSettings(settings);
+    settings.textureShape = TextureImporterShape.Texture2DArray;
+    settings.flipbookRows = 4;
+    settings.flipbookColumns = 4;
+    importer.SetTextureSettings(settings);
+    importer.maxTextureSize = 2048;
+    importer.npotScale = TextureImporterNPOTScale.None;
+    importer.crunchedCompression = false;
+    importer.textureCompression = TextureImporterCompression.Compressed;
+    importer.mipmapEnabled = true;
+    importer.filterMode = FilterMode.Trilinear;
+    importer.anisoLevel = source.anisoLevel;
+    importer.wrapModeU = source.wrapModeU;
+    importer.wrapModeV = source.wrapModeV;
+    importer.alphaSource = source.alphaSource;
+    importer.alphaIsTransparency = source.alphaIsTransparency;
+    if (AssetDatabase.WriteImportSettingsIfDirty(path)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+    var frames = AssetDatabase.LoadAssetAtPath<Texture2DArray>(path);
+    if (frames == null || frames.depth != 16) throw new System.InvalidOperationException("Invalid frame array: " + path);
+    material.SetTexture("_FlipbookArray", frames);
+    material.SetVector("_Flipbook", new Vector4(frames.depth, 12, 0, 0));
+    material.SetFloat("_FlipbookOn", 1);
+    material.EnableKeyword("_FLIPBOOK");
+    EditorUtility.SetDirty(material);
+}
+AssetDatabase.SaveAssets();
+return Track + ": " + sheets.Length + " animated materials";

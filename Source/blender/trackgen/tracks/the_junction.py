@@ -7,7 +7,10 @@ dive with the mantas and wind the clock before the spiral back to the grid.
 import numpy as np
 
 from ..track import JumpSpec, RoadSpec, Track
-from . import the_junction_collapse, the_junction_land, the_junction_machines, the_junction_shelves, the_junction_worlds
+from . import (
+    the_junction_collapse, the_junction_land, the_junction_machines, the_junction_shelves, the_junction_waymarks,
+    the_junction_worlds,
+)
 
 
 def _move(points, x, z):
@@ -257,7 +260,7 @@ class Junction(Track):
              "fill": [15, -52, 0], "fillColor": [.65, .56, .87], "fillIntensity": .21,
              "ambientSky": [.41, .47, .61], "ambientEquator": [.42, .43, .52],
              "ambientGround": [.32, .29, .41], "fog": [.145, .15, .235], "fogDensity": .00475,
-             "drawDistance": 224, "moverDistance": 216, "panoramaFog": [85, 150], "killHeight": -40}
+             "cullGround": True, "panoramaFog": [85, 150], "killHeight": -40}
 
     def decorate(self, ctx) -> None:
         sections = [ctx.world.main.spline.nearest(np.array(w)[:, :2])[0] for w in SECTIONS]
@@ -274,6 +277,8 @@ class Junction(Track):
         the_junction_machines.reef(ctx, marks[3], terrain["Reef"], REEF_ORIGIN)
         the_junction_machines.clock(ctx, marks[4])
         the_junction_collapse.build(ctx, marks, links, faults, sections[-1][:len(VIADUCT)])
+        void = [(ds[0], ds[-1]) for ds in sections[:-1:2]]
+        the_junction_waymarks.build(ctx, [*void, (sections[-1][0], ctx.world.main.spline.length)])
 
 
 TRACK = Junction()

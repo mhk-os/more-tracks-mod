@@ -52,7 +52,7 @@ if (zones != null)
         };
     }
 
-// Status effects of the zones, each a pack definition with the id moretracks.<name>.
+// Zone and obstacle effects, each a pack definition with the id moretracks.<name>.
 if (effects != null)
 {
     System.IO.Directory.CreateDirectory(Pack + "/Effects");
@@ -65,7 +65,10 @@ if (effects != null)
         so.FindProperty("id").stringValue = "moretracks." + kv.Key;
         so.FindProperty("displayName").stringValue = kv.Value["name"] != null ? (string)kv.Value["name"] : kv.Key;
         so.FindProperty("sourceGame").stringValue = "moretracks";
-        so.FindProperty("hostile").boolValue = false;
+        so.FindProperty("hostile").boolValue = (bool?)kv.Value["hostile"] == true;
+        so.FindProperty("lockControls").boolValue = (bool?)kv.Value["lockControls"] == true;
+        so.FindProperty("spinTurns").floatValue = F(kv.Value["spinTurns"], 0f);
+        if (kv.Value["damage"] != null) so.FindProperty("damage").intValue = (int)kv.Value["damage"];
         so.FindProperty("refreshOnReapply").boolValue = true;
         // A zone's effect changes how karts drive there and plays no character animation. The default animation is a
         // knock-out pose, which holds the kart in place for as long as the effect lasts.
@@ -161,10 +164,37 @@ if (layout["events"] != null)
         switches.Add(timeline, new System.Collections.Generic.List<MHK.Race.TrackEvent.Change>());
     }
 var movers = layout["movers"] as Newtonsoft.Json.Linq.JArray;
-var eventDistance = layout["unity"]["drawDistance"];
-var moverDistance = layout["unity"]["moverDistance"];
 var moverRoot = child(track, "Movers");
 var cosmeticRoot = child(visual, "MoversCosmetic");
+var wallMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
+System.Action<MHK.Race.TrackHazard, Collider, Newtonsoft.Json.Linq.JToken> solid = (hazard, shape, spec) =>
+{
+    hazard.gameObject.layer = 9;
+    shape.sharedMaterial = wallMaterial;
+    hazard.gameObject.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
+    hazard.kind = MHK.Race.HazardKind.Solid;
+    hazard.knockback = F(spec["knockback"], 0f);
+    hazard.effectId = spec["effect"] == null ? "" : "moretracks." + (string)spec["effect"];
+};
+if (layout["bumpers"] != null)
+{
+    var posts = child(moverRoot, "Bumpers");
+    var factor = (float)layout["scale"];
+    foreach (var spec in layout["bumpers"])
+    {
+        var post = child(posts, "Bumper" + posts.transform.childCount);
+        post.transform.position = V(spec["centre"]) * factor;
+        var capsule = post.AddComponent<CapsuleCollider>();
+        capsule.radius = (float)spec["radius"] * factor;
+        // Bury the bottom cap so the kart hits a vertical face instead of climbing over it.
+        capsule.height = (float)spec["height"] * factor + capsule.radius;
+        capsule.center = Vector3.up * (capsule.height * .5f - capsule.radius);
+        var rb = post.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        solid(post.AddComponent<MHK.Race.TrackHazard>(), capsule, spec);
+    }
+}
 if (movers != null && movers.Count > 0)
 {
     var curveNames = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w", "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" };
@@ -220,18 +250,6 @@ if (movers != null && movers.Count > 0)
             body.transform.localRotation = Quaternion.identity;
         }
         if (m["yaw"] != null) body.transform.localRotation = Quaternion.Euler(0f, (float)m["yaw"], 0f) * body.transform.localRotation;
-        // Apply the scenery radius before scale keys hide the model. The static platform copy inherits
-        // the same LOD. Only the renderers are culled, never the hazard, event clock or collision floor.
-        var radius = timeline != null ? eventDistance : moverDistance;
-        if (radius != null && m["model"] != null)
-        {
-            var lod = body.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(0.1f, body.GetComponentsInChildren<Renderer>()) });
-            lod.RecalculateBounds();
-            var scale = body.transform.lossyScale;
-            lod.size += 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * 0.1f * (float)radius
-                / Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
-        }
         if (physical)
         {
             var bounds = new Bounds(go.transform.position, Vector3.zero);
@@ -251,12 +269,7 @@ if (movers != null && movers.Count > 0)
             var hazard = go.AddComponent<MHK.Race.TrackHazard>();
             hazard.kind = (MHK.Race.HazardKind)System.Enum.Parse(typeof(MHK.Race.HazardKind), (string)m["hazard"]);
             hazard.aiAvoids = (bool?)m["aiAvoids"] == true;
-            if (hazard.kind == MHK.Race.HazardKind.Solid)
-            {
-                go.layer = 9;
-                box.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>("Packages/org.mhkose.sdk/Settings/Physics/TrackWall.physicMaterial");
-                go.AddComponent<MHK.Race.TrackSurface>().kind = MHK.Race.SurfaceKind.Wall;
-            }
+            if (hazard.kind == MHK.Race.HazardKind.Solid) solid(hazard, box, m);
             bodyCount++;
         }
         else
@@ -453,13 +466,6 @@ if (impacts != null)
                 impact.fragments[k] = child(actor, "Debris " + k).transform;
                 part(impact.fragments[k], (string)pieces[k]);
             }
-            if (eventDistance != null)
-            {
-                var lod = actor.AddComponent<LODGroup>();
-                lod.SetLODs(new[] { new LOD(.1f, actor.GetComponentsInChildren<Renderer>()) });
-                lod.localReferencePoint = Vector3.zero;
-                lod.size = 2f * Mathf.Tan(30f * Mathf.Deg2Rad) * .1f * ((float)eventDistance + 10f);
-            }
             actor.SetActive(false);
         }
         log.AppendLine("impacts " + count + " from " + first + " to " + last);
@@ -653,6 +659,30 @@ if (lighting != null)
         }
     }
     EditorUtility.SetDirty(profile);
+}
+// The camera skips the chunks on the Scenery layer once the fog or the panorama hides them. The ground stays, because the
+// sky would show through the gap, unless cullGround says that nobody can see across one. Large merged meshes stay too, and
+// so do materials without fog such as the Moon's surface.
+var limits = layout["unity"];
+if (limits["renderDistance"] != null || limits["panoramaFog"] != null)
+{
+    var ground = visual.transform.Find("Ground");
+    var skipped = 0;
+    foreach (var root in new[] { visual, moverRoot })
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (r.GetComponent<Collider>() != null || PrefabUtility.IsPartOfPrefabInstance(r)) continue;
+            if (r.gameObject.layer != 0 || r.bounds.extents.magnitude > 60f) continue;
+            if ((bool?)limits["cullGround"] != true && r.transform.IsChildOf(ground)) continue;
+            var fogged = true;
+            if (limits["panoramaFog"] == null)
+                foreach (var m in r.sharedMaterials)
+                    if (m != null && m.HasProperty("_Fog") && m.GetFloat("_Fog") < 1f) fogged = false;
+            if (!fogged) continue;
+            r.gameObject.layer = MHK.Core.GameLayers.Scenery;
+            skipped++;
+        }
+    log.AppendLine("scenery chunks " + skipped);
 }
 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
 UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, ScenePath);
