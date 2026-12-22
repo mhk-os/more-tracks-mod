@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: moretracks_cup
   m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.CupDefinition
   id: moretracks.cup_grand_tour
-  displayName: Grand Tour Cup
+  displayName: Four Seasons
   sourceGame: moretracks
   icon: {fileID: 0}
   hidden: 0
   tracks:
   - {fileID: 11400000, guid: d33e7040e4148482fba47bb9b2a1a486, type: 2}
-  - {fileID: 11400000, guid: 6e628f2ceb8fd425baa6da3bdccb0b1c, type: 2}
-  - {fileID: 11400000, guid: 2881a769b3cca4bc5b20943d8861ed9e, type: 2}
   - {fileID: 11400000, guid: 29b49f491b25841db81cba28dc907027, type: 2}
+  - {fileID: 11400000, guid: df395e961be2846faa6ce2ec47694113, type: 2}
+  - {fileID: 11400000, guid: 6e628f2ceb8fd425baa6da3bdccb0b1c, type: 2}
   variants:
   - 
   - 

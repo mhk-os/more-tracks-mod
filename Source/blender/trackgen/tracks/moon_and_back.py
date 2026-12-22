@@ -302,7 +302,7 @@ class MoonAndBack(Track):
         "sky": "mb_sky", "sun": [50, 140, 0], "sunColor": [1.0, 0.96, 0.9], "sunIntensity": 1.35,
         "fill": [30, -40, 0], "fillColor": [0.7, 0.8, 1.0], "fillIntensity": 0.22,
         "ambientSky": [0.54, 0.63, 0.81], "ambientEquator": [0.48, 0.51, 0.62], "ambientGround": [0.29, 0.3, 0.35],
-        "fog": [0.78, 0.84, 0.96], "fogDensity": 0.0007, "drawDistance": 112, "killHeight": -12.0,
+        "fog": [0.78, 0.84, 0.96], "fogDensity": 0.0007, "renderDistance": 600, "cullGround": True, "killHeight": -12.0,
     }
 
     def open_ground(self, xz: np.ndarray) -> np.ndarray:

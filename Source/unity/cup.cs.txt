@@ -3,12 +3,15 @@ string Pack = "Packages/org.mhkose.mod.moretracks";
 System.IO.Directory.CreateDirectory(Pack + "/Cups");
 var cups = new[]
 {
-    new { asset = "moretracks_cup", id = "moretracks.cup_grand_tour", name = "Grand Tour Cup", order = 60,
-          tracks = new[] { "tulip_valley", "alpine_pass", "dusty_gulch", "coconut_cove" } },
-    new { asset = "moretracks_cup_special", id = "moretracks.cup_special", name = "Special Cup", order = 61,
-          tracks = new[] { "ancient_greece", "stadium", "north_pole", "moon_and_back" } },
-    new { asset = "moretracks_cup_worlds_apart", id = "moretracks.cup_worlds_apart", name = "Worlds Apart Cup", order = 62,
-          tracks = new[] { "cakelandia", "scorpion_dungeon", "forest", "the_junction" } },
+    // The first and the last cup keep the ids they were released with, which the players' saves hold.
+    new { asset = "moretracks_cup", id = "moretracks.cup_grand_tour", name = "Four Seasons", order = 60,
+          tracks = new[] { "tulip_valley", "coconut_cove", "firefly_fen", "alpine_pass" } },
+    new { asset = "moretracks_cup_festive", id = "moretracks.cup_festive", name = "Festive Cup", order = 61,
+          tracks = new[] { "stadium", "pinball_palace", "cakelandia", "north_pole" } },
+    new { asset = "moretracks_cup_timeless", id = "moretracks.cup_timeless", name = "Timeless Cup", order = 62,
+          tracks = new[] { "ancient_greece", "scorpion_dungeon", "dusty_gulch", "moon_and_back" } },
+    new { asset = "moretracks_cup_special", id = "moretracks.cup_special", name = "Special Cup", order = 63,
+          tracks = new[] { "forest", "sketchbook_sprint", "thunderhead", "the_junction" } },
 };
 var pack = AssetDatabase.LoadAssetAtPath<MHK.Modding.ContentPack>(Pack + "/MoreTracks.asset");
 var log = new System.Text.StringBuilder();
@@ -37,7 +40,7 @@ foreach (var c in cups)
     if (!pack.content.Contains(cup)) pack.content.Add(cup);
     log.AppendLine(c.name + " with " + cup.tracks.Count + " tracks");
 }
-pack.description = "12 tracks in 3 cups. The Grand Tour and Special Cups return alongside the Worlds Apart Cup, with Cakelandia, Scorpion Dungeon, Forest and The Junction.";
+pack.description = "16 tracks in 4 cups. Start in Tulip Valley with Four Seasons and work your way up to The Junction, the last race of the Special Cup.";
 EditorUtility.SetDirty(pack);
 AssetDatabase.SaveAssets();
 return log.ToString();

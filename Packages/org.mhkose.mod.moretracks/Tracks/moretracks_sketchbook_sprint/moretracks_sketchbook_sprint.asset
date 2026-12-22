@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea65175193eb84886a17f9afff756e1c, type: 3}
+  m_Name: moretracks_sketchbook_sprint
+  m_EditorClassIdentifier: MHK.Runtime::MHK.Modding.TrackDefinition
+  id: moretracks.sketchbook_sprint
+  displayName: Sketchbook Sprint
+  sourceGame: moretracks
+  icon: {fileID: 2800000, guid: b0119cdfc728248d1a582db1a374dcf4, type: 3}
+  hidden: 0
+  scene:
+    asset: {fileID: 102900000, guid: 733bc7a2a17af4f6099cf09656a22d4b, type: 3}
+    path: Packages/org.mhkose.mod.moretracks/Tracks/moretracks_sketchbook_sprint/moretracks_sketchbook_sprint.unity
+  layout: 0
+  defaultLaps: 3
+  music: {fileID: 8300000, guid: 446fa1709c2f441f380ce3788d380096, type: 3}
+  musicVolume: 0.7
+  previewImage: {fileID: 2800000, guid: b0119cdfc728248d1a582db1a374dcf4, type: 3}
+  contentVersion: 1
+  gravity: 0
+  physics:
+    overrideSlopeGravity: 0
+    slopeGravityFactor: 1
+    gravityIntoGround: 0

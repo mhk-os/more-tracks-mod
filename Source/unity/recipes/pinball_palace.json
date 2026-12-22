@@ -1,0 +1,33 @@
+{
+  "preview": {"from": 1214, "aim": 1262, "height": 8, "offset": 4, "lift": 2.5, "fov": 62},
+  "materials": {
+    "Chute": ["pp_chute", "emit0.08"],
+    "Chute_Fade": ["pp_chute", "cutout tint fade emit0.08"],
+    "Channel": ["pp_rail", "emit0.1"],
+    "Channel_Fade": ["pp_rail", "cutout tint fade emit0.1"],
+    "Fan": ["pp_fan", "emit0.1"],
+    "Fan_Fade": ["pp_fan", "cutout tint fade emit0.1"],
+    "Pot": ["pp_pot", "emit0.12"],
+    "Pot_Fade": ["pp_pot", "cutout tint fade emit0.12"],
+    "Return": ["pp_return", "emit0.15"],
+    "Return_Fade": ["pp_return", "cutout tint fade emit0.15"],
+    "Alley": ["pp_alley", "emit0.09"],
+    "Alley_Fade": ["pp_alley", "cutout tint fade emit0.09"],
+    "Field": ["pp_field", "tint emit0.13"],
+    "Enamel": ["pp_enamel", "tint emit0.12"],
+    "Neon": ["pp_enamel", "tint emit0.91"],
+    "Stripe": ["pp_stripe", "emit0.15"],
+    "Wall": ["pp_stripe", "emit0.25"],
+    "Rail": ["mt_rail", "two emit0.32"],
+    "Title": ["pp_title", "emit0.65"],
+    "Bonus": ["pp_bonus", "emit0.72"],
+    "Extra": ["pp_extra", "emit0.56"],
+    "Score": ["pp_score", "emit0.8"]
+  },
+  "shapes": {},
+  "textures": {
+    "cut": [], "strip": [], "sky": [],
+    "fade": ["pp_chute", "pp_fan", "pp_rail", "pp_pot", "pp_return", "pp_alley"],
+    "aniso": ["pp_field", "pp_stripe", "pp_title", "pp_bonus", "pp_extra", "pp_score"]
+  }
+}

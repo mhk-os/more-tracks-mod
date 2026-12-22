@@ -192,7 +192,7 @@ def stands(ctx, sts: list) -> None:
 
 
 def _name_sign(ctx) -> None:
-    """STADIUM in big letters on the back wall over the concourse along the north and the south straights."""
+    """Match banners on the back wall over the concourse along the north and south straights."""
     mesh = MeshData("StadiumSign", [ctx.world.track.mat("Sign")])
     off = sd.STAND_BACK + 0.4
     for side in (1.0, -1.0):

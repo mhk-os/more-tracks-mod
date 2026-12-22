@@ -1,0 +1,27 @@
+{
+  "preview": {"from": 516, "aim": 554, "height": 4.3, "offset": -2, "lift": 9.5, "fov": 62},
+  "materials": {
+    "Runway": ["th_runway", ""],
+    "Runway_Fade": ["th_runway", "tint cutout fade"],
+    "Silk": ["th_silk", ""],
+    "Silk_Fade": ["th_silk", "tint cutout fade"],
+    "Wing": ["th_wing", ""],
+    "Wing_Fade": ["th_wing", "tint cutout fade"],
+    "Hold": ["th_hangar", "emit0.08"],
+    "Hold_Fade": ["th_hangar", "tint cutout fade emit0.08"],
+    "Plate": ["th_plate", ""],
+    "Wall": ["mt_curb", ""],
+    "Enamel": ["th_paint", "tint"],
+    "Windsock": ["th_paint", "tint two"],
+    "Skin": ["th_paint", "tint two"],
+    "Badge": ["th_badge", "emit0.35"],
+    "Lamp": ["th_paint", "tint emit1"],
+    "Cloudbank": ["th_paint", "tint emit0.23 noreceive"],
+    "Gust": ["th_gust", "alpha0.86 two noreceive emit0.72 scroll0,-1"]
+  },
+  "textures": {
+    "cut": [], "strip": [], "sky": [],
+    "fade": ["th_runway", "th_silk", "th_wing", "th_hangar", "th_gust"],
+    "aniso": ["th_plate", "th_badge"]
+  }
+}

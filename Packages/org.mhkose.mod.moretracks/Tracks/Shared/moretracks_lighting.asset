@@ -658,7 +658,7 @@ MonoBehaviour:
     sunRotation: {x: 0, y: 0, z: 0}
     sunIntensity: -1
     fillIntensity: -1
-    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Shattered*|Outcrops*|Mist*|Current*|Portal*|*Terrain_*|Scarp*|WorldAxis*|ClockTower*|SunLookout*|Waymark*
     emitters:
     - label: Gate corona
       objectPattern: Astrolabe*
@@ -742,3 +742,93 @@ MonoBehaviour:
       mergeDistance: 1
       minArea: 0
       shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 706a491edaf1546248ffcc3db5f2c2c0, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.83
+    minimum: 0.14
+    sunShadowStrength: 0.72
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|CabinetRim*
+    emitters: []
+  - scene: {fileID: 102900000, guid: 2639a1b61bb2d455d9d8fe45665155ab, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.86
+    minimum: 0.23
+    sunShadowStrength: 0.72
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|Marsh*|Shoal*|Rushes*|Bog*|Sea|Lily*
+    emitters:
+    - label: Lantern houses
+      objectPattern: 
+      materialPattern: FF_Lantern
+      glow: 1
+      glowColor: {r: 1, g: 0.49, b: 0.15, a: 1}
+      glowBake: 1.9
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+    - label: Mooncaps
+      objectPattern: 
+      materialPattern: FF_Gills
+      glow: 1
+      glowColor: {r: 0.19, g: 0.98, b: 0.86, a: 1}
+      glowBake: 1.4
+      glowMap: {fileID: 0}
+      lights: 0
+      lightColor: {r: 1, g: 1, b: 1, a: 1}
+      lightIntensity: 2
+      lightRange: 10
+      spotAngle: 120
+      facing: 0
+      offset: 0.3
+      mergeDistance: 1
+      minArea: 0
+      shadowRadius: 0.1
+  - scene: {fileID: 102900000, guid: 733bc7a2a17af4f6099cf09656a22d4b, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.82
+    minimum: 0.14
+    sunShadowStrength: 0.72
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea
+    emitters: []
+  - scene: {fileID: 102900000, guid: 000c8e0513763401794f119435a1d1bc, type: 3}
+    bakedIndirect: 1
+    indirectIntensity: 0.82
+    minimum: 0.14
+    sunShadowStrength: 0.76
+    lightmapMaxSize: 512
+    overrideAmbient: 0
+    ambientColor: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+    overrideSunRotation: 0
+    sunRotation: {x: 0, y: 0, z: 0}
+    sunIntensity: -1
+    fillIntensity: -1
+    unbakedObjects: Barriers|Foliage|Mountains|Sea|*Terrain_*|Cloud*|Fleet*|Turbine*|Envelope*|Gust*
+    emitters: []

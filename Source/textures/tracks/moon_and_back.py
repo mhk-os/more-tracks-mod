@@ -127,13 +127,17 @@ def _brushed(size: int, colour) -> np.ndarray:
     return np.array(colour, np.float32) * (1 + 0.06 * streaks)[..., None]
 
 
-def _label(draw, x, y, text, width, size, colour, stroke=2) -> None:
-    """Fit the lettering between the end caps while keeping short signs chunky."""
-    font = ImageFont.load_default(size=size)
-    length = draw.textlength(text, font=font)
+def _label(draw, x, y, text, width, size, colour, *, ticker=False) -> None:
+    """Heavy italic shop logos and upright, narrow departure-board type on the moving ribbon."""
+    if ticker:
+        font = ImageFont.truetype("/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf", size)
+    else:
+        font = ImageFont.truetype("/System/Library/Fonts/Avenir Next Condensed.ttc", size, index=9)
+    length = font.getlength(text)
     if length > width:
-        font = ImageFont.load_default(size=int(size * width / length))
-    draw.text((x, y), text, anchor="mm", font=font, fill=colour, stroke_width=stroke)
+        font = font.font_variant(size=int(size * width / length))
+    l, t, r, b = font.getbbox(text)
+    draw.text((x-(l+r)/2, y-(t+b)/2), text, font=font, fill=colour)
 
 
 def _display(d, left, colour, index) -> None:
@@ -154,7 +158,7 @@ def _shops() -> np.ndarray:
         x = i * 256
         d.rectangle((x + 4, 0, x + 251, 255), fill="#475277")
         d.rounded_rectangle((x + 10, 4, x + 246, 66), 15, fill="#192441", outline=colour, width=4)
-        _label(d, x + 128, 34, name, 199, 39, "#fffad7", 1)
+        _label(d, x + 128, 34, name, 199, 52, "#fffad7")
         d.rectangle((x + 15, 72, x + 240, 240), fill="#142049")
         for j in range(3):
             left = x + 21 + j * 73
@@ -192,12 +196,12 @@ def _ticker() -> np.ndarray:
     """Two looping text ribbons, runway lights and a diagonal glint share one scrolling additive texture."""
     image = Image.new("RGB", (2048, 512))
     d = ImageDraw.Draw(image)
-    for y, messages, colour in ((78, ("TO MOON AND BACK", "SKYLINE EXPRESS"), "#39e7ff"),
-                                (237, ("COMET CLUB", "ARCADE OPEN", "NOVA NIGHTS"), "#ff5aaf")):
+    for y, messages, colour in ((78, ("NEXT FLIGHT  21:00", "NOW BOARDING"), "#39e7ff"),
+                                (237, ("COMET CLUB", "JET CAFE", "NOVA NIGHTS"), "#ff5aaf")):
         w = image.width / len(messages)
         for k, message in enumerate(messages):
             x = w * (k + 0.5)
-            _label(d, x, y, message, w - 143, 92, "#fff6be" if k % 2 else colour, 3)
+            _label(d, x, y, message, w - 143, 116, "#fff6be" if k % 2 else colour, ticker=True)
             for side in (-1, 1):
                 d.line((x - w * 0.41, y + side * 56, x + w * 0.41, y + side * 56), fill=colour, width=4)
             _star(d, x - w / 2 + 47, y, 35, "#ffe077")
@@ -307,7 +311,7 @@ def glow(out: Path) -> None:
 def _holo() -> np.ndarray:
     """Four square light boxes. The glint moves independently of the illustration and lettering."""
     image = Image.new("RGB", (2048, 512), "#101332")
-    campaigns = (("MOON", "DAY TRIPS", "#45e6fa", "#204391"), ("BLAST", "OFF!", "#ff527d", "#74245c"),
+    campaigns = (("LUNAR", "DAY TRIPS", "#45e6fa", "#204391"), ("BLAST", "OFF!", "#ff527d", "#74245c"),
                  ("AIR TAXI", "24 H", "#ffbb40", "#4d3485"), ("COMET", "CLUB", "#b28aff", "#2d3787"))
     for k, (title, line, neon, shadow) in enumerate(campaigns):
         panel = Image.new("RGB", (512, 512), "#101332")
@@ -358,7 +362,7 @@ def _holo() -> np.ndarray:
             d.ellipse((237, 72, 400, 235), fill=neon, outline="#fff3c7", width=9)
             d.arc((181, 111, 448, 205), 352, 185, fill="#47eafa", width=13)
             _star(d, 299, 121, 34, "#fff9ee")
-        _label(d, 256, 358, title, 390, 98, "#fff9dc", 3)
-        _label(d, 256, 435, line, 318, 53, neon)
+        _label(d, 256, 355, title, 390, 112, "#fff9dc")
+        _label(d, 256, 435, line, 318, 65, neon)
         image.paste(panel, (k * 512, 0))
     return _lit(image)

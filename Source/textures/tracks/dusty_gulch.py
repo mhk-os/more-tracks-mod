@@ -13,9 +13,11 @@ def _signs(boards: np.ndarray) -> np.ndarray:
     cream, gold, ink = '#fff1be', '#f0b74a', '#411f17'
     atlas = Image.new('RGB', (1024, 512), ink)
     draw = ImageDraw.Draw(atlas)
-    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/SuperClarendon.ttc', 114, index=7)
-    for i, (name, paint) in enumerate((('DUSTY GULCH', '#0b5757'), ('LONGHORN RANCH', '#982c17'),
-                                       ('BONANZA MINE', '#293445'), ('DEPOT', '#0b5757'))):
+    fonts = Path('/System/Library/Fonts/Supplemental')
+    slab = ImageFont.truetype(fonts / 'SuperClarendon.ttc', 108, index=6)
+    engraved = ImageFont.truetype(fonts / 'Copperplate.ttc', 54, index=2)
+    for i, (name, paint) in enumerate((('ALL ABOARD!', '#0b5757'), ('MIND THE HORNS', '#982c17'),
+                                       ('GOLD OR BUST!', '#293445'), ('TICKETS', '#0b5757'))):
         y = 128 * i
         width = 512 if i == 3 else 1024
         draw.rectangle((4, y + 4, width - 5, y + 123), fill=paint, outline=gold, width=5)
@@ -23,8 +25,8 @@ def _signs(boards: np.ndarray) -> np.ndarray:
         for x in (51, width - 51):
             draw.regular_polygon((x, y + 64, 24), 4, fill=gold, outline=ink)
             draw.ellipse((x - 6, y + 58, x + 6, y + 70), fill=ink)
-        mask = Image.new('L', (1600, 144))
-        ImageDraw.Draw(mask).text((0, 0), name, font=font, anchor='lt', fill=255)
+        mask = Image.new('L', (1400, 128))
+        ImageDraw.Draw(mask).text((16, 8), name, font=slab, anchor='lt', fill=255)
         letters = mask.crop(mask.getbbox()).resize((width - 164, 77), Image.Resampling.LANCZOS)
         atlas.paste(ink, (86, y + 31, width - 78, y + 108), letters)
         atlas.paste(cream, (82, y + 25, width - 82, y + 102), letters)
@@ -40,7 +42,7 @@ def _signs(boards: np.ndarray) -> np.ndarray:
         draw.polygon(((x, 511), (x + 32, 384), (x + 63, 384), (x + 31, 511)), fill='#d23216')
     for y, name, colour in ((384, 'HOTEL', '#4d2849'), (448, 'BANK', '#1d4152')):
         draw.rectangle((770, y + 2, 1021, y + 61), fill=colour, outline=gold, width=3)
-        draw.text((896, y + 32), name, anchor='mm', fill=cream, font=font.font_variant(size=43))
+        draw.text((896, y + 32), name, anchor='mm', fill=cream, font=engraved)
     return np.asarray(atlas) * (0.78 + np.tile(boards, (1, 2, 1)) * 0.22 / 255)
 
 

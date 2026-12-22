@@ -1,0 +1,32 @@
+{
+  "preview": {"from": 334, "aim": 350, "height": 2.45, "offset": -2, "lift": 1.65, "fov": 54},
+  "materials": {
+    "Moss": ["ff_moss", "tint"],
+    "Clay": ["ff_clay", "tint"],
+    "Silt": ["ff_silt", "tint"],
+    "Silt_Fade": ["ff_silt", "tint cutout fade"],
+    "Peat": ["ff_peat", "tint"],
+    "Peat_Fade": ["ff_peat", "tint cutout fade"],
+    "Planks": ["ff_planks", "tint"],
+    "Planks_Fade": ["ff_planks", "tint cutout fade"],
+    "Root": ["ff_root", "tint"],
+    "Weave": ["ff_leaf", "tint two rgb0.45,0.65,0.65 emit0.11"],
+    "Leaf": ["ff_leaf", "tint"],
+    "Gills": ["ff_paint", "tint emit0.75"],
+    "Firefly": ["ff_paint", "tint emit1 noreceive"],
+    "Paint": ["ff_paint", "tint emit0.14"],
+    "Lantern": ["ff_paper", "emit0.94"],
+    "Halo": ["ff_halo", "add tint emit1 noreceive nofog rgb1.6,0.97,2.1 scroll-0.42,0"],
+    "Fronds": ["ff_fronds", "tint cutout"],
+    "Willow": ["ff_willow", "tint cutout"],
+    "Lily": ["ff_lily", "cutout emit0.24"],
+    "Signs": ["ff_signs", "emit0.46"]
+  },
+  "textures": {
+    "cut": ["ff_lily", "ff_fronds", "ff_willow"],
+    "fade": ["ff_silt", "ff_peat", "ff_planks"],
+    "strip": [],
+    "sky": [],
+    "aniso": ["ff_moss", "ff_clay", "ff_signs", "ff_leaf", "ff_root", "ff_lily", "ff_paper"]
+  }
+}

@@ -135,7 +135,8 @@ def _picnic(ctx) -> None:
 def rolling_pin(ctx) -> None:
     """The pin rolls across the first biscuit counter. Rotation is the signed travel divided by barrel radius."""
     m = MeshData("RollingPin", [])
-    stick(m, -Z * 5.3, Z * 5.3, 3.35, (1, 1, 1), 16, "Flour")
+    radius = 3.35
+    stick(m, -Z * 5.3, Z * 5.3, radius, (1, 1, 1), 16, "Flour")
     for side in (-1, 1):
         axis = Z * side
         stick(m, 4.55 * axis, 5.45 * axis, 3.4, BERRY, 16)
@@ -145,17 +146,24 @@ def rolling_pin(ctx) -> None:
         axis = X * cos(a * pi / 3) + Y * sin(a * pi / 3)
         stick(m, axis * 3.28 - Z * 4.57, axis * 3.28 + Z * 4.57, 0.18, CREAM, 5)
     ctx.models["ck_movers"] = [m]
-    # The board runs diagonally so racers see the barrel and both handles, not just its end cap.
-    yaw = 0.22
+    # Keep both handles parallel to the hedges and the barrel on the counter all the way across.
+    road = ctx.world.main
+    d = 742
+    axis = road.spline.tangent(d)
+    right = road.spline.right(d)
+    axle = road.spline.point(d) + Y * radius
+    travel = road.barrier_at(d) - radius - .45
+    yaw = np.arctan2(axis[0], axis[2])
     cy, sy = cos(yaw / 2), sin(yaw / 2)
     keys = []
+    period = 5.6
     for k in range(64):
-        offset = 4.6 * cos(k * tau / 64)
-        half_turn = -offset / 6.7
-        keys.append([k / 16, 573.4 + offset * cos(yaw), 33.16, -88 - offset * sin(yaw),
-                     sy * sin(half_turn), sy * cos(half_turn), cy * sin(half_turn), cy * cos(half_turn)])
-    ctx.layout["movers"] = [{"name": "Rolling pin", "model": "ck_movers", "object": m.name, "period": 4,
-                             "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": [5.4, 5.4, 14.8],
+        offset = travel * cos(k * tau / 64)
+        half_turn = pi / 8 - offset / (2 * radius)
+        sr, cr = sin(half_turn), cos(half_turn)
+        keys.append([k * period / 64, *(axle + right * offset), sy * sr, sy * cr, cy * sr, cy * cr])
+    ctx.layout["movers"] = [{"name": "Rolling pin", "model": "ck_movers", "object": m.name, "period": period,
+                             "keys": keys, "hazard": "Touch", "aiAvoids": True, "collider": [6.2, 6.2, 14.8],
                              "sound": "ck_roll.ogg", "soundVolume": 0.72, "soundRange": [7, 64]}]
 
 

@@ -4,7 +4,7 @@ procedural textures."""
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 RNG = np.random.default_rng(7)
@@ -32,6 +32,31 @@ def cutout(im: Image.Image, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
     print("wrote", path.name, im.width, "x", im.height)
+
+
+def seven_segment(draw: ImageDraw.ImageDraw, centre: tuple[int, int], value: str, height: int,
+                  lit: str, unlit: str) -> None:
+    """Paint a bank of bevelled LED digits, with narrow cells for the clock colon and digit grouping."""
+    segments = ("abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg")
+    step = height * .71
+    x = centre[0] - step * sum(.42 if c in " :" else 1 for c in value) / 2
+    y = centre[1]
+    # The six outer segments run clockwise from the top. The seventh crosses the middle.
+    for char in value:
+        if char in " :":
+            if char == ":":
+                for cy in (y - height * .16, y + height * .16):
+                    draw.circle((x + step * .21, cy), height * .063, lit)
+            x += step * .42
+            continue
+        for key, u, v, vertical in (("a", 0, -.44, False), ("b", .22, -.22, True), ("c", .22, .22, True),
+                                    ("d", 0, .44, False), ("e", -.22, .22, True), ("f", -.22, -.22, True),
+                                    ("g", 0, 0, False)):
+            cx, cy = x + step / 2 + u * height, y + v * height
+            pts = [(cx + height * (b if vertical else a), cy + height * (a if vertical else b))
+                   for a, b in ((-.205, 0), (-.145, -.06), (.145, -.06), (.205, 0), (.145, .06), (-.145, .06))]
+            draw.polygon(pts, lit if key in segments[int(char)] else unlit)
+        x += step
 
 
 def smooth(t: np.ndarray) -> np.ndarray:

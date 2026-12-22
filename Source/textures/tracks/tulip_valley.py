@@ -31,23 +31,23 @@ def _marquee(draw: ImageDraw.ImageDraw) -> None:
     for x in (123, 901):
         draw.ellipse((x - 90, 34, x + 90, 222), CREAM, INK, 6)
         _tulip(draw, x, 128)
-    # Brush strokes in a 34 by 86 letter cell. Each word fits on one plank.
-    letters = {
-        'T': [[(0, 0), (34, 0)], [(17, 0), (17, 86)]],
-        'U': [[(0, 0), (0, 72), (8, 86), (25, 86), (34, 73), (34, 0)]],
-        'L': [[(0, 0), (0, 86), (32, 86)]], 'I': [[(15, 0), (15, 86)]],
-        'P': [[(0, 86), (0, 0), (23, 0), (34, 12), (34, 32), (23, 44), (1, 44)]],
-        'V': [[(0, 0), (16, 86), (19, 86), (34, 0)]],
-        'A': [[(0, 86), (15, 0), (19, 0), (34, 86)], [(8, 54), (26, 54)]],
-        'E': [[(33, 0), (0, 0), (0, 86), (33, 86)], [(1, 42), (28, 42)]],
-        'Y': [[(0, 0), (17, 40), (34, 0)], [(17, 40), (17, 86)]],
-    }
-    for x, word, paint in ((235, 'TULIP', CREAM), (495, 'VALLEY', GOLD)):
-        for letter in word:
-            for offset, width, colour in ((6, 23, INK), (0, 16, paint)):
-                for stroke in letters[letter]:
-                    draw.line([(x + u + (86 - v) // 14, 81 + v + offset) for u, v in stroke], colour, width, joint='curve')
-            x += {'L': 40 if word == 'TULIP' else 50, 'I': 41}.get(letter, 50)
+    # A mill at sunset between two banks of striped flower beds.
+    draw.ellipse((428, 40, 596, 208), GOLD)
+    for side in (-1, 1):
+        for i, colour in enumerate((JADE, VERMILION, GOLD, CREAM)):
+            start = 512 + side * (55 + i * 15)
+            end = 512 + side * (56 + i * 56)
+            draw.polygon([(start, 155), (start + side * 11, 155), (end + side * 48, 213), (end, 213)], colour)
+        for x, y in ((169, 79), (235, 113)):
+            cx = 512 + side * x
+            draw.line([(cx - 30, y), (cx, y + 13), (cx + 30, y)], CREAM, 9)
+    draw.polygon([(456, 206), (478, 102), (546, 102), (568, 206)], CREAM, INK, 6)
+    draw.polygon([(455, 106), (512, 58), (569, 106)], VERMILION, INK, 6)
+    draw.rounded_rectangle((500, 156, 524, 206), 9, INK)
+    for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        draw.polygon([(512 + u*dx - v*dy, 120 + u*dy + v*dx)
+                      for u, v in ((0, 0), (76, -62), (82, -34), (16, 3))], TEAL, INK, 5)
+    draw.ellipse((495, 103, 529, 137), VERMILION, INK, 5)
 
 
 def _paintwork() -> np.ndarray:

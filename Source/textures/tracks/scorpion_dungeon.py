@@ -1,7 +1,7 @@
 # myoo-ignore: comments-in-file-header
 """Carved stone, inlaid roads, pictograms and the painted procession of the sun."""
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import texlib as tx
 
@@ -114,13 +114,20 @@ def _pad(target: bool) -> Image.Image:
     return im
 
 
-def _lintel() -> Image.Image:
+def _lintel(stela: Image.Image) -> Image.Image:
     im = Image.new('RGB', (1024, 128), (12, 63, 68))
     d = ImageDraw.Draw(im)
     d.rectangle((4, 4, 1019, 123), outline=SUN, width=6)
-    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/SuperClarendon.ttc', 62, index=7)
-    for y, colour in ((70, RUST), (62, CREAM)):
-        d.text((512, y), 'SCORPION DUNGEON', fill=colour, anchor='mm', stroke_width=3, stroke_fill=INK, font=font)
+    # Twin gold guardians and the winged sun, in the same stonework as the murals.
+    scorpion = stela.resize((100, 100), Image.Resampling.LANCZOS)
+    for side in (-1, 1):
+        im.paste(scorpion, (462 + side * 345, 14), scorpion)
+        for i, colour in enumerate((CREAM, SUN, JADE)):
+            y = 25 + i * 27
+            end = 277 - 36 * i
+            d.polygon([(512 + side * x, y + v) for x, v in ((24, 0), (end, 0), (end - 30, 19), (24, 19))], colour)
+    for r, colour in ((52, INK), (47, SUN), (36, RUST), (26, SUN), (16, CREAM)):
+        d.ellipse((512-r, 64-r, 512+r, 64+r), colour)
     for x in (51, 973):
         for r, colour in ((33, SUN), (19, RUST), (10, JADE)):
             d.polygon(((x - r, 64), (x, 64 - r), (x + r, 64), (x, 64 + r)), fill=colour)
@@ -129,11 +136,13 @@ def _lintel() -> Image.Image:
 
 def make(img, bands, out) -> None:
     tx.skies(img('tex_sp_sky'), out, 'sp_sky')
-    tx.save(np.asarray(_lintel()), out / 'sp_name.jpg')
     for name in ('palm', 'fern', 'stela'):
         source = tx.alpha_crop(img('tex_sp_' + name))
         source[..., 3] = np.clip(source[..., 3] * 1.65, 0, 255)
-        tx.cutout(tx.fit(source, 512, 512, pad=True), out / f'sp_cut_{name}.png')
+        card = tx.fit(source, 512, 512, pad=True)
+        tx.cutout(card, out / f'sp_cut_{name}.png')
+        if name == 'stela':
+            tx.save(np.asarray(_lintel(card)), out / 'sp_name.jpg')
     for name in ('ashlar', 'floor', 'rock', 'relief', 'moss', 'gold'):
         tile = tx.load(img('tex_sp_' + name), 512)
         if name in ('relief', 'gold'):

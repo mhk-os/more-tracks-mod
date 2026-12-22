@@ -4,29 +4,105 @@ from math import cos, sin, tau
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import texlib as tx
 
 SIZE = 512
 
 
-def _signs() -> np.ndarray:
-    labels = ("THE JUNCTION", "SUN COURT", "VITRIOL", "TIDE REEF", "CLOCKWORK", "HOME", "THE VOID")
-    colors = ("#e5e3d8", "#ffd099", "#c5ff39", "#63ffff", "#ffa76d", "#ccacff", "#ccacff")
-    im = Image.new("RGB", (1024, 224 * len(labels)), "#101018")
-    pen = ImageDraw.Draw(im)
-    for i, (text, color) in enumerate(zip(labels, colors)):
-        y = 224 * i
-        pen.rounded_rectangle((8, y + 9, 1015, y + 215), 12, "#252636", color, 6)
-        for x in (43, 981):
-            pen.regular_polygon((x, y + 112, 23), 4, rotation=45, fill=color)
-        font_path = "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf"
-        font = ImageFont.truetype(font_path, 148)
-        font = ImageFont.truetype(font_path, min(148, int(148 * 862 / font.getlength(text))))
-        pen.text((515, y + 117), text, font=font, anchor="mm", fill="#2a1325", stroke_width=9)
-        pen.text((512, y + 110), text, font=font, anchor="mm", fill=color, stroke_width=1)
-    return np.asarray(im)
+def _gear(pen: ImageDraw.ImageDraw, x: int, y: int, colour: str) -> None:
+    for i in range(10):
+        a = i * tau / 10
+        pen.polygon([(x + u*cos(a) - v*sin(a), y + u*sin(a) + v*cos(a))
+                     for u, v in ((42, -10), (67, -10), (67, 10), (42, 10))], colour)
+    pen.circle((x, y), 53, outline=colour, width=17)
+    pen.circle((x, y), 17, colour)
+
+
+def _chimneys(pen: ImageDraw.ImageDraw, cx: int, side: int, colour: str) -> None:
+    for n, y in enumerate((108, 72, 90)):
+        x = cx + side*(n-1)*59
+        pen.rectangle((x-19, y, x+19, 178), colour)
+        pen.rectangle((x-19, y+15, x+19, y+26), "#16152d")
+        for dx, dy, r in ((0, 17, 10), (16, 31, 14), (39, 36, 10)):
+            pen.circle((x + side*dx, y-dy), r, "#88b442")
+
+
+def _signs(coral: Image.Image, jelly: Image.Image) -> np.ndarray:
+    """Station, four outward gates, last return and intermediate returns, in mesh UV order."""
+    colours = ("#f8deb4", "#ffd467", "#c5ff39", "#63ffff", "#ffa76d", "#fff4d8", "#ccacff")
+    ink = "#16152d"
+    sheet = Image.new("RGB", (1024, 224 * len(colours)), ink)
+    for i, colour in enumerate(colours):
+        plate = Image.new("RGB", (1024, 224), ink)
+        pen = ImageDraw.Draw(plate)
+        pen.rounded_rectangle((8, 9, 1015, 215), 24, "#29284a", colour, 7)
+        for side in (-1, 1):
+            # Paired flashes frame the destination, never pointing off the road.
+            for x in (350, 423):
+                pen.polygon([(512 + side*(x+u), y) for u, y in
+                             ((4, 40), (54, 40), (8, 112), (54, 184), (4, 184), (-42, 112))], colour)
+            cx = 512 + side*205
+            if i == 1:  # Stepped temples
+                for n in range(5):
+                    w, y = 93 - n*16, 158 - n*22
+                    pen.rectangle((cx-w, y, cx+w, y+17), colour)
+                pen.rectangle((cx-26, 42, cx+26, 84), colour)
+                pen.rectangle((cx-10, 52, cx+10, 86), ink)
+            elif i == 2:
+                _chimneys(pen, cx, side, colour)
+            elif i == 3:
+                plant = coral if side == 1 else coral.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                plate.paste(plant, (cx-85, 30), plant)
+                for x, y, r in ((109, 66, 13), (125, 111, 7), (282, 50, 9)):
+                    pen.circle((512 + side*x, y), r, outline=colour, width=4)
+            elif i == 4:
+                _gear(pen, cx, 112, colour)
+            elif i == 5:
+                for cell in range(24):
+                    row, col = divmod(cell, 6)
+                    x, y = cx-102 + col*34, 44 + row*34
+                    pen.rectangle((x, y, x+33, y+33), colour if (row+col) % 2 else ink)
+            else:
+                for x, y, r in ((153, 71, 27), (211, 138, 47), (283, 66, 20)):
+                    px = 512 + side*x
+                    pen.polygon([(px-r, y), (px, y-r), (px+r, y), (px, y+r)], colour)
+                    pen.polygon([(px-r, y), (px, y-r), (px, y+r)], "#8464da")
+
+        if i in (0, 1, 6):
+            for j in range(16):
+                a = j * tau / 16
+                pen.line([(512 + cos(a)*r, 112 + sin(a)*r) for r in (74, 91)], colour, 9)
+            pen.circle((512, 112), 64, colour)
+            if i == 0:
+                pen.polygon([(512, 56), (528, 96), (570, 112), (528, 128),
+                             (512, 168), (496, 128), (454, 112), (496, 96)], ink)
+            elif i == 6:
+                pen.circle((519, 106), 57, ink)
+        elif i == 2:
+            pen.polygon([(482, 39), (542, 39), (542, 83), (601, 184), (423, 184), (482, 83)], ink, colour, 8)
+            pen.rectangle((471, 32, 553, 47), colour)
+            pen.polygon([(477, 121), (546, 121), (571, 165), (453, 165)], colour)
+            for x, y, r in ((509, 99, 10), (525, 72, 7), (525, 141, 13)):
+                pen.circle((x, y), r, ink if y > 120 else colour)
+        elif i == 3:
+            plate.paste(jelly, (420, 20), jelly)
+        elif i == 4:
+            pen.circle((512, 112), 87, "#fff2bc", colour, 9)
+            for j in range(12):
+                a = j * tau / 12
+                pen.circle((512 + 63*cos(a), 112 + 63*sin(a)), 5, ink)
+            pen.line([(478, 89), (512, 112), (556, 77)], ink, 11)
+            pen.circle((512, 112), 10, "#de532b")
+        else:
+            # The station's compass rose inside a roofed arch marks the last return.
+            pen.polygon([(411, 103), (512, 30), (613, 103), (577, 103),
+                         (577, 183), (447, 183), (447, 103)], colour)
+            pen.polygon([(512, 71), (524, 108), (563, 119), (524, 130),
+                         (512, 168), (500, 130), (461, 119), (500, 108)], "#8464da")
+        sheet.paste(plate, (0, i*224))
+    return np.asarray(sheet)
 
 
 def _edge(tile: np.ndarray, color: tuple, hazard: bool = False) -> np.ndarray:
@@ -186,7 +262,6 @@ def make(img, bands, out: Path) -> None:
     tx.save(brass, out / "jx_brass.jpg")
     tx.save(ruin * (1.06, .94, .72), out / "jx_ruin.jpg")
     tx.save(rift, out / "jx_rift.jpg")
-    tx.save(_signs(), out / "jx_signs.jpg")
     tx.save(_edge(brass, (224, 159, 87), True), out / "jx_tread.jpg")
     tx.save(tx.tone(ruin, .06, .47), out / "jx_enamel.jpg")
     _fade(out, "runway", _edge(road * (.65, .64, .77), (197, 149, 98)))
@@ -221,7 +296,13 @@ def make(img, bands, out: Path) -> None:
     band = (y * 3 - abs(x - .5) * 1.8) % 1
     arrow = np.where((band < .5)[..., None], (255, 222, 169), (76, 66, 103))
     tx.save(arrow * (.68 + .32 * np.sin(x * np.pi))[..., None], out / "jx_speed.jpg")
+    icons = {}
     for name in ("clock", "coral", "jelly"):
         a = tx.alpha_crop(img(f"tex_jx_{name}"))
         a[..., :3] = tx.tone(a[..., :3], .9, .06)
-        tx.cutout(tx.fit(a, 256 if name == "clock" else 512, 512), out / f"jx_cut_{name}.png")
+        card = tx.fit(a, 256 if name == "clock" else 512, 512)
+        tx.cutout(card, out / f"jx_cut_{name}.png")
+        if name != "clock":
+            size = 170 if name == "coral" else 184
+            icons[name] = card.resize((size, size), Image.Resampling.LANCZOS)
+    tx.save(_signs(icons["coral"], icons["jelly"]), out / "jx_signs.jpg")

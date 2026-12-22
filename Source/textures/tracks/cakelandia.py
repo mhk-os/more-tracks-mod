@@ -9,11 +9,11 @@ from scipy import ndimage
 import texlib as tx
 
 BLENDS = ("ck_cream", "ck_crumb")
-FONT = Path("/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf")
+FONT = Path("/System/Library/Fonts/Supplemental/SignPainter.ttc")
 
 
-def title() -> np.ndarray:
-    """Piped lettering with a jam shadow and two rows of sugar pearls."""
+def title(ginger: Image.Image, kart: Image.Image) -> np.ndarray:
+    """A bakery advert in piped icing, framed by sugar pearls and two of the cake toppers."""
     im = Image.new("RGB", (1536, 384), "#75143c")
     draw = ImageDraw.Draw(im)
     draw.rounded_rectangle((14, 14, 1522, 370), 84, "#ff5971", "#fff4bf", 17)
@@ -21,10 +21,13 @@ def title() -> np.ndarray:
     for i, x in enumerate(range(98, 1472, 56)):
         for y in (58, 323):
             draw.ellipse((x - 10, y - 10, x + 10, y + 10), ("#ffee81", "#69f4dd", "#ffeef0")[i % 3])
-    font = ImageFont.truetype(str(FONT), 211)
-    for y, col, stroke, width in ((208, "#981448", "#981448", 20), (187, "#ffe05c", "#9b1740", 17),
-                                  (179, "#fff5cd", "#ffb341", 5)):
-        draw.text((768, y), "Cakelandia", col, font, anchor="mm", stroke_width=width, stroke_fill=stroke)
+    for x, topper in ((187, ginger), (1349, kart)):
+        icon = topper.resize((226, 226), Image.Resampling.LANCZOS)
+        im.paste(icon, (x - 113, 78), icon)
+    font = ImageFont.truetype(FONT, 223, index=1)
+    for y, col, stroke, width in ((187, "#981448", "#981448", 14), (176, "#ffe05c", "#9b1740", 10),
+                                  (169, "#fff5cd", "#ffb341", 4)):
+        draw.text((768, y), "Fresh Daily!", col, font, anchor="mm", stroke_width=width, stroke_fill=stroke)
     return np.asarray(im.resize((1024, 256), Image.Resampling.LANCZOS))
 
 
@@ -81,11 +84,13 @@ def make(img, bands: Path, out: Path) -> None:
     light = (tiles["frost"].mean(2, keepdims=True) - 180) * 0.38
     tx.save(light + (248, 217, 171), out / "ck_cream.jpg")
     tx.save(0.18 * light + (250, 250, 250), out / "ck_sugar.jpg")
-    tx.save(title(), out / "ck_title.jpg")
     tx.save(swirl(), out / "ck_swirl.jpg")
     tiles.update(taffy=taffy(), flour=flour(rng))
     for name, tile in tiles.items():
         tx.save(np.dstack((tile, tx.blob_alpha(512, 512, 18))), out / f"ck_{name}.png")
-    for name in ("pop", "sweet", "ginger"):
-        tx.cutout(tx.fit(tx.alpha_crop(img(f"tex_ck_{name}")), 512, 512, pad=True), out / f"ck_cut_{name}.png")
+    toppers = {name: tx.fit(tx.alpha_crop(img(f"tex_ck_{name}")), 512, 512, pad=True)
+               for name in ("pop", "sweet", "ginger")}
+    for name, topper in toppers.items():
+        tx.cutout(topper, out / f"ck_cut_{name}.png")
+    tx.save(title(toppers["ginger"], toppers["pop"]), out / "ck_title.jpg")
     tx.skies(img("tex_ck_sky"), out, "ck_sky", ("rain",))

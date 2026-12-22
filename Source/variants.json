@@ -159,6 +159,58 @@
         { "option": "core.clear", "default": true },
         { "option": "core.rain", "scene": true }
       ]
+    },
+    {
+      "track": "moretracks.sketchbook_sprint",
+      "scene": "moretracks_sketchbook_sprint",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_sketchbook_sprint",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_sketchbook_sprint/moretracks_sketchbook_sprint.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.firefly_fen",
+      "scene": "moretracks_firefly_fen",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_firefly_fen",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_firefly_fen/moretracks_firefly_fen.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.pinball_palace",
+      "scene": "moretracks_pinball_palace",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_pinball_palace",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_pinball_palace/moretracks_pinball_palace.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
+    },
+    {
+      "track": "moretracks.thunderhead",
+      "scene": "moretracks_thunderhead",
+      "folder": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_thunderhead",
+      "definition": "Packages/org.mhkose.mod.moretracks/Tracks/moretracks_thunderhead/moretracks_thunderhead.asset",
+      "options": [
+        { "option": "core.forward", "default": true },
+        { "option": "core.day", "default": true },
+        { "option": "core.night", "scene": true },
+        { "option": "core.clear", "default": true },
+        { "option": "core.rain", "scene": true }
+      ]
     }
   ]
 }
