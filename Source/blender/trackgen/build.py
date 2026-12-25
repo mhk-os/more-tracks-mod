@@ -284,7 +284,7 @@ def scale_layout(layout: dict, s: float, size: float) -> None:
     if "campfires" in layout:
         layout["campfires"] = [pts(q) for q in layout["campfires"]]
     # Animated objects, zones, sound and effect spots of a track's decorate() have their positions and box sizes in the
-    # layout's metres. Their speeds and sound distances are already in the game's (see the README's Unity assembly).
+    # layout's metres. Their speeds and sound distances are already in the game's.
     for m in layout.get("movers", []):
         m["keys"] = [[k[0], *pts(k[1:4]), *k[4:]] for k in m["keys"]]
         m["scale"] = m.get("scale", size) * s
